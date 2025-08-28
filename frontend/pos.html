@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GastroPyme POS - Punto de Venta</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="pos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="pos-body">
+    <!-- Header -->
+    <header class="pos-header">
+        <div class="pos-header-left">
+            <h1>🍽️ GastroPyme POS</h1>
+            <span class="pos-restaurant-name" id="restaurant-name">Cargando...</span>
+        </div>
+        <div class="pos-header-center">
+            <div class="pos-stats">
+                <div class="pos-stat">
+                    <span class="stat-label">Ventas del día</span>
+                    <span class="stat-value" id="daily-sales">$0</span>
+                </div>
+                <div class="pos-stat">
+                    <span class="stat-label">Órdenes</span>
+                    <span class="stat-value" id="daily-orders">0</span>
+                </div>
+                <div class="pos-stat">
+                    <span class="stat-label">Ticket promedio</span>
+                    <span class="stat-value" id="average-ticket">$0</span>
+                </div>
+            </div>
+        </div>
+        <div class="pos-header-right">
+            <button class="btn btn--secondary" id="view-orders-btn">📋 Órdenes Activas</button>
+            <button class="btn btn--outline" id="settings-btn">⚙️</button>
+        </div>
+    </header>
+
+    <!-- Main POS Interface -->
+    <main class="pos-main">
+        <!-- Left Panel - Menu -->
+        <section class="pos-menu-panel">
+            <div class="pos-menu-header">
+                <h2>Menú</h2>
+                <div class="pos-menu-search">
+                    <input type="text" placeholder="Buscar producto..." id="menu-search">
+                </div>
+            </div>
+            
+            <!-- Categories -->
+            <div class="pos-categories" id="pos-categories">
+                <button class="pos-category active" data-category="all">Todos</button>
+                <!-- Categories will be loaded dynamically -->
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="pos-products-grid" id="pos-products-grid">
+                <div class="loading">Cargando menú...</div>
+            </div>
+        </section>
+
+        <!-- Right Panel - Order -->
+        <section class="pos-order-panel">
+            <div class="pos-order-header">
+                <h2>Orden Actual</h2>
+                <div class="pos-table-selector">
+                    <label for="table-select">Mesa:</label>
+                    <select id="table-select" class="form-control">
+                        <option value="">Seleccionar mesa...</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="pos-order-items" id="pos-order-items">
+                <div class="empty-order">
+                    <div class="empty-order-icon">🛒</div>
+                    <p>Agrega productos a la orden</p>
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="pos-order-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="order-subtotal">$0</span>
+                </div>
+                <div class="summary-row">
+                    <span>IVA (19%):</span>
+                    <span id="order-tax">$0</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="order-total">$0</span>
+                </div>
+            </div>
+            
+            <!-- Order Actions -->
+            <div class="pos-order-actions">
+                <button class="btn btn--outline" id="clear-order-btn">🗑️ Limpiar</button>
+                <button class="btn btn--secondary" id="save-order-btn">💾 Guardar</button>
+                <button class="btn btn--primary" id="process-order-btn" disabled>💳 Procesar Pago</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Active Orders Modal -->
+    <div id="orders-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-container large">
+            <div class="modal-header">
+                <h3>Órdenes Activas</h3>
+                <button class="modal-close" onclick="closeOrdersModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="orders-grid" id="active-orders-grid">
+                    <div class="loading">Cargando órdenes...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>Procesar Pago</h3>
+                <button class="modal-close" onclick="closePaymentModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-summary">
+                    <div class="payment-amount">
+                        <span>Total a pagar:</span>
+                        <span class="amount" id="payment-total">$0</span>
+                    </div>
+                </div>
+                
+                <div class="payment-method">
+                    <label>Método de pago:</label>
+                    <div class="payment-options">
+                        <button class="payment-option active" data-method="cash">💵 Efectivo</button>
+                        <button class="payment-option" data-method="card">💳 Tarjeta</button>
+                        <button class="payment-option" data-method="transfer">📱 Transferencia</button>
+                        <button class="payment-option" data-method="wompi">🌟 Wompi</button>
+                    </div>
+                </div>
+                
+                <div class="payment-cash-details" id="cash-details">
+                    <div class="form-group">
+                        <label for="amount-received">Monto recibido:</label>
+                        <input type="number" id="amount-received" class="form-control" step="100" min="0">
+                    </div>
+                    <div class="change-display" id="change-display">
+                        <span>Cambio:</span>
+                        <span class="change-amount" id="change-amount">$0</span>
+                    </div>
+                </div>
+                
+                <div class="payment-wompi-details" id="wompi-details" style="display: none;">
+                    <div class="wompi-info">
+                        <p>🌟 Pago con Wompi - Pasarela de pagos segura</p>
+                        <p>Se abrirá una ventana para completar el pago real</p>
+                        <p><strong>⚡ CONFIGURACIÓN DE PRODUCCIÓN ACTIVA</strong></p>
+                        <div class="wompi-config" style="margin-top: 15px;">
+                            <label>Configuración Wompi:</label>
+                            <div class="form-group">
+                                <label for="wompi-public-key">Public Key:</label>
+                                <input type="password" id="wompi-public-key" class="form-control" placeholder="Configurado automáticamente" readonly>
+                                <small style="color: #166534;">La llave está configurada de forma segura en el servidor</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tips-amount">Propina (opcional):</label>
+                    <input type="number" id="tips-amount" class="form-control" step="100" min="0" value="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--outline" onclick="closePaymentModal()">Cancelar</button>
+                <button class="btn btn--primary" id="confirm-payment-btn">Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://checkout.wompi.co/widget.js"></script>
+    <script src="pos.js"></script>
+</body>
+</html>

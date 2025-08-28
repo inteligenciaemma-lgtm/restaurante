@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GastroPyme - Sistema de Gestión Integral para Restaurantes</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>GastroPyme</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="#inicio" class="nav-link">Inicio</a>
+                <a href="#modulos" class="nav-link">Módulos</a>
+                <a href="#precios" class="nav-link">Precios</a>
+                <a href="#contacto" class="nav-link">Contacto</a>
+                <button class="btn btn--primary" onclick="showDemo()">Ver Demo</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Landing Page -->
+    <div id="landing-page">
+        <!-- Hero Section -->
+        <section id="inicio" class="hero">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1>Revoluciona tu Restaurante con Tecnología Inteligente</h1>
+                    <p class="hero-subtitle">GastroPyme es la solución completa que transforma la gestión de tu restaurante con 8 módulos integrados, inteligencia artificial y análisis en tiempo real.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn--primary btn--lg" onclick="showDemo()">Prueba el Demo</button>
+                        <button class="btn btn--outline btn--lg" onclick="scrollToSection('precios')">Ver Precios</button>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/1ed773a7-0f31-459c-99e4-484a93ff3dac.png" alt="GastroPyme Interface" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="modulos" class="features">
+            <div class="container">
+                <div class="section-header">
+                    <h2>8 Módulos Integrados para el Éxito Total</h2>
+                    <p>Una plataforma completa que cubre todas las necesidades de tu restaurante</p>
+                </div>
+                <div class="features-grid" id="features-grid">
+                    <!-- Features will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Technology Section -->
+        <section class="technology">
+            <div class="container">
+                <div class="technology-content">
+                    <div class="technology-text">
+                        <h2>Tecnología de Vanguardia</h2>
+                        <p>Desarrollado con las últimas tecnologías para garantizar rendimiento, seguridad y escalabilidad.</p>
+                        <div class="tech-features">
+                            <div class="tech-feature">
+                                <span class="tech-icon">☁️</span>
+                                <span>Cloud Native</span>
+                            </div>
+                            <div class="tech-feature">
+                                <span class="tech-icon">🤖</span>
+                                <span>Inteligencia Artificial</span>
+                            </div>
+                            <div class="tech-feature">
+                                <span class="tech-icon">📱</span>
+                                <span>Responsive Design</span>
+                            </div>
+                            <div class="tech-feature">
+                                <span class="tech-icon">🔒</span>
+                                <span>Seguridad Avanzada</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="technology-image">
+                        <img src="https://ppl-ai-code-interpreter-files.s3.amazonaws.com/web/direct-files/5570ed1ea1c7ecff9c080fd4d77db9fb/7907b4b2-288a-420b-9e53-c10e5807ddc6/2d37db4f.png" alt="Technology Architecture" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="precios" class="pricing">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Planes Diseñados para tu Crecimiento</h2>
+                    <p>Elige el plan perfecto según el tamaño de tu negocio</p>
+                </div>
+                <div class="pricing-grid" id="pricing-grid">
+                    <!-- Pricing cards will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta">
+            <div class="container">
+                <div class="cta-content">
+                    <h2>¿Listo para Transformar tu Restaurante?</h2>
+                    <p>Únete a cientos de restaurantes que ya confían en GastroPyme</p>
+                    <button class="btn btn--primary btn--lg" onclick="showDemo()">Comenzar Demo Gratuito</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Demo Dashboard -->
+    <div id="demo-dashboard" class="dashboard hidden">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3>GastroPyme</h3>
+                <button class="sidebar-close" onclick="hideDashboard()">✕</button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link active" data-module="dashboard">
+                    <span class="sidebar-icon">📊</span>
+                    Dashboard
+                </a>
+                <a href="#" class="sidebar-link" data-module="pos">
+                    <span class="sidebar-icon">💳</span>
+                    POS
+                </a>
+                <a href="#" class="sidebar-link" data-module="inventory">
+                    <span class="sidebar-icon">📦</span>
+                    Inventario
+                </a>
+                <a href="#" class="sidebar-link" data-module="reports">
+                    <span class="sidebar-icon">📈</span>
+                    Informes
+                </a>
+                <a href="#" class="sidebar-link" data-module="users">
+                    <span class="sidebar-icon">👥</span>
+                    Usuarios
+                </a>
+                <a href="#" class="sidebar-link" data-module="tables">
+                    <span class="sidebar-icon">🪑</span>
+                    Mesas
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-header">
+                <h1 id="module-title">Dashboard Principal</h1>
+                <div class="user-actions">
+                    <span class="user-name">Admin Demo</span>
+                    <button class="btn btn--outline btn--sm" onclick="hideDashboard()">Volver al Inicio</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Module -->
+            <div id="dashboard-content" class="module-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Ventas Hoy</h3>
+                            <p class="stat-value" id="daily-sales">$2,450,000</p>
+                            <span class="stat-change positive">+12.5%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🧾</div>
+                        <div class="stat-info">
+                            <h3>Ticket Promedio</h3>
+                            <p class="stat-value" id="avg-ticket">$32,500</p>
+                            <span class="stat-change positive">+8.2%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-info">
+                            <h3>Órdenes Hoy</h3>
+                            <p class="stat-value" id="orders-today">75</p>
+                            <span class="stat-change positive">+15%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-info">
+                            <h3>Tiempo Promedio</h3>
+                            <p class="stat-value">18 min</p>
+                            <span class="stat-change negative">-2 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-section">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Ventas de la Semana</h3>
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- POS Module -->
+            <div id="pos-content" class="module-content">
+                <div class="pos-interface">
+                    <div class="pos-products">
+                        <div class="product-categories">
+                            <button class="category-btn active" data-category="all">Todos</button>
+                            <button class="category-btn" data-category="Principales">Principales</button>
+                            <button class="category-btn" data-category="Bebidas">Bebidas</button>
+                            <button class="category-btn" data-category="Postres">Postres</button>
+                        </div>
+                        <div class="products-grid" id="products-grid">
+                            <!-- Products populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="pos-cart">
+                        <h3>Orden Actual</h3>
+                        <div class="cart-items" id="cart-items">
+                            <p class="empty-cart">No hay productos seleccionados</p>
+                        </div>
+                        <div class="cart-total">
+                            <div class="total-line">
+                                <span>Subtotal:</span>
+                                <span id="cart-subtotal">$0</span>
+                            </div>
+                            <div class="total-line">
+                                <span>Impuestos (19%):</span>
+                                <span id="cart-tax">$0</span>
+                            </div>
+                            <div class="total-line total">
+                                <span>Total:</span>
+                                <span id="cart-total">$0</span>
+                            </div>
+                        </div>
+                        <button class="btn btn--primary btn--full-width" id="checkout-btn" disabled>Procesar Orden</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Module -->
+            <div id="inventory-content" class="module-content">
+                <div class="inventory-header">
+                    <h2>Control de Inventario</h2>
+                    <button class="btn btn--primary">Agregar Producto</button>
+                </div>
+                <div class="inventory-table">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock Actual</th>
+                                <th>Stock Mínimo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Module -->
+            <div id="reports-content" class="module-content">
+                <div class="reports-grid">
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Productos Más Vendidos</h3>
+                            <div class="chart-container" style="position: relative; height: 250px;">
+                                <canvas id="topProductsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card__body">
+                            <h3>Ventas por Hora</h3>
+                            <div class="chart-container" style="position: relative; height: 250px;">
+                                <canvas id="hourlyChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Module -->
+            <div id="users-content" class="module-content">
+                <div class="users-header">
+                    <h2>Gestión de Usuarios</h2>
+                    <button class="btn btn--primary">Nuevo Usuario</button>
+                </div>
+                <div class="users-grid">
+                    <div class="user-card">
+                        <div class="user-avatar">👤</div>
+                        <div class="user-info">
+                            <h4>Ana García</h4>
+                            <p>Administrador</p>
+                            <span class="status status--success">Activo</span>
+                        </div>
+                    </div>
+                    <div class="user-card">
+                        <div class="user-avatar">👤</div>
+                        <div class="user-info">
+                            <h4>Carlos López</h4>
+                            <p>Cajero</p>
+                            <span class="status status--success">Activo</span>
+                        </div>
+                    </div>
+                    <div class="user-card">
+                        <div class="user-avatar">👤</div>
+                        <div class="user-info">
+                            <h4>María Rodríguez</h4>
+                            <p>Mesero</p>
+                            <span class="status status--warning">Inactivo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables Module -->
+            <div id="tables-content" class="module-content">
+                <div class="tables-header">
+                    <h2>Estado de Mesas</h2>
+                    <div class="table-legend">
+                        <span class="legend-item"><span class="legend-color available"></span> Disponible</span>
+                        <span class="legend-item"><span class="legend-color occupied"></span> Ocupada</span>
+                        <span class="legend-item"><span class="legend-color reserved"></span> Reservada</span>
+                    </div>
+                </div>
+                <div class="tables-grid">
+                    <div class="table-item available" data-table="1">
+                        <span class="table-number">1</span>
+                        <span class="table-capacity">4 personas</span>
+                    </div>
+                    <div class="table-item occupied" data-table="2">
+                        <span class="table-number">2</span>
+                        <span class="table-capacity">2 personas</span>
+                    </div>
+                    <div class="table-item available" data-table="3">
+                        <span class="table-number">3</span>
+                        <span class="table-capacity">6 personas</span>
+                    </div>
+                    <div class="table-item reserved" data-table="4">
+                        <span class="table-number">4</span>
+                        <span class="table-capacity">4 personas</span>
+                    </div>
+                    <div class="table-item occupied" data-table="5">
+                        <span class="table-number">5</span>
+                        <span class="table-capacity">2 personas</span>
+                    </div>
+                    <div class="table-item available" data-table="6">
+                        <span class="table-number">6</span>
+                        <span class="table-capacity">8 personas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

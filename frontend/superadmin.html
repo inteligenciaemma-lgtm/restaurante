@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GastroPyme - Panel Superadmin</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="superadmin.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>GastroPyme</h1>
+                    <h2>Panel Superadministrador</h2>
+                    <p>Accede al panel de control de la plataforma</p>
+                </div>
+                
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-control"
+                            placeholder="emma@gastropyme.com"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-control"
+                            placeholder="••••••••"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="remember" name="remember">
+                            <span class="checkmark"></span>
+                            Recordar sesión
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn--primary btn--full-width" id="login-btn">
+                        <span class="btn-text">Iniciar Sesión</span>
+                        <span class="btn-spinner hidden">🔄</span>
+                    </button>
+                </form>
+                
+                <div class="login-footer">
+                    <p>¿Problemas para acceder? <a href="#">Contacta soporte</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="dashboard hidden">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <h3>GastroPyme</h3>
+                    <span class="sidebar-subtitle">Superadmin</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link active" data-section="dashboard">
+                    <span class="sidebar-icon">📊</span>
+                    <span class="sidebar-text">Dashboard</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="clients">
+                    <span class="sidebar-icon">🏪</span>
+                    <span class="sidebar-text">Clientes</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="modules">
+                    <span class="sidebar-icon">🧩</span>
+                    <span class="sidebar-text">Módulos</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="analytics">
+                    <span class="sidebar-icon">📈</span>
+                    <span class="sidebar-text">Analytics</span>
+                </a>
+                <a href="#" class="sidebar-link" data-section="settings">
+                    <span class="sidebar-icon">⚙️</span>
+                    <span class="sidebar-text">Configuración</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">Emma Admin</div>
+                        <div class="user-role">Superadministrador</div>
+                    </div>
+                </div>
+                <button class="btn btn--outline btn--sm" id="logout-btn">Salir</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="content-header">
+                <div class="header-left">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p id="page-subtitle">Vista general de la plataforma GastroPyme</p>
+                </div>
+                <div class="header-right">
+                    <div class="header-stats">
+                        <div class="header-stat">
+                            <span class="stat-label">Último acceso</span>
+                            <span class="stat-value" id="last-login">Hoy 09:15</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="section-dashboard" class="content-section active">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🏪</div>
+                        <div class="stat-info">
+                            <h3>Total Clientes</h3>
+                            <p class="stat-value" id="total-clients">-</p>
+                            <span class="stat-change positive">+2 este mes</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <h3>Clientes Activos</h3>
+                            <p class="stat-value" id="active-clients">-</p>
+                            <span class="stat-change positive">+1 esta semana</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Ingresos Mensuales</h3>
+                            <p class="stat-value" id="total-revenue">-</p>
+                            <span class="stat-change positive">+15% vs anterior</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">🧩</div>
+                        <div class="stat-info">
+                            <h3>Módulos Disponibles</h3>
+                            <p class="stat-value" id="available-modules">-</p>
+                            <span class="stat-change neutral">Todos activos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Clientes Recientes</h3>
+                            <button class="btn btn--outline btn--sm">Ver todos</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="recent-clients" id="recent-clients">
+                                <div class="loading">Cargando...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Distribución de Clientes por Plan</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="clientPlanChart" width="300" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row -->
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Ingresos Mensuales (Últimos 6 meses)</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Módulos Más Populares</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="moduleUsageChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Activity Row -->
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Actividad Reciente</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-feed" id="recent-activity">
+                                <div class="loading">Cargando actividad...</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>Estado del Sistema</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-status" id="system-status">
+                                <div class="loading">Cargando estado...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clients Section -->
+            <div id="section-clients" class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2>Gestión de Clientes</h2>
+                        <p>Administra todos los restaurantes registrados en la plataforma</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn--outline" id="refresh-clients">🔄 Actualizar</button>
+                        <button class="btn btn--primary" id="add-client">+ Nuevo Cliente</button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <input type="search" placeholder="Buscar cliente..." class="search-input" id="client-search">
+                    </div>
+                    <div class="filter-group">
+                        <select class="form-control" id="status-filter">
+                            <option value="">Todos los estados</option>
+                            <option value="active">Activos</option>
+                            <option value="inactive">Inactivos</option>
+                            <option value="suspended">Suspendidos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select class="form-control" id="plan-filter">
+                            <option value="">Todos los planes</option>
+                            <option value="basico">Básico</option>
+                            <option value="emprendedor">Emprendedor</option>
+                            <option value="profesional">Profesional</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Clients Table -->
+                <div class="table-container">
+                    <table class="data-table" id="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Restaurante</th>
+                                <th>Contacto</th>
+                                <th>Plan</th>
+                                <th>Estado</th>
+                                <th>Módulos</th>
+                                <th>Fecha Registro</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clients-tbody">
+                            <tr>
+                                <td colspan="7" class="loading-row">
+                                    <div class="loading">Cargando clientes...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modules Section -->
+            <div id="section-modules" class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2>Gestión de Módulos</h2>
+                        <p>Administra los módulos disponibles en la plataforma</p>
+                    </div>
+                </div>
+
+                <div class="modules-grid" id="modules-grid">
+                    <div class="loading">Cargando módulos...</div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <!-- Analytics Section -->
+            <div id="section-analytics" class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2>Analytics</h2>
+                        <p>Análisis y métricas detalladas de la plataforma</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn--outline" id="export-analytics">📊 Exportar Datos</button>
+                        <button class="btn btn--primary" id="refresh-analytics">🔄 Actualizar</button>
+                    </div>
+                </div>
+
+                <!-- Analytics Stats -->
+                <div class="analytics-stats-grid">
+                    <div class="analytics-stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3>Tasa de Conversión</h3>
+                            <p class="stat-value" id="conversion-rate">-</p>
+                            <span class="stat-change positive">+5.2% vs anterior</span>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <h3>Crecimiento Mensual</h3>
+                            <p class="stat-value" id="monthly-growth">-</p>
+                            <span class="stat-change positive">+12% vs anterior</span>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Valor Promedio Cliente</h3>
+                            <p class="stat-value" id="avg-customer-value">-</p>
+                            <span class="stat-change positive">+8% vs anterior</span>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-info">
+                            <h3>Tiempo de Permanencia</h3>
+                            <p class="stat-value" id="retention-time">-</p>
+                            <span class="stat-change neutral">Promedio: 8.5 meses</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Charts -->
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <div class="card-header">
+                            <h3>Crecimiento de Clientes (12 meses)</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="clientGrowthChart" width="600" height="300"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <div class="card-header">
+                            <h3>Distribución de Ingresos por Plan</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueDistributionChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <div class="card-header">
+                            <h3>Top Módulos por Uso</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="topModulesChart" width="500" height="300"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <div class="card-header">
+                            <h3>Métricas de Rendimiento</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="performance-metrics" id="performance-metrics">
+                                <div class="loading">Cargando métricas...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="section-settings" class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2>Configuración</h2>
+                        <p>Configuraciones generales de la plataforma</p>
+                    </div>
+                </div>
+                
+                <div class="coming-soon">
+                    <div class="coming-soon-icon">⚙️</div>
+                    <h3>Configuraciones</h3>
+                    <p>Esta funcionalidad estará disponible próximamente</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Manage Services -->
+    <div id="services-modal" class="modal">
+        <div class="modal-overlay" id="services-modal-overlay"></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-client-name">Gestionar Servicios</h3>
+                <button class="modal-close" id="close-services-modal">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <p class="modal-description">
+                    Activa o desactiva los módulos para este cliente. Los cambios se aplicarán inmediatamente.
+                </p>
+                
+                <div class="services-grid" id="services-grid">
+                    <div class="loading">Cargando módulos...</div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn--outline" id="cancel-services">Cancelar</button>
+                <button class="btn btn--primary" id="save-services">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="superadmin.js"></script>
+</body>
+</html>

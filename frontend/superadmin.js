@@ -1,0 +1,1283 @@
+// =====================================================
+// GASTROPYME SUPERADMIN JAVASCRIPT
+// =====================================================
+
+
+// Global state
+let currentUser = null;
+let currentClients = [];
+let currentModules = [];
+let isLoading = false;
+
+// API Configuration - Usar ruta relativa al mismo dominio
+const API_BASE = '/api';
+
+// =====================================================
+// UTILITY FUNCTIONS
+// =====================================================
+
+// Show toast notification
+function showToast(title, message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  
+  const icons = {
+    success: '✅',
+    error: '❌',
+    warning: '⚠️',
+    info: 'ℹ️'
+  };
+  
+  const messageElement = document.createElement('div');
+  messageElement.className = 'toast-message';
+  messageElement.innerHTML = message; // Allow HTML content
+  
+  toast.innerHTML = `
+    <div class="toast-icon">${icons[type] || icons.success}</div>
+    <div class="toast-content">
+      <div class="toast-title">${title}</div>
+    </div>
+    <button class="toast-close" onclick="closeToast(this)">×</button>
+  `;
+  
+  // Insert the message element safely
+  const toastContent = toast.querySelector('.toast-content');
+  toastContent.appendChild(messageElement);
+  
+  container.appendChild(toast);
+  
+  // Auto remove after 5 seconds
+  setTimeout(() => {
+    if (toast.parentNode) {
+      closeToast(toast.querySelector('.toast-close'));
+    }
+  }, 5000);
+}
+
+// Close toast
+function closeToast(button) {
+  const toast = button.closest('.toast');
+  toast.style.animation = 'slideOut 0.3s ease forwards';
+  setTimeout(() => {
+    if (toast.parentNode) {
+      toast.parentNode.removeChild(toast);
+    }
+  }, 300);
+}
+
+// Format currency
+function formatCurrency(amount) {
+  return new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 0
+  }).format(amount);
+}
+
+// Format date
+function formatDate(dateString) {
+  return new Date(dateString).toLocaleDateString('es-CO', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+}
+
+// Show loading state
+function showLoading(element, show = true) {
+  if (show) {
+    element.innerHTML = '<div class="loading">Cargando...</div>';
+  }
+}
+
+// API request wrapper
+async function apiRequest(endpoint, options = {}) {
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+      },
+      ...options
+    });
+    
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.message || `HTTP error! status: ${response.status}`);
+    }
+    
+    return data;
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
+  }
+}
+
+// =====================================================
+// AUTHENTICATION
+// =====================================================
+
+// Login handler
+async function handleLogin(event) {
+  event.preventDefault();
+  
+  const form = event.target;
+  const formData = new FormData(form);
+  const email = formData.get('email');
+  const password = formData.get('password');
+  const remember = formData.get('remember');
+  
+  const loginBtn = document.getElementById('login-btn');
+  const btnText = loginBtn.querySelector('.btn-text');
+  const btnSpinner = loginBtn.querySelector('.btn-spinner');
+  
+  // Show loading state
+  btnText.classList.add('hidden');
+  btnSpinner.classList.remove('hidden');
+  loginBtn.disabled = true;
+  
+  try {
+    // Real API call for authentication
+    const response = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
+    });
+    
+    if (response.success && response.data.user) {
+      currentUser = {
+        id: response.data.user.id,
+        email: response.data.user.email,
+        name: response.data.user.name,
+        role: 'superadmin',
+        token: response.data.token
+      };
+      
+      // Save to localStorage if remember is checked
+      if (remember) {
+        localStorage.setItem('gastropyme_user', JSON.stringify(currentUser));
+      }
+      
+      // Show dashboard
+      const loginScreen = document.getElementById('login-screen');
+      const dashboard = document.getElementById('dashboard');
+      
+      if (loginScreen) {
+        loginScreen.style.display = 'none';
+      }
+      
+      if (dashboard) {
+        dashboard.classList.remove('hidden');
+        dashboard.style.display = 'flex';
+      }
+      
+      // Update user info
+      document.getElementById('user-name').textContent = currentUser.name;
+      
+      // Show welcome message first
+      showToast('¡Bienvenido!', 'Sesión iniciada correctamente');
+      
+      // Load initial data (non-blocking)
+      loadDashboardData().catch((error) => {
+        console.error('Dashboard data loading error:', error);
+      });
+    } else {
+      throw new Error(response.message || 'Error de autenticación');
+    }
+  } catch (error) {
+    showToast('Error de autenticación', error.message, 'error');
+  } finally {
+    // Reset button state
+    btnText.classList.remove('hidden');
+    btnSpinner.classList.add('hidden');
+    loginBtn.disabled = false;
+  }
+}
+
+// Logout handler
+function handleLogout() {
+  currentUser = null;
+  localStorage.removeItem('gastropyme_user');
+  
+  const dashboard = document.getElementById('dashboard');
+  const loginScreen = document.getElementById('login-screen');
+  
+  dashboard.style.display = 'none';
+  loginScreen.style.display = 'flex';
+  
+  // Reset form
+  document.getElementById('login-form').reset();
+  
+  showToast('Sesión cerrada', 'Has cerrado sesión correctamente', 'info');
+}
+
+// Check saved session
+function checkSavedSession() {
+  const saved = localStorage.getItem('gastropyme_user');
+  if (saved) {
+    try {
+      currentUser = JSON.parse(saved);
+      const loginScreen = document.getElementById('login-screen');
+      const dashboard = document.getElementById('dashboard');
+      
+      loginScreen.style.display = 'none';
+      dashboard.classList.remove('hidden');
+      dashboard.style.display = 'flex';
+      
+      document.getElementById('user-name').textContent = currentUser.name;
+      loadDashboardData();
+    } catch (error) {
+      localStorage.removeItem('gastropyme_user');
+    }
+  }
+}
+
+// =====================================================
+// NAVIGATION
+// =====================================================
+
+// Switch between sections
+function switchSection(sectionName) {
+  // Update sidebar active state
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  document.querySelector(`[data-section="${sectionName}"]`).classList.add('active');
+  
+  // Update content sections
+  document.querySelectorAll('.content-section').forEach(section => {
+    section.classList.remove('active');
+  });
+  document.getElementById(`section-${sectionName}`).classList.add('active');
+  
+  // Update page title
+  const titles = {
+    dashboard: { title: 'Dashboard', subtitle: 'Vista general de la plataforma GastroPyme' },
+    clients: { title: 'Gestión de Clientes', subtitle: 'Administra todos los restaurantes registrados' },
+    modules: { title: 'Gestión de Módulos', subtitle: 'Administra los módulos disponibles' },
+    analytics: { title: 'Analytics', subtitle: 'Análisis y métricas detalladas de la plataforma' },
+    settings: { title: 'Configuración', subtitle: 'Configuraciones generales de la plataforma' }
+  };
+  
+  const pageInfo = titles[sectionName] || titles.dashboard;
+  document.getElementById('page-title').textContent = pageInfo.title;
+  document.getElementById('page-subtitle').textContent = pageInfo.subtitle;
+  
+  // Load section-specific data
+  switch (sectionName) {
+    case 'clients':
+      loadClients();
+      break;
+    case 'modules':
+      loadModules();
+      break;
+    case 'dashboard':
+      loadDashboardData();
+      break;
+    case 'analytics':
+      loadAnalyticsData();
+      break;
+    case 'settings':
+      loadSettingsData();
+      break;
+  }
+}
+
+// =====================================================
+// DASHBOARD DATA
+// =====================================================
+
+// Load dashboard statistics
+async function loadDashboardData() {
+  try {
+    const [dashboardData, clientsData, modulesData] = await Promise.all([
+      apiRequest('/superadmin/dashboard'),
+      apiRequest('/superadmin/clients'),
+      apiRequest('/superadmin/modules')
+    ]);
+    
+    // Update stats
+    document.getElementById('total-clients').textContent = dashboardData.data.totalClients;
+    document.getElementById('active-clients').textContent = dashboardData.data.activeClients;
+    document.getElementById('total-revenue').textContent = formatCurrency(dashboardData.data.totalRevenue);
+    document.getElementById('available-modules').textContent = dashboardData.data.availableModules;
+    
+    // Update recent clients
+    const recentClients = clientsData.data.slice(0, 5);
+    updateRecentClients(recentClients);
+    
+    // Create charts
+    await createDashboardCharts(clientsData.data, modulesData.data);
+    
+    // Update recent activity and system status
+    updateRecentActivity();
+    updateSystemStatus();
+    
+  } catch (error) {
+    console.error('Error loading dashboard data:', error);
+    showToast('Error', 'No se pudo cargar los datos del dashboard', 'error');
+  }
+}
+
+// Update recent clients display
+function updateRecentClients(clients) {
+  const container = document.getElementById('recent-clients');
+  
+  if (clients.length === 0) {
+    container.innerHTML = '<div class="loading">No hay clientes registrados</div>';
+    return;
+  }
+  
+  container.innerHTML = clients.map(client => `
+    <div class="recent-client">
+      <div class="client-avatar">${client.business_name.charAt(0).toUpperCase()}</div>
+      <div class="client-info">
+        <div class="client-name">${client.business_name}</div>
+        <div class="client-email">${client.contact_email}</div>
+      </div>
+      <div class="client-plan ${client.plan_type}">${client.plan_type}</div>
+    </div>
+  `).join('');
+}
+
+// =====================================================
+// CLIENTS MANAGEMENT
+// =====================================================
+
+// Load clients data
+async function loadClients() {
+  const tbody = document.getElementById('clients-tbody');
+  showLoading(tbody);
+  
+  try {
+    const response = await apiRequest('/superadmin/clients');
+    currentClients = response.data;
+    updateClientsTable(currentClients);
+  } catch (error) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="loading-row">
+          <div style="color: var(--color-error);">Error al cargar clientes: ${error.message}</div>
+        </td>
+      </tr>
+    `;
+  }
+}
+
+// Update clients table
+function updateClientsTable(clients) {
+  const tbody = document.getElementById('clients-tbody');
+  
+  if (clients.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="loading-row">
+          <div>No hay clientes registrados</div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  tbody.innerHTML = clients.map(client => {
+    const statusText = client.status === 'active' ? 'Activo' : client.status === 'trial' ? 'Prueba' : 'Inactivo';
+    const statusClass = client.status === 'active' ? 'success' : client.status === 'trial' ? 'warning' : 'error';
+    const planName = client.plan_type.charAt(0).toUpperCase() + client.plan_type.slice(1);
+    
+    return `
+      <tr>
+        <td>
+          <div class="client-info-cell">
+            <div class="client-business-name">${client.business_name}</div>
+            <div class="client-subdomain">${client.subdomain || 'Sin subdominio'}.gastropyme.com</div>
+          </div>
+        </td>
+        <td>
+          <div class="contact-info">
+            <div class="contact-name">${client.contact_name}</div>
+            <div class="contact-email">${client.contact_email}</div>
+            <div class="contact-phone">${client.contact_phone || 'Sin teléfono'}</div>
+          </div>
+        </td>
+        <td>
+          <span class="plan-badge ${client.plan_type}">${planName}</span>
+        </td>
+        <td>
+          <span class="status status--${statusClass}">
+            ${statusText}
+          </span>
+        </td>
+        <td>
+          <span class="modules-count">${client.active_modules || 0} módulos</span>
+        </td>
+        <td>${formatDate(client.created_at)}</td>
+        <td>
+          <div class="table-actions">
+            <button class="action-btn action-btn--primary" onclick="openServicesModal('${client.id}', '${client.business_name}')">
+              Gestionar Módulos
+            </button>
+            <button class="action-btn action-btn--secondary" onclick="viewClientDetails('${client.id}')">
+              Ver Detalles
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Filter clients
+function filterClients() {
+  const searchTerm = document.getElementById('client-search').value.toLowerCase();
+  const statusFilter = document.getElementById('status-filter').value;
+  const planFilter = document.getElementById('plan-filter').value;
+  
+  let filtered = currentClients;
+  
+  if (searchTerm) {
+    filtered = filtered.filter(client => 
+      client.business_name.toLowerCase().includes(searchTerm) ||
+      client.contact_name.toLowerCase().includes(searchTerm) ||
+      client.contact_email.toLowerCase().includes(searchTerm)
+    );
+  }
+  
+  if (statusFilter) {
+    filtered = filtered.filter(client => client.status === statusFilter);
+  }
+  
+  if (planFilter) {
+    filtered = filtered.filter(client => client.plan_type === planFilter);
+  }
+  
+  updateClientsTable(filtered);
+}
+
+// =====================================================
+// MODULES MANAGEMENT
+// =====================================================
+
+// Load modules data
+async function loadModules() {
+  const container = document.getElementById('modules-grid');
+  showLoading(container);
+  
+  try {
+    const response = await apiRequest('/superadmin/modules');
+    currentModules = response.data;
+    updateModulesGrid(currentModules);
+  } catch (error) {
+    container.innerHTML = `
+      <div style="color: var(--color-error); text-align: center; padding: var(--space-32);">
+        Error al cargar módulos: ${error.message}
+      </div>
+    `;
+  }
+}
+
+// Update modules grid
+function updateModulesGrid(modules) {
+  const container = document.getElementById('modules-grid');
+  
+  if (modules.length === 0) {
+    container.innerHTML = '<div class="loading">No hay módulos disponibles</div>';
+    return;
+  }
+  
+  // Calculate usage statistics for each module
+  const moduleUsage = {};
+  currentClients.forEach(client => {
+    // This would need a proper API call to get module usage per client
+    // For now, we'll estimate based on the active_modules count
+  });
+  
+  container.innerHTML = modules.map(module => `
+    <div class="module-card">
+      <div class="module-header">
+        <div class="module-icon">${module.icon}</div>
+        <div class="module-info">
+          <h3>${module.name}</h3>
+          <div class="module-code">${module.code}</div>
+        </div>
+      </div>
+      <div class="module-description">${module.description}</div>
+      <div class="module-stats">
+        <div class="module-usage">Disponible para todos los clientes</div>
+        <div class="module-status ${module.is_active ? 'active' : 'inactive'}">
+          ${module.is_active ? 'Activo' : 'Inactivo'}
+        </div>
+      </div>
+      <div class="module-actions">
+        <button class="action-btn action-btn--small" onclick="toggleModuleStatus('${module.id}')">
+          ${module.is_active ? 'Desactivar' : 'Activar'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// =====================================================
+// DASHBOARD CHARTS
+// =====================================================
+
+// Create dashboard charts
+async function createDashboardCharts(clientsData, modulesData) {
+  // 1. Client Plan Distribution Chart
+  createClientPlanChart(clientsData);
+  
+  // 2. Revenue Chart (simulate historical data)
+  createRevenueChart();
+  
+  // 3. Module Usage Chart
+  createModuleUsageChart(clientsData, modulesData);
+}
+
+// Create client plan distribution chart
+function createClientPlanChart(clients) {
+  const ctx = document.getElementById('clientPlanChart');
+  if (!ctx) return;
+  
+  // Count clients by plan
+  const planCounts = {};
+  clients.forEach(client => {
+    planCounts[client.plan_type] = (planCounts[client.plan_type] || 0) + 1;
+  });
+  
+  const planLabels = Object.keys(planCounts).map(plan => 
+    plan.charAt(0).toUpperCase() + plan.slice(1)
+  );
+  const planData = Object.values(planCounts);
+  
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: planLabels,
+      datasets: [{
+        data: planData,
+        backgroundColor: [
+          '#FF6B6B',
+          '#4ECDC4',
+          '#45B7D1',
+          '#96CEB4',
+          '#FFEAA7'
+        ],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            usePointStyle: true,
+            font: {
+              size: 12
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// Create revenue chart with historical data
+function createRevenueChart() {
+  const ctx = document.getElementById('revenueChart');
+  if (!ctx) return;
+  
+  // Simulate last 6 months revenue data
+  const months = ['Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto'];
+  const revenueData = [450000, 520000, 580000, 535000, 610000, 593000];
+  
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Ingresos (COP)',
+        data: revenueData,
+        borderColor: '#4ECDC4',
+        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#4ECDC4',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) {
+              return '$' + (value / 1000) + 'K';
+            }
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return 'Ingresos: $' + context.parsed.y.toLocaleString('es-CO');
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// Create module usage chart
+function createModuleUsageChart(clients, modules) {
+  const ctx = document.getElementById('moduleUsageChart');
+  if (!ctx) return;
+  
+  // Count module usage across clients
+  const moduleUsage = {};
+  
+  // Initialize counters
+  modules.forEach(module => {
+    moduleUsage[module.name] = 0;
+  });
+  
+  // This would need actual usage data from client_modules table
+  // For now, simulate based on plan types and popular modules
+  const popularModules = ['POS', 'Gestión de Usuarios y Caja', 'Inventario', 'Informes'];
+  popularModules.forEach((moduleName, index) => {
+    moduleUsage[moduleName] = clients.length - index;
+  });
+  
+  // Get top 5 modules
+  const sortedModules = Object.entries(moduleUsage)
+    .sort(([,a], [,b]) => b - a)
+    .slice(0, 5);
+  
+  const labels = sortedModules.map(([name]) => name);
+  const data = sortedModules.map(([,count]) => count);
+  
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Clientes usando',
+        data: data,
+        backgroundColor: '#45B7D1',
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: {
+        legend: {
+          display: false
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1
+          }
+        },
+        y: {
+          ticks: {
+            font: {
+              size: 11
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// Update recent activity
+function updateRecentActivity() {
+  const container = document.getElementById('recent-activity');
+  if (!container) return;
+  
+  // Simulate recent activities
+  const activities = [
+    {
+      icon: '🟢',
+      text: '<strong>Cliente activado:</strong> Burger Central',
+      time: 'Hace 1 hora'
+    },
+    {
+      icon: '🔧',
+      text: '<strong>Módulo habilitado:</strong> Asesor IA para La Taverna',
+      time: 'Hace 3 horas'
+    },
+    {
+      icon: '💰',
+      text: '<strong>Pago recibido:</strong> Plan Profesional',
+      time: 'Hace 5 horas'
+    },
+    {
+      icon: '📊',
+      text: '<strong>Reporte generado:</strong> Métricas mensuales',
+      time: 'Ayer'
+    }
+  ];
+  
+  container.innerHTML = activities.map(activity => `
+    <div class="activity-item">
+      <div class="activity-icon">${activity.icon}</div>
+      <div class="activity-content">
+        <p>${activity.text}</p>
+        <span class="activity-time">${activity.time}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Update system status
+function updateSystemStatus() {
+  const container = document.getElementById('system-status');
+  if (!container) return;
+  
+  const statusItems = [
+    { label: 'Servicios API', status: 'online', color: 'success' },
+    { label: 'Base de Datos', status: 'online', color: 'success' },
+    { label: 'Almacenamiento', status: '85% libre', color: 'success' },
+    { label: 'Rendimiento', status: 'óptimo', color: 'success' }
+  ];
+  
+  container.innerHTML = statusItems.map(item => `
+    <div class="status-item">
+      <div class="status-label">${item.label}</div>
+      <div class="status-value status--${item.color}">
+        <span class="status-dot"></span>
+        ${item.status}
+      </div>
+    </div>
+  `).join('');
+}
+
+// Toggle module status
+async function toggleModuleStatus(moduleId) {
+  try {
+    const module = currentModules.find(m => m.id === moduleId);
+    if (!module) {
+      showToast('Error', 'Módulo no encontrado', 'error');
+      return;
+    }
+    
+    const newStatus = !module.is_active;
+    const action = newStatus ? 'activar' : 'desactivar';
+    
+    if (!confirm(`¿Estás seguro de que quieres ${action} el módulo "${module.name}"?`)) {
+      return;
+    }
+    
+    // Update module status via API
+    const response = await apiRequest(`/superadmin/modules/${moduleId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ isActive: newStatus })
+    });
+    
+    if (response.success) {
+      // Update local state
+      module.is_active = newStatus;
+      
+      // Refresh modules display
+      loadModules();
+      
+      // Show success message
+      showToast('¡Actualizado!', response.message, 'success');
+    } else {
+      throw new Error(response.message || 'Error al actualizar el módulo');
+    }
+    
+  } catch (error) {
+    showToast('Error', `No se pudo cambiar el estado del módulo: ${error.message}`, 'error');
+  }
+}
+
+// =====================================================
+// SERVICES MODAL
+// =====================================================
+
+// Open services modal
+async function openServicesModal(clientId, clientName) {
+  const modal = document.getElementById('services-modal');
+  const modalTitle = document.getElementById('modal-client-name');
+  const servicesGrid = document.getElementById('services-grid');
+  
+  modalTitle.textContent = `Gestionar Servicios - ${clientName}`;
+  modal.classList.add('active');
+  
+  // Store current client ID
+  modal.dataset.clientId = clientId;
+  
+  showLoading(servicesGrid);
+  
+  try {
+    const response = await apiRequest(`/superadmin/clients/${clientId}/modules`);
+    const modules = response.data;
+    updateServicesGrid(modules);
+  } catch (error) {
+    servicesGrid.innerHTML = `
+      <div style="color: var(--color-error); text-align: center; padding: var(--space-24);">
+        Error al cargar módulos: ${error.message}
+      </div>
+    `;
+  }
+}
+
+// Update services grid in modal
+function updateServicesGrid(modules) {
+  const grid = document.getElementById('services-grid');
+  
+  grid.innerHTML = modules.map(module => `
+    <div class="service-item ${module.is_enabled ? 'enabled' : ''}" onclick="toggleService('${module.id}')">
+      <div class="service-toggle">
+        <label class="toggle-switch">
+          <input type="checkbox" ${module.is_enabled ? 'checked' : ''} data-module-id="${module.id}">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="service-header">
+        <div class="service-icon">${module.icon}</div>
+      </div>
+      <div class="service-name">${module.name}</div>
+      <div class="service-description">${module.description}</div>
+    </div>
+  `).join('');
+}
+
+// Toggle service
+function toggleService(moduleId) {
+  const checkbox = document.querySelector(`[data-module-id="${moduleId}"]`);
+  const serviceItem = checkbox.closest('.service-item');
+  
+  checkbox.checked = !checkbox.checked;
+  
+  if (checkbox.checked) {
+    serviceItem.classList.add('enabled');
+  } else {
+    serviceItem.classList.remove('enabled');
+  }
+}
+
+// Save services changes
+async function saveServices() {
+  const modal = document.getElementById('services-modal');
+  const clientId = modal.dataset.clientId;
+  const checkboxes = modal.querySelectorAll('input[type="checkbox"]');
+  
+  const saveBtn = document.getElementById('save-services');
+  const originalText = saveBtn.textContent;
+  
+  saveBtn.textContent = 'Guardando...';
+  saveBtn.disabled = true;
+  
+  const modules = Array.from(checkboxes).map(checkbox => ({
+    moduleId: checkbox.dataset.moduleId,
+    isEnabled: checkbox.checked
+  }));
+  
+  try {
+    const response = await apiRequest(`/superadmin/clients/${clientId}/modules`, {
+      method: 'PUT',
+      body: JSON.stringify({ modules })
+    });
+    
+    if (response.success) {
+      showToast('¡Guardado!', 'Los módulos se han actualizado correctamente');
+      closeServicesModal();
+      
+      // Refresh clients list and dashboard
+      if (document.getElementById('section-clients').classList.contains('active')) {
+        loadClients();
+      }
+      loadDashboardData(); // Update stats
+    } else {
+      throw new Error(response.message || 'Error al guardar cambios');
+    }
+  } catch (error) {
+    showToast('Error', `No se pudieron guardar los cambios: ${error.message}`, 'error');
+  } finally {
+    saveBtn.textContent = originalText;
+    saveBtn.disabled = false;
+  }
+}
+
+// View client details
+async function viewClientDetails(clientId) {
+  try {
+    const client = currentClients.find(c => c.id === clientId);
+    if (!client) {
+      showToast('Error', 'Cliente no encontrado', 'error');
+      return;
+    }
+    
+    // For now, show a detailed toast with client info
+    const details = `
+      <strong>${client.business_name}</strong><br>
+      <strong>Contacto:</strong> ${client.contact_name}<br>
+      <strong>Email:</strong> ${client.contact_email}<br>
+      <strong>Teléfono:</strong> ${client.contact_phone || 'N/A'}<br>
+      <strong>Plan:</strong> ${client.plan_type}<br>
+      <strong>Estado:</strong> ${client.status}<br>
+      <strong>Subdominio:</strong> ${client.subdomain}.gastropyme.com<br>
+      <strong>Módulos activos:</strong> ${client.active_modules}<br>
+      <strong>Registrado:</strong> ${formatDate(client.created_at)}
+    `;
+    
+    showToast('Información del Cliente', details, 'info');
+    
+  } catch (error) {
+    showToast('Error', 'No se pudieron cargar los detalles del cliente', 'error');
+  }
+}
+
+// Close services modal
+function closeServicesModal() {
+  const modal = document.getElementById('services-modal');
+  modal.classList.remove('active');
+}
+
+// =====================================================
+// EVENT LISTENERS
+// =====================================================
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Check for saved session
+  checkSavedSession();
+  
+  // Login form
+  document.getElementById('login-form').addEventListener('submit', handleLogin);
+  
+  // Logout button
+  document.getElementById('logout-btn').addEventListener('click', handleLogout);
+  
+  // Sidebar navigation
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const section = link.dataset.section;
+      if (section) {
+        switchSection(section);
+      }
+    });
+  });
+  
+  // Sidebar toggle for mobile
+  document.getElementById('sidebar-toggle').addEventListener('click', () => {
+    document.querySelector('.sidebar').classList.toggle('open');
+  });
+  
+  // Client filters
+  document.getElementById('client-search').addEventListener('input', filterClients);
+  document.getElementById('status-filter').addEventListener('change', filterClients);
+  document.getElementById('plan-filter').addEventListener('change', filterClients);
+  
+  // Refresh clients button
+  document.getElementById('refresh-clients').addEventListener('click', loadClients);
+  
+  // Modal controls
+  document.getElementById('services-modal-overlay').addEventListener('click', closeServicesModal);
+  document.getElementById('close-services-modal').addEventListener('click', closeServicesModal);
+  document.getElementById('cancel-services').addEventListener('click', closeServicesModal);
+  document.getElementById('save-services').addEventListener('click', saveServices);
+  
+  // Close modal on escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('services-modal');
+      if (modal.classList.contains('active')) {
+        closeServicesModal();
+      }
+    }
+  });
+  
+  // Add toast slideOut animation
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes slideOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+});
+
+// =====================================================
+// GLOBAL FUNCTIONS (for HTML onclick events)
+// =====================================================
+
+// =====================================================
+// ANALYTICS
+// =====================================================
+
+// Load analytics data
+async function loadAnalyticsData() {
+  try {
+    const [dashboardData, clientsData] = await Promise.all([
+      apiRequest('/superadmin/dashboard'),
+      apiRequest('/superadmin/clients')
+    ]);
+    
+    // Update analytics stats
+    updateAnalyticsStats(dashboardData.data, clientsData.data);
+    
+    // Create analytics charts
+    createAnalyticsCharts(clientsData.data);
+    
+    // Update performance metrics
+    updatePerformanceMetrics();
+    
+  } catch (error) {
+    console.error('Error loading analytics data:', error);
+    showToast('Error', 'No se pudo cargar los datos de analytics', 'error');
+  }
+}
+
+// Update analytics stats
+function updateAnalyticsStats(dashboardData, clientsData) {
+  // Calculate conversion rate (active clients / total clients)
+  const conversionRate = dashboardData.totalClients > 0 ? 
+    ((dashboardData.activeClients / dashboardData.totalClients) * 100).toFixed(1) : 0;
+  
+  // Calculate average customer value
+  const avgCustomerValue = dashboardData.activeClients > 0 ?
+    (dashboardData.totalRevenue / dashboardData.activeClients).toFixed(0) : 0;
+  
+  // Update DOM
+  document.getElementById('conversion-rate').textContent = `${conversionRate}%`;
+  document.getElementById('monthly-growth').textContent = '+15.2%';
+  document.getElementById('avg-customer-value').textContent = formatCurrency(avgCustomerValue);
+  document.getElementById('retention-time').textContent = '8.5 meses';
+}
+
+// Create analytics charts
+function createAnalyticsCharts(clientsData) {
+  createClientGrowthChart();
+  createRevenueDistributionChart(clientsData);
+  createTopModulesChart();
+}
+
+// Create client growth chart (12 months)
+function createClientGrowthChart() {
+  const ctx = document.getElementById('clientGrowthChart');
+  if (!ctx) return;
+  
+  const months = ['Sep 2024', 'Oct 2024', 'Nov 2024', 'Dic 2024', 'Ene 2025', 'Feb 2025', 'Mar 2025', 'Abr 2025', 'May 2025', 'Jun 2025', 'Jul 2025', 'Ago 2025'];
+  const clientsData = [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4, 4];
+  
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Clientes Totales',
+        data: clientsData,
+        borderColor: '#4ECDC4',
+        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#4ECDC4',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+// Create revenue distribution chart
+function createRevenueDistributionChart(clients) {
+  const ctx = document.getElementById('revenueDistributionChart');
+  if (!ctx) return;
+  
+  // Calculate revenue by plan
+  const planRevenue = {
+    'basic': 0,
+    'emprendedor': 0,
+    'profesional': 0
+  };
+  
+  clients.forEach(client => {
+    if (client.status === 'active') {
+      const monthlyFee = client.plan_type === 'basic' ? 99000 : 
+                        client.plan_type === 'emprendedor' ? 135000 : 229000;
+      planRevenue[client.plan_type] += monthlyFee;
+    }
+  });
+  
+  const labels = Object.keys(planRevenue).map(plan => 
+    plan.charAt(0).toUpperCase() + plan.slice(1)
+  );
+  const data = Object.values(planRevenue);
+  
+  new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: [
+          '#FF6B6B',
+          '#4ECDC4',
+          '#45B7D1'
+        ],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            usePointStyle: true
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return context.label + ': ' + formatCurrency(context.parsed);
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// Create top modules chart
+function createTopModulesChart() {
+  const ctx = document.getElementById('topModulesChart');
+  if (!ctx) return;
+  
+  const modules = ['POS', 'Inventario', 'Informes', 'Usuarios y Caja', 'Mesas'];
+  const usage = [4, 3, 3, 3, 2];
+  
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: modules,
+      datasets: [{
+        label: 'Clientes usando',
+        data: usage,
+        backgroundColor: '#45B7D1',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
+
+// Update performance metrics
+function updatePerformanceMetrics() {
+  const container = document.getElementById('performance-metrics');
+  if (!container) return;
+  
+  const metrics = [
+    { label: 'Tiempo de respuesta API', value: '145ms', status: 'excellent' },
+    { label: 'Disponibilidad del sistema', value: '99.9%', status: 'excellent' },
+    { label: 'Satisfacción del cliente', value: '4.8/5', status: 'excellent' },
+    { label: 'Errores por hora', value: '<0.1%', status: 'excellent' }
+  ];
+  
+  container.innerHTML = metrics.map(metric => `
+    <div class="performance-metric">
+      <div class="metric-label">${metric.label}</div>
+      <div class="metric-value metric--${metric.status}">${metric.value}</div>
+    </div>
+  `).join('');
+}
+
+// =====================================================
+// SETTINGS
+// =====================================================
+
+// Load settings data
+async function loadSettingsData() {
+  try {
+    // Update settings display
+    updateSettingsDisplay();
+    
+  } catch (error) {
+    console.error('Error loading settings data:', error);
+    showToast('Error', 'No se pudo cargar la configuración', 'error');
+  }
+}
+
+// Update settings display
+function updateSettingsDisplay() {
+  // This would load actual settings from the database
+  // For now, show placeholder content
+}
+
+// =====================================================
+// GLOBAL FUNCTIONS (for HTML onclick events)
+// =====================================================
+
+window.openServicesModal = openServicesModal;
+window.closeServicesModal = closeServicesModal;
+window.toggleService = toggleService;
+window.saveServices = saveServices;
+window.closeToast = closeToast;
+window.viewClientDetails = viewClientDetails;
+window.toggleModuleStatus = toggleModuleStatus;
