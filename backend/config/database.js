@@ -1,34 +1,23 @@
 const { Pool } = require('pg');
 
-// Configuración de la base de datos
+// Configuración simplificada
 const dbConfig = {
-  connectionString: 'postgres://admin:admin@172.24.0.2:5432/restaurante_db',
+  host: 'restaurante-db',
+  port: 5432,
+  user: 'admin', 
+  password: 'admin',
+  database: 'restaurante_db',
   ssl: false,
-  max: 20, // Máximo de conexiones en el pool
+  max: 10,
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 10000,
+  connectionTimeoutMillis: 5000,
 };
 
-// Pool de conexiones
 const pool = new Pool(dbConfig);
 
-// Manejo de errores del pool
-pool.on('error', (err, client) => {
-  console.error('Error inesperado en el cliente de PostgreSQL', err);
-  process.exit(-1);
-});
-
-// Función helper para ejecutar queries
 const query = async (text, params) => {
-  const start = Date.now();
   try {
     const res = await pool.query(text, params);
-    const duration = Date.now() - start;
-    
-    if (process.env.NODE_ENV !== 'production') {
-      console.log('Executed query', { text, duration, rows: res.rowCount });
-    }
-    
     return res;
   } catch (error) {
     console.error('Database query error:', error);
@@ -36,17 +25,14 @@ const query = async (text, params) => {
   }
 };
 
-// Función para obtener un cliente del pool
 const getClient = async () => {
   return await pool.connect();
 };
 
-// Función para cerrar el pool
 const closePool = async () => {
   await pool.end();
 };
 
-// Función para verificar la conexión
 const testConnection = async () => {
   try {
     const client = await pool.connect();
@@ -60,10 +46,4 @@ const testConnection = async () => {
   }
 };
 
-module.exports = {
-  pool,
-  query,
-  getClient,
-  closePool,
-  testConnection
-};
+module.exports = { pool, query, getClient, closePool, testConnection };

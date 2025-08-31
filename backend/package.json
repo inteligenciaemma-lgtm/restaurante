@@ -8,14 +8,20 @@
     "dev": "nodemon server.js",
     "db:migrate": "node scripts/run-migrations.js migrate",
     "db:status": "node scripts/run-migrations.js status",
-    "db:reset": "node scripts/run-migrations.js reset"
+    "db:reset": "node scripts/run-migrations.js reset",
+    "intelligence:test": "node scripts/manage-intelligence.js test-nightly",
+    "intelligence:test-active": "node scripts/manage-intelligence.js test-active",
+    "intelligence:status": "node scripts/manage-intelligence.js status",
+    "intelligence:run": "node scripts/manage-intelligence.js run-job"
   },
   "dependencies": {
-    "bcrypt": "^5.1.1",
+    "axios": "^1.11.0",
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^17.2.1",
     "express": "^4.18.2",
     "jsonwebtoken": "^9.0.2",
+    "node-cron": "^4.2.1",
     "pg": "^8.11.3"
   },
   "devDependencies": {

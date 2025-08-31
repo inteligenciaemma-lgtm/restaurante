@@ -1,37 +1,42 @@
 /**
- * Asesor Inteligente (Servicio)
+ * Asesor Inteligente (Servicio de IA)
  * 
- * Este servicio se ejecutaría periódicamente (ej. una vez al día)
- * para analizar los datos y generar nuevas recomendaciones.
+ * Este servicio centraliza la lógica de los modelos de IA.
+ * En una implementación real, podría comunicarse con una API de Machine Learning.
  */
 
-// Simulación de una función para analizar datos y generar insights
-function generateRecommendations() {
-    console.log('Ejecutando análisis diario para generar recomendaciones...');
-
-    // 1. Obtener datos de ventas de la última semana desde el módulo de Informes.
-    // const salesData = getSalesFromLastWeek();
-
-    // 2. Analizar los datos para encontrar patrones.
-    // Ejemplo: Detectar las horas con menos ventas.
-    const lowTrafficHours = findLowTrafficHours();
-
-    // 3. Generar una recomendación basada en el patrón encontrado.
-    let recommendation = 'No hay nuevas recomendaciones hoy.';
-    if (lowTrafficHours) {
-        recommendation = `Hemos notado que los ${lowTrafficHours.day} entre las ${lowTrafficHours.start} y las ${lowTrafficHours.end} son tus horas más lentas. Considera lanzar una promoción de 'Café + Postre con 20% de descuento' para atraer más clientes.`;
+/**
+ * Analiza una orden en curso y sugiere un producto para añadir.
+ * @param {Array<string>} currentItemIds - IDs de los productos ya en el ticket.
+ * @returns {object|null} Una sugerencia de producto o null.
+ */
+function getUpsellingSuggestion(currentItemIds) {
+    console.log('IA: Analizando orden para sugerencia de upselling...');
+    // Lógica de IA: Market Basket Analysis.
+    // Simulación: si hay una hamburguesa, sugerir papas.
+    if (currentItemIds.includes('prod1') && !currentItemIds.includes('prod2')) {
+        return {
+            productId: 'prod2',
+            message: 'Los clientes también suelen llevar Papas Fritas.',
+        };
     }
-
-    // 4. Guardar la recomendación en la base de datos para que se muestre en el dashboard.
-    // saveRecommendation(recommendation);
-    console.log('Nueva recomendación generada:', recommendation);
+    return null;
 }
 
-// Simulación de una función de ayuda
-function findLowTrafficHours() {
-    // En un caso real, esta función consultaría y analizaría datos reales.
-    // Aquí, simplemente devolvemos un valor estático para el ejemplo.
-    return { day: 'Martes', start: '3 PM', end: '5 PM' };
+/**
+ * Analiza datos históricos para detectar patrones de fraude.
+ * @param {Array<object>} transactions - Transacciones a analizar.
+ * @returns {Array<object>} Una lista de transacciones sospechosas.
+ */
+function detectAnomalousTransactions(transactions) {
+    console.log('IA: Buscando anomalías en las transacciones...');
+    // Lógica de IA: Detección de Anomalías.
+    // Simulación: marcar transacciones con más de 2 anulaciones.
+    const suspicious = transactions.filter(tx => tx.voids > 2);
+    return suspicious;
 }
 
-module.exports = { generateRecommendations };
+module.exports = {
+    getUpsellingSuggestion,
+    detectAnomalousTransactions,
+};

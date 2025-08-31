@@ -5,6 +5,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { testConnection, query } = require('./config/database');
+const { startNightlyJobs } = require('./scheduler/nightlyJobs');
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -24,6 +25,10 @@ app.use((req, res, next) => {
 
 // Test database connection on startup
 testConnection();
+
+// Iniciar jobs de Inteligencia Nocturna
+console.log('🚀 Iniciando sistema de Inteligencia Nocturna...');
+startNightlyJobs();
 
 // Application Data (moved from frontend)
 const appData = {
@@ -434,6 +439,105 @@ app.get('/api/superadmin/dashboard', async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error al obtener datos del dashboard',
+      error: error.message
+    });
+  }
+});
+
+// GET /api/superadmin/analytics/revenue-history - Obtener historial de ingresos real
+app.get('/api/superadmin/analytics/revenue-history', async (req, res) => {
+  try {
+    const result = await query(`
+      SELECT 
+        DATE_TRUNC('month', c.created_at) as month,
+        COUNT(c.id) as new_clients,
+        SUM(c.monthly_fee) as monthly_revenue
+      FROM platform.clients c
+      WHERE c.status = 'active' AND c.created_at >= NOW() - INTERVAL '6 months'
+      GROUP BY DATE_TRUNC('month', c.created_at)
+      ORDER BY month
+    `);
+    
+    res.json({
+      success: true,
+      data: result.rows.map(row => ({
+        month: new Date(row.month).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
+        revenue: parseFloat(row.monthly_revenue || 0),
+        newClients: parseInt(row.new_clients)
+      }))
+    });
+  } catch (error) {
+    console.error('Error fetching revenue history:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener historial de ingresos',
+      error: error.message
+    });
+  }
+});
+
+// GET /api/superadmin/analytics/client-growth - Obtener crecimiento real de clientes
+app.get('/api/superadmin/analytics/client-growth', async (req, res) => {
+  try {
+    const result = await query(`
+      SELECT 
+        DATE_TRUNC('month', created_at) as month,
+        COUNT(*) as clients_added,
+        SUM(COUNT(*)) OVER (ORDER BY DATE_TRUNC('month', created_at)) as cumulative_clients
+      FROM platform.clients
+      WHERE created_at >= NOW() - INTERVAL '12 months'
+      GROUP BY DATE_TRUNC('month', created_at)
+      ORDER BY month
+    `);
+    
+    res.json({
+      success: true,
+      data: result.rows.map(row => ({
+        month: new Date(row.month).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }),
+        clientsAdded: parseInt(row.clients_added),
+        totalClients: parseInt(row.cumulative_clients)
+      }))
+    });
+  } catch (error) {
+    console.error('Error fetching client growth:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener crecimiento de clientes',
+      error: error.message
+    });
+  }
+});
+
+// GET /api/superadmin/analytics/module-usage - Obtener uso real de módulos
+app.get('/api/superadmin/analytics/module-usage', async (req, res) => {
+  try {
+    const result = await query(`
+      SELECT 
+        am.name,
+        am.code,
+        COUNT(cm.client_id) as active_clients,
+        ROUND((COUNT(cm.client_id)::numeric / (SELECT COUNT(*) FROM platform.clients WHERE status = 'active') * 100), 2) as usage_percentage
+      FROM platform.available_modules am
+      LEFT JOIN platform.client_modules cm ON am.id = cm.module_id AND cm.is_enabled = true
+      WHERE am.is_active = true
+      GROUP BY am.id, am.name, am.code
+      ORDER BY active_clients DESC
+    `);
+    
+    res.json({
+      success: true,
+      data: result.rows.map(row => ({
+        name: row.name,
+        code: row.code,
+        activeClients: parseInt(row.active_clients),
+        usagePercentage: parseFloat(row.usage_percentage)
+      }))
+    });
+  } catch (error) {
+    console.error('Error fetching module usage:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error al obtener uso de módulos',
       error: error.message
     });
   }
@@ -947,6 +1051,74 @@ app.get('/api/pos/:clientId/sales/today', async (req, res) => {
     });
   }
 });
+
+// =====================================================
+// INVENTORY ENDPOINTS
+// =====================================================
+
+// Importar rutas de inventario
+const inventoryRoutes = require('./routes/inventory');
+app.use('/api/inventory', inventoryRoutes);
+
+// =====================================================
+// USER MANAGEMENT ENDPOINTS
+// =====================================================
+
+// Importar rutas de usuarios
+const userRoutes = require('./routes/users');
+app.use('/api/users', userRoutes);
+
+// =====================================================
+// CASH MANAGEMENT ENDPOINTS
+// =====================================================
+
+// Importar rutas de caja
+const cashRoutes = require('./routes/cash');
+app.use('/api/cash', cashRoutes);
+
+// =====================================================
+// TABLES MANAGEMENT ENDPOINTS
+// =====================================================
+
+// Importar rutas de mesas
+const tablesRoutes = require('./routes/tables');
+app.use('/api/tables', tablesRoutes);
+
+// =====================================================
+// REPORTS ENDPOINTS
+// =====================================================
+
+// Importar rutas de reportes
+const reportsRoutes = require('./routes/reports');
+app.use('/api/reports', reportsRoutes);
+
+// =====================================================
+// CRM ENDPOINTS
+// =====================================================
+
+// Importar rutas de CRM
+const crmRoutes = require('./routes/crm');
+app.use('/api/crm', crmRoutes);
+
+// =====================================================
+// AUDIT ENDPOINTS
+// =====================================================
+
+// Importar rutas de auditoría
+const auditRoutes = require('./routes/audit');
+app.use('/api/audit', auditRoutes);
+
+// =====================================================
+// NUEVAS RUTAS API AVANZADAS
+// =====================================================
+
+// Nuevas rutas API
+const dashboardAPI = require('./routes/api/dashboard');
+const inventoryEnhancedAPI = require('./routes/api/inventoryEnhanced');
+
+// Registrar rutas
+app.use('/api/dashboard', dashboardAPI);
+app.use('/api/inventory', inventoryEnhancedAPI);
 
 // =====================================================
 // RESTAURANT ENDPOINTS
