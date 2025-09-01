@@ -4,15 +4,32 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const http = require('http');
+const WebSocket = require('ws');
 const { testConnection, query } = require('./config/database');
 const { startNightlyJobs } = require('./scheduler/nightlyJobs');
+const rateLimiter = require('./middleware/rateLimiter');
+const notificationService = require('./services/enhanced/notificationService');
 
 const app = express();
+const server = http.createServer(app);
+const wss = new WebSocket.Server({ server });
 const port = process.env.PORT || 3001;
+
+// Configurar integración con servicios enterprise
+const auditLogService = require('./services/enhanced/auditLogService');
+auditLogService.setNotificationService(notificationService);
+
+const backupService = require('./services/enhanced/backupService');
+backupService.setNotificationService(notificationService);
+
+// Note: dashboardService and inventoryServiceEnhanced are now classes, not instances
+// Notification service configuration will be handled differently if needed
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(rateLimiter.globalRateLimit); // Rate limiting global
 
 // Servir archivos estáticos del frontend
 app.use(express.static(path.join(__dirname, '../frontend')));
@@ -29,6 +46,23 @@ testConnection();
 // Iniciar jobs de Inteligencia Nocturna
 console.log('🚀 Iniciando sistema de Inteligencia Nocturna...');
 startNightlyJobs();
+
+// Inicializar sistema de cache avanzado
+const cache = require('./utils/cache');
+cache.startAutoCleanup(10); // Cleanup cada 10 minutos
+console.log('🗄️ Sistema de cache avanzado inicializado');
+
+// Inicializar optimizador de consultas
+const QueryOptimizer = require('./utils/queryOptimizer');
+setTimeout(async () => {
+  try {
+    await QueryOptimizer.createOptimizedIndexes();
+    await QueryOptimizer.initializeCommonStatements();
+    console.log('🚀 Optimizador de consultas inicializado');
+  } catch (error) {
+    console.warn('⚠️ Error inicializando optimizador:', error.message);
+  }
+}, 5000); // Esperar 5 segundos para que la BD esté lista
 
 // Application Data (moved from frontend)
 const appData = {
@@ -1092,13 +1126,17 @@ app.use('/api/tables', tablesRoutes);
 const reportsRoutes = require('./routes/reports');
 app.use('/api/reports', reportsRoutes);
 
+// Importar rutas de POS
+const posRoutes = require('./routes/pos');
+app.use('/api/pos', posRoutes);
+
 // =====================================================
 // CRM ENDPOINTS
 // =====================================================
 
-// Importar rutas de CRM
-const crmRoutes = require('./routes/crm');
-app.use('/api/crm', crmRoutes);
+// Importar rutas de CRM avanzado
+const crmAdvancedAPI = require('./routes/api/crm');
+app.use('/api/crm', crmAdvancedAPI);
 
 // =====================================================
 // AUDIT ENDPOINTS
@@ -1114,11 +1152,27 @@ app.use('/api/audit', auditRoutes);
 
 // Nuevas rutas API
 const dashboardAPI = require('./routes/api/dashboard');
+const dashboardMainAPI = require('./routes/api/dashboardMain');
+const dashboardEnterpriseAPI = require('./routes/api/dashboardAPI');
 const inventoryEnhancedAPI = require('./routes/api/inventoryEnhanced');
+const inventoryEnterpriseAPI = require('./routes/api/inventoryAPI');
+const notificationsAPI = require('./routes/api/notifications');
+const advancedReportsAPI = require('./routes/api/advancedReports');
+const predictionsAPI = require('./routes/api/predictions');
+const auditLogsAPI = require('./routes/api/auditLogs');
+const analyticsAPI = require('./routes/api/analytics');
 
-// Registrar rutas
-app.use('/api/dashboard', dashboardAPI);
-app.use('/api/inventory', inventoryEnhancedAPI);
+// Registrar rutas con rate limiting específico
+app.use('/api/dashboard', rateLimiter.dashboard, dashboardAPI);
+app.use('/api/dashboard-main', dashboardMainAPI);
+app.use('/api/dashboard-enterprise', rateLimiter.dashboard, dashboardEnterpriseAPI);
+app.use('/api/inventory', rateLimiter.general, inventoryEnhancedAPI);
+app.use('/api/inventory-enterprise', rateLimiter.general, inventoryEnterpriseAPI);
+app.use('/api/notifications', rateLimiter.notifications, notificationsAPI);
+app.use('/api/reports', rateLimiter.reports, advancedReportsAPI);
+app.use('/api/predictions', rateLimiter.predictions, predictionsAPI);
+app.use('/api/audit-logs', rateLimiter.general, auditLogsAPI);
+app.use('/api/analytics', rateLimiter.reports, analyticsAPI); // Analytics con rate limit de reportes
 
 // =====================================================
 // RESTAURANT ENDPOINTS
@@ -1197,7 +1251,62 @@ app.get('/api/restaurant/:clientId/inventory', async (req, res) => {
   }
 });
 
+// =====================================================
+// WEBSOCKET CONFIGURATION
+// =====================================================
+
+// Configurar conexiones WebSocket
+wss.on('connection', (ws, req) => {
+  console.log('🔌 Nueva conexión WebSocket establecida');
+  
+  // Extraer clientId de los headers o query params
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const clientId = url.searchParams.get('clientId') || 'anonymous';
+  
+  // Suscribir cliente a notificaciones
+  notificationService.subscribe(clientId, ws);
+  
+  // Enviar mensaje de bienvenida
+  ws.send(JSON.stringify({
+    type: 'connection',
+    message: 'Conectado al sistema de notificaciones GastroPyme',
+    clientId,
+    timestamp: new Date().toISOString()
+  }));
+  
+  // Manejar mensajes del cliente
+  ws.on('message', (message) => {
+    try {
+      const data = JSON.parse(message);
+      console.log(`📨 Mensaje recibido de ${clientId}:`, data);
+      
+      // Aquí podrías manejar diferentes tipos de mensajes
+      if (data.type === 'ping') {
+        ws.send(JSON.stringify({
+          type: 'pong',
+          timestamp: new Date().toISOString()
+        }));
+      }
+    } catch (error) {
+      console.error('❌ Error procesando mensaje WebSocket:', error);
+    }
+  });
+  
+  // Manejar desconexión
+  ws.on('close', () => {
+    console.log(`🔌 Conexión WebSocket cerrada para cliente ${clientId}`);
+  });
+  
+  ws.on('error', (error) => {
+    console.error(`❌ Error en WebSocket para cliente ${clientId}:`, error);
+  });
+});
+
+// Hacer el servicio de notificaciones disponible globalmente
+app.locals.notificationService = notificationService;
+
 // Start the server
-app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
+server.listen(port, () => {
+  console.log(`🚀 GastroPyme Server listening on port ${port}`);
+  console.log(`📡 WebSocket server activo para notificaciones en tiempo real`);
 });

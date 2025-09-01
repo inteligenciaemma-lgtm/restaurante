@@ -372,12 +372,48 @@ function registerSale(saleData, performingUser) {
     return newSale;
 }
 
+/**
+ * Obtener todas las órdenes de un cliente
+ * @param {string} clientId - ID del cliente
+ * @returns {array} Lista de órdenes
+ */
+async function getClientOrders(clientId) {
+    try {
+        const result = await query(`
+            SELECT 
+                o.id,
+                o.order_number,
+                o.status,
+                o.order_type,
+                o.total_amount,
+                o.payment_status,
+                o.payment_method,
+                o.created_at,
+                o.updated_at,
+                COUNT(oi.id) as items_count
+            FROM restaurant.orders o
+            LEFT JOIN restaurant.order_items oi ON o.id = oi.order_id
+            WHERE o.client_id = $1
+            AND DATE(o.created_at) = CURRENT_DATE
+            GROUP BY o.id, o.order_number, o.status, o.order_type, o.total_amount, 
+                     o.payment_status, o.payment_method, o.created_at, o.updated_at
+            ORDER BY o.created_at DESC
+        `, [clientId]);
+        
+        return result.rows;
+    } catch (error) {
+        console.error('Error fetching client orders:', error);
+        throw new Error('Error al obtener órdenes del cliente');
+    }
+}
+
 module.exports = {
     // Métodos según arquitectura del PDF
     createOrder,
     addItemToOrder,
     closeOrderAndGenerateBill,
     cancelOrder,
+    getClientOrders,
     
     // Legacy (compatibilidad)
     registerSale

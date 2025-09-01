@@ -4,6 +4,30 @@ const posService = require('../services/posService');
 const { UpsellService, FraudDetectionService, InventoryService } = require('../services/activeIntelligenceService');
 
 /**
+ * @route   GET api/pos/:clientId/orders
+ * @desc    Obtener todas las órdenes del cliente
+ * @access  Private
+ */
+router.get('/:clientId/orders', async (req, res) => {
+    try {
+        const { clientId } = req.params;
+        const orders = await posService.getClientOrders(clientId);
+        
+        res.json({
+            success: true,
+            data: orders
+        });
+    } catch (error) {
+        console.error('Error fetching POS orders:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Error al obtener órdenes',
+            error: error.message
+        });
+    }
+});
+
+/**
  * @route   GET api/pos/products
  * @desc    Obtener todos los productos para el POS
  * @access  Private
