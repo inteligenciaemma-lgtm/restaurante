@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes Avanzados - GastroPyme</title>
+    <link rel="stylesheet" href="reportes.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/export-utils.js"></script>
+</head>
+<body>
+    <div class="reports-container">
+        <!-- Header -->
+        <header class="reports-header">
+            <div class="header-left">
+                <button class="btn-back" onclick="reports.goToDashboard()">
+                    ← Dashboard
+                </button>
+                <h1>📊 Reportes Avanzados</h1>
+            </div>
+            <div class="header-actions">
+                <div class="period-selector">
+                    <select id="periodSelector" onchange="reports.changePeriod()">
+                        <option value="today">Hoy</option>
+                        <option value="week" selected>Esta Semana</option>
+                        <option value="month">Este Mes</option>
+                        <option value="quarter">Trimestre</option>
+                        <option value="year">Este Año</option>
+                        <option value="custom">Personalizado</option>
+                    </select>
+                </div>
+                <div class="date-range" id="dateRange" style="display: none;">
+                    <input type="date" id="startDate" onchange="reports.updateData()">
+                    <input type="date" id="endDate" onchange="reports.updateData()">
+                </div>
+                <button class="btn btn-refresh" onclick="reports.refresh()">
+                    🔄 Actualizar
+                </button>
+                <div class="mode-indicator" id="modeIndicator">
+                    <span id="modeText">MODO MOCK</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <section class="quick-stats">
+            <div class="stats-grid">
+                <div class="stat-card revenue">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>Ingresos del Período</h3>
+                        <p class="stat-value" id="periodRevenue">$0</p>
+                        <span class="stat-change positive" id="revenueChange">+0%</span>
+                    </div>
+                </div>
+                <div class="stat-card orders">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-content">
+                        <h3>Órdenes Totales</h3>
+                        <p class="stat-value" id="periodOrders">0</p>
+                        <span class="stat-change positive" id="ordersChange">+0%</span>
+                    </div>
+                </div>
+                <div class="stat-card ticket">
+                    <div class="stat-icon">🎫</div>
+                    <div class="stat-content">
+                        <h3>Ticket Promedio</h3>
+                        <p class="stat-value" id="averageTicket">$0</p>
+                        <span class="stat-change positive" id="ticketChange">+0%</span>
+                    </div>
+                </div>
+                <div class="stat-card margin">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <h3>Margen de Ganancia</h3>
+                        <p class="stat-value" id="profitMargin">0%</p>
+                        <span class="stat-change positive" id="marginChange">+0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Report Tabs -->
+        <section class="report-tabs">
+            <div class="tabs-navigation">
+                <button class="tab-btn active" onclick="reports.switchTab('sales')" id="salesTab">
+                    📈 Ventas
+                </button>
+                <button class="tab-btn" onclick="reports.switchTab('inventory')" id="inventoryTab">
+                    📦 Inventario
+                </button>
+                <button class="tab-btn" onclick="reports.switchTab('financial')" id="financialTab">
+                    💰 Financiero
+                </button>
+                <button class="tab-btn" onclick="reports.switchTab('customers')" id="customersTab">
+                    👥 Clientes
+                </button>
+                <button class="tab-btn" onclick="reports.switchTab('products')" id="productsTab">
+                    🛍️ Productos
+                </button>
+            </div>
+
+            <!-- Sales Tab -->
+            <div class="tab-content active" id="salesContent">
+                <div class="reports-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📊 Tendencia de Ventas</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('sales')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>⏰ Ventas por Hora</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('hourly')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="hourlyChart"></canvas>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>🏆 Top Vendedores</h3>
+                            <button class="btn-small" onclick="reports.exportTable('sellers')">📊 Exportar</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="topSellersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Vendedor</th>
+                                        <th>Ventas</th>
+                                        <th>Órdenes</th>
+                                        <th>Promedio</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topSellersBody">
+                                    <!-- Datos dinámicos -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>📊 Métodos de Pago</h3>
+                            <button class="btn-small" onclick="reports.exportTable('payment')">📊 Exportar</button>
+                        </div>
+                        <canvas id="paymentMethodsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Tab -->
+            <div class="tab-content" id="inventoryContent">
+                <div class="reports-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📦 Rotación de Inventario</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('rotation')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="inventoryRotationChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>⚠️ Alertas de Stock</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('alerts')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="stockAlertsChart"></canvas>
+                    </div>
+
+                    <div class="table-card full-width">
+                        <div class="table-header">
+                            <h3>🔍 Análisis de Productos</h3>
+                            <button class="btn-small" onclick="reports.exportTable('products')">📊 Exportar</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="productAnalysisTable">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Vendidos</th>
+                                        <th>Ingresos</th>
+                                        <th>Margen</th>
+                                        <th>Stock Actual</th>
+                                        <th>Rotación</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productAnalysisBody">
+                                    <!-- Datos dinámicos -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Tab -->
+            <div class="tab-content" id="financialContent">
+                <div class="reports-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>💰 Flujo de Efectivo</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('cashflow')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="cashflowChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📊 Gastos vs Ingresos</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('expenses')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+
+                    <div class="metrics-card">
+                        <h3>📈 Métricas Financieras</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">ROI</span>
+                                <span class="metric-value" id="roiValue">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Margen Bruto</span>
+                                <span class="metric-value" id="grossMargin">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Costo por Órden</span>
+                                <span class="metric-value" id="costPerOrder">$0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Rentabilidad</span>
+                                <span class="metric-value" id="profitability">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>💸 Análisis de Costos</h3>
+                            <button class="btn-small" onclick="reports.exportTable('costs')">📊 Exportar</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="costsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Categoría</th>
+                                        <th>Monto</th>
+                                        <th>% del Total</th>
+                                        <th>Tendencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="costsBody">
+                                    <!-- Datos dinámicos -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Tab -->
+            <div class="tab-content" id="customersContent">
+                <div class="reports-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>👥 Segmentación de Clientes</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('segments')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="customerSegmentChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📈 Frecuencia de Visitas</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('frequency')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="visitFrequencyChart"></canvas>
+                    </div>
+
+                    <div class="table-card full-width">
+                        <div class="table-header">
+                            <h3>💎 Mejores Clientes</h3>
+                            <button class="btn-small" onclick="reports.exportTable('bestCustomers')">📊 Exportar</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="bestCustomersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Cliente</th>
+                                        <th>Total Gastado</th>
+                                        <th>Órdenes</th>
+                                        <th>Promedio por Orden</th>
+                                        <th>Última Visita</th>
+                                        <th>Segmento</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bestCustomersBody">
+                                    <!-- Datos dinámicos -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div class="tab-content" id="productsContent">
+                <div class="reports-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>🛍️ Performance de Productos</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('performance')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="productPerformanceChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>🎯 Matriz ABC</h3>
+                            <div class="chart-actions">
+                                <button class="btn-small" onclick="reports.exportChart('abc')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="abcMatrixChart"></canvas>
+                    </div>
+
+                    <div class="table-card full-width">
+                        <div class="table-header">
+                            <h3>📊 Análisis Completo de Productos</h3>
+                            <div class="table-actions">
+                                <button class="btn-small" onclick="reports.exportTable('fullProducts')">📊 Exportar</button>
+                                <button class="btn-small" onclick="reports.generatePDFReport()">📄 PDF</button>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="fullProductsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Categoría</th>
+                                        <th>Vendidos</th>
+                                        <th>Ingresos</th>
+                                        <th>Margen (%)</th>
+                                        <th>Stock</th>
+                                        <th>Clasificación</th>
+                                        <th>Tendencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fullProductsBody">
+                                    <!-- Datos dinámicos -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📊 Exportar Reporte</h2>
+                <button class="modal-close" onclick="reports.closeExportModal()">&times;</button>
+            </div>
+            <div class="export-options">
+                <h3>Selecciona el formato:</h3>
+                <div class="format-buttons">
+                    <button class="format-btn" onclick="reports.exportAs('pdf')">
+                        📄 PDF
+                    </button>
+                    <button class="format-btn" onclick="reports.exportAs('excel')">
+                        📊 Excel
+                    </button>
+                    <button class="format-btn" onclick="reports.exportAs('csv')">
+                        📝 CSV
+                    </button>
+                    <button class="format-btn" onclick="reports.exportAs('png')">
+                        🖼️ Imagen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Generando reporte...</p>
+        </div>
+    </div>
+
+    <script src="reportes.js"></script>
+</body>
+</html>

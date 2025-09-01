@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría y Seguridad - GastroPyme</title>
+    <link rel="stylesheet" href="auditoria.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🔒 Sistema de Auditoría y Seguridad</h1>
+            <div class="client-info">
+                Cliente: <span id="client-name">Cargando...</span>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+            <button class="nav-tab" data-tab="logs">Logs de Auditoría</button>
+            <button class="nav-tab" data-tab="fraud">Alertas de Fraude</button>
+            <button class="nav-tab" data-tab="security">Seguridad</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard-tab">
+                <div class="dashboard-summary">
+                    <div class="summary-card">
+                        <h3>Total de Logs</h3>
+                        <div class="summary-value" id="total-logs">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Logs Últimas 24h</h3>
+                        <div class="summary-value blue" id="logs-24h">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Usuarios Activos</h3>
+                        <div class="summary-value green" id="unique-users">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Alertas Activas</h3>
+                        <div class="summary-value red" id="active-alerts">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Alertas Críticas</h3>
+                        <div class="summary-value critical" id="critical-alerts">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Alertas 24h</h3>
+                        <div class="summary-value orange" id="alerts-24h">0</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>Actividad Reciente (24h)</h3>
+                    <div id="recent-activity">
+                        <p>Cargando actividad reciente...</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>Usuarios Más Activos (7 días)</h3>
+                    <div id="active-users">
+                        <p>Cargando usuarios activos...</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-section">
+                    <h3>Alertas Críticas Recientes</h3>
+                    <div id="recent-alerts">
+                        <p>Cargando alertas...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Logs Tab -->
+            <div class="tab-content" id="logs-tab">
+                <div class="logs-controls">
+                    <div class="filter-section">
+                        <input type="date" id="start-date" placeholder="Fecha inicio">
+                        <input type="date" id="end-date" placeholder="Fecha fin">
+                        <select id="action-filter">
+                            <option value="">Todas las acciones</option>
+                            <option value="USER_LOGIN">Inicio de sesión</option>
+                            <option value="ORDER_CREATED">Orden creada</option>
+                            <option value="ORDER_CANCELLED">Orden cancelada</option>
+                            <option value="PAYMENT_PROCESSED">Pago procesado</option>
+                            <option value="PRODUCT_ADDED">Producto agregado</option>
+                            <option value="USER_CREATED">Usuario creado</option>
+                            <option value="USER_UPDATED">Usuario actualizado</option>
+                        </select>
+                        <select id="user-filter">
+                            <option value="">Todos los usuarios</option>
+                        </select>
+                        <button id="apply-filters-btn" class="primary-btn">Aplicar Filtros</button>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="export-logs-btn" class="secondary-btn">📊 Exportar</button>
+                        <button id="refresh-logs-btn" class="secondary-btn">🔄 Actualizar</button>
+                    </div>
+                </div>
+
+                <div class="logs-table">
+                    <table id="audit-logs-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha/Hora</th>
+                                <th>Usuario</th>
+                                <th>Acción</th>
+                                <th>Tabla</th>
+                                <th>IP</th>
+                                <th>Detalles</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6">Cargando logs de auditoría...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="logs-pagination">
+                    <button id="logs-prev-page">← Anterior</button>
+                    <span id="logs-page-info">Página 1 de 1</span>
+                    <button id="logs-next-page">Siguiente →</button>
+                </div>
+            </div>
+
+            <!-- Fraud Alerts Tab -->
+            <div class="tab-content" id="fraud-tab">
+                <div class="fraud-controls">
+                    <div class="filter-section">
+                        <select id="severity-filter">
+                            <option value="">Todas las severidades</option>
+                            <option value="low">Baja</option>
+                            <option value="medium">Media</option>
+                            <option value="high">Alta</option>
+                            <option value="critical">Crítica</option>
+                        </select>
+                        <select id="status-filter">
+                            <option value="active">Activas</option>
+                            <option value="resolved">Resueltas</option>
+                            <option value="all">Todas</option>
+                        </select>
+                        <button id="apply-fraud-filters-btn" class="primary-btn">Aplicar Filtros</button>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="detect-fraud-btn" class="danger-btn">🕵️ Detectar Fraude</button>
+                        <button id="refresh-fraud-btn" class="secondary-btn">🔄 Actualizar</button>
+                    </div>
+                </div>
+
+                <div class="fraud-alerts-list" id="fraud-alerts-list">
+                    <p>Cargando alertas de fraude...</p>
+                </div>
+
+                <div class="pagination" id="fraud-pagination">
+                    <button id="fraud-prev-page">← Anterior</button>
+                    <span id="fraud-page-info">Página 1 de 1</span>
+                    <button id="fraud-next-page">Siguiente →</button>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div class="tab-content" id="security-tab">
+                <div class="security-summary">
+                    <div class="summary-card">
+                        <h3>Alertas por Tipo</h3>
+                        <div id="alerts-by-type">
+                            <p>Cargando estadísticas...</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Resumen de Seguridad</h3>
+                        <div id="security-summary">
+                            <p>Cargando resumen...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-actions">
+                    <h3>Acciones de Seguridad</h3>
+                    <div class="action-buttons">
+                        <button id="run-security-scan-btn" class="danger-btn">🔍 Escaneo de Seguridad</button>
+                        <button id="generate-security-report-btn" class="primary-btn">📋 Generar Reporte</button>
+                        <button id="clear-old-logs-btn" class="secondary-btn">🗑️ Limpiar Logs Antiguos</button>
+                    </div>
+                </div>
+
+                <div class="security-recommendations">
+                    <h3>Recomendaciones de Seguridad</h3>
+                    <div id="security-recommendations-list">
+                        <div class="recommendation-item">
+                            <span class="recommendation-icon">✅</span>
+                            <span>Auditoría habilitada y funcionando</span>
+                        </div>
+                        <div class="recommendation-item">
+                            <span class="recommendation-icon">⚠️</span>
+                            <span>Configurar alertas por email para eventos críticos</span>
+                        </div>
+                        <div class="recommendation-item">
+                            <span class="recommendation-icon">⚠️</span>
+                            <span>Establecer políticas de retención de logs</span>
+                        </div>
+                        <div class="recommendation-item">
+                            <span class="recommendation-icon">💡</span>
+                            <span>Revisar logs de auditoría semanalmente</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Alert Resolution Modal -->
+        <div id="alert-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Resolver Alerta de Fraude</h2>
+                <div id="alert-details">
+                    <!-- Alert details will be loaded here -->
+                </div>
+                <form id="resolve-alert-form">
+                    <div class="form-group">
+                        <label for="resolution-notes">Notas de Resolución:</label>
+                        <textarea id="resolution-notes" rows="4" placeholder="Describe cómo se resolvió esta alerta..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancel-resolution">Cancelar</button>
+                        <button type="submit" class="success-btn">Marcar como Resuelta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Log Details Modal -->
+        <div id="log-modal" class="modal">
+            <div class="modal-content large">
+                <span class="close">&times;</span>
+                <h2>Detalles del Log de Auditoría</h2>
+                <div id="log-details-content">
+                    <!-- Log details will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="loading hidden" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+    </div>
+
+    <script src="auditoria.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GastroPyme</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../shared/api-client.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <h1>📊 Dashboard Ejecutivo</h1>
+            <div class="header-actions">
+                <button class="btn btn-refresh" onclick="dashboard.refresh()">🔄 Actualizar</button>
+                <div class="mode-indicator" id="modeIndicator">
+                    <span id="modeText">MODO MOCK</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card revenue">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>Ingresos Total</h3>
+                        <p class="stat-value" id="totalRevenue">$0</p>
+                        <span class="stat-label">Últimos 30 días</span>
+                    </div>
+                </div>
+
+                <div class="stat-card today-revenue">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <h3>Ingresos Hoy</h3>
+                        <p class="stat-value" id="todayRevenue">$0</p>
+                        <span class="stat-label">Día actual</span>
+                    </div>
+                </div>
+
+                <div class="stat-card alerts">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-content">
+                        <h3>Alertas Inventario</h3>
+                        <p class="stat-value" id="inventoryAlerts">0</p>
+                        <span class="stat-label">Requieren atención</span>
+                    </div>
+                </div>
+
+                <div class="stat-card orders">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-content">
+                        <h3>Órdenes Hoy</h3>
+                        <p class="stat-value" id="ordersToday">0</p>
+                        <span class="stat-label">Día actual</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>📊 Ventas Últimos 7 Días</h3>
+                        <div class="chart-controls">
+                            <button class="btn-small" onclick="dashboard.exportChart('sales')">📥 Exportar</button>
+                        </div>
+                    </div>
+                    <canvas id="salesChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>📦 Inventario por Categoría</h3>
+                        <div class="chart-controls">
+                            <button class="btn-small" onclick="dashboard.exportChart('inventory')">📥 Exportar</button>
+                        </div>
+                    </div>
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Tables Section -->
+        <section class="tables-section">
+            <div class="tables-grid">
+                <!-- Top Products -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>🏆 Productos Más Vendidos</h3>
+                        <span class="table-period">Últimos 7 días</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="topProductsTable">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Vendidos</th>
+                                    <th>Tendencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topProductsBody">
+                                <!-- Datos dinámicos -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Low Stock -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>⚠️ Stock Crítico</h3>
+                        <button class="btn-small" onclick="dashboard.goToInventory()">Ver Inventario</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="lowStockTable">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Stock Actual</th>
+                                    <th>Mínimo</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lowStockBody">
+                                <!-- Datos dinámicos -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="table-container full-width">
+                    <div class="table-header">
+                        <h3>🕒 Actividad Reciente</h3>
+                        <span class="table-period">Últimas 24 horas</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="recentActivityTable">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>ID</th>
+                                    <th>Monto/Cantidad</th>
+                                    <th>Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentActivityBody">
+                                <!-- Datos dinámicos -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="actions-section">
+            <div class="quick-actions">
+                <h3>🚀 Acciones Rápidas</h3>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="dashboard.goToPos()">
+                        🛒 Nueva Venta
+                    </button>
+                    <button class="action-btn" onclick="dashboard.goToInventory()">
+                        📦 Gestionar Inventario
+                    </button>
+                    <button class="action-btn" onclick="dashboard.goToReports()">
+                        📊 Ver Reportes
+                    </button>
+                    <button class="action-btn" onclick="dashboard.goToCRM()">
+                        👥 Gestión Clientes
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

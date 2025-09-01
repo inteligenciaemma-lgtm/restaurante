@@ -1,0 +1,59 @@
+[
+  {
+    "id": 1,
+    "nombre": "VIP",
+    "descripcion": "Clientes de alto valor",
+    "criterios": {
+      "gasto_minimo": 1000,
+      "frecuencia_minima": 10
+    },
+    "color": "#4F46E5",
+    "descuentos": {
+      "porcentaje": 15,
+      "promociones_exclusivas": true
+    }
+  },
+  {
+    "id": 2,
+    "nombre": "Regular",
+    "descripcion": "Clientes frecuentes",
+    "criterios": {
+      "gasto_minimo": 300,
+      "gasto_maximo": 1000,
+      "frecuencia_minima": 3,
+      "frecuencia_maxima": 10
+    },
+    "color": "#10B981",
+    "descuentos": {
+      "porcentaje": 10,
+      "promociones_exclusivas": false
+    }
+  },
+  {
+    "id": 3,
+    "nombre": "Ocasional",
+    "descripcion": "Clientes esporádicos",
+    "criterios": {
+      "gasto_maximo": 300,
+      "frecuencia_maxima": 3
+    },
+    "color": "#F59E0B",
+    "descuentos": {
+      "porcentaje": 5,
+      "promociones_exclusivas": false
+    }
+  },
+  {
+    "id": 4,
+    "nombre": "Nuevo",
+    "descripcion": "Clientes recientes sin historial",
+    "criterios": {
+      "dias_registro": 30
+    },
+    "color": "#8B5CF6",
+    "descuentos": {
+      "porcentaje": 20,
+      "bienvenida": true
+    }
+  }
+]

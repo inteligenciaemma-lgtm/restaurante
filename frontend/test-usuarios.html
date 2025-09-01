@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test - Gestión de Usuarios</title>
+</head>
+<body>
+    <h1>Test de API Usuarios</h1>
+    <div id="result"></div>
+    
+    <script>
+        console.log('🚀 Test iniciado...');
+        
+        const clientId = '33333333-3333-3333-3333-333333333331';
+        
+        async function testAPI() {
+            try {
+                console.log('📡 Probando API de usuarios...');
+                const response = await fetch(`/api/users/${clientId}`);
+                console.log('📊 Response status:', response.status);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ Resultado:', result);
+                    document.getElementById('result').innerHTML = `
+                        <h2>✅ API Funciona</h2>
+                        <p>Usuarios encontrados: ${result.data.length}</p>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                document.getElementById('result').innerHTML = `
+                    <h2>❌ Error</h2>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+        
+        // Test inmediato
+        testAPI();
+    </script>
+</body>
+</html>

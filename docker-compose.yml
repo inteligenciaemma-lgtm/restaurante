@@ -23,17 +23,21 @@ services:
     volumes:
       - ./backend:/app
     environment:
-      - DATABASE_URL=postgres://admin:admin@172.24.0.2:5432/restaurante_db
+      - DATABASE_URL=postgres://admin:admin@db:5432/restaurante_db
+    expose:
+      - "3001"
     networks:
       - internal_network
       - dokploy-network
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=dokploy-network"
-      - "traefik.http.routers.restaurante-backend-http.rule=Host(`api.restaurante.agentesia.cloud`)"
+      - "traefik.http.routers.restaurante-backend-http.rule=Host(`restaurante.agentesia.cloud`) && PathPrefix(`/api`)"
       - "traefik.http.routers.restaurante-backend-http.entrypoints=web"
-      - "traefik.http.routers.restaurante-backend-https.rule=Host(`api.restaurante.agentesia.cloud`)"
+      - "traefik.http.routers.restaurante-backend-http.priority=100"
+      - "traefik.http.routers.restaurante-backend-https.rule=Host(`restaurante.agentesia.cloud`) && PathPrefix(`/api`)"
       - "traefik.http.routers.restaurante-backend-https.entrypoints=websecure"
+      - "traefik.http.routers.restaurante-backend-https.priority=100"
       - "traefik.http.routers.restaurante-backend-https.tls=true"
       - "traefik.http.routers.restaurante-backend-https.tls.certresolver=letsencrypt"
       - "traefik.http.services.restaurante-backend.loadbalancer.server.port=3001"
@@ -48,10 +52,12 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=dokploy-network"
-      - "traefik.http.routers.restaurante-frontend-http.rule=Host(`restaurante.agentesia.cloud`)"
+      - "traefik.http.routers.restaurante-frontend-http.rule=Host(`restaurante.agentesia.cloud`) && !PathPrefix(`/api`)"
       - "traefik.http.routers.restaurante-frontend-http.entrypoints=web"
-      - "traefik.http.routers.restaurante-frontend-https.rule=Host(`restaurante.agentesia.cloud`)"
+      - "traefik.http.routers.restaurante-frontend-http.priority=50"
+      - "traefik.http.routers.restaurante-frontend-https.rule=Host(`restaurante.agentesia.cloud`) && !PathPrefix(`/api`)"
       - "traefik.http.routers.restaurante-frontend-https.entrypoints=websecure"
+      - "traefik.http.routers.restaurante-frontend-https.priority=50"
       - "traefik.http.routers.restaurante-frontend-https.tls=true"
       - "traefik.http.routers.restaurante-frontend-https.tls.certresolver=letsencrypt"
       - "traefik.http.services.restaurante-frontend.loadbalancer.server.port=80"

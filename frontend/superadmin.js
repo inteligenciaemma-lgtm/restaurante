@@ -9,6 +9,16 @@ let currentClients = [];
 let currentModules = [];
 let isLoading = false;
 
+// Chart instances for cleanup
+let chartInstances = {
+  clientPlan: null,
+  revenue: null,
+  moduleUsage: null,
+  clientGrowth: null,
+  revenueDistribution: null,
+  topModules: null
+};
+
 // API Configuration - Usar ruta relativa al mismo dominio
 const API_BASE = '/api';
 
@@ -523,20 +533,26 @@ function updateModulesGrid(modules) {
 
 // Create dashboard charts
 async function createDashboardCharts(clientsData, modulesData) {
-  // 1. Client Plan Distribution Chart
+  // 1. Client Plan Distribution Chart (uses real data from clientsData)
   createClientPlanChart(clientsData);
   
-  // 2. Revenue Chart (simulate historical data)
-  createRevenueChart();
+  // 2. Revenue Chart (loads real historical data)
+  await createRevenueChart();
   
-  // 3. Module Usage Chart
-  createModuleUsageChart(clientsData, modulesData);
+  // 3. Module Usage Chart (loads real module usage data)
+  await createModuleUsageChart();
 }
 
 // Create client plan distribution chart
 function createClientPlanChart(clients) {
   const ctx = document.getElementById('clientPlanChart');
   if (!ctx) return;
+  
+  // Destroy existing chart if it exists
+  if (chartInstances.clientPlan) {
+    chartInstances.clientPlan.destroy();
+    chartInstances.clientPlan = null;
+  }
   
   // Count clients by plan
   const planCounts = {};
@@ -549,7 +565,7 @@ function createClientPlanChart(clients) {
   );
   const planData = Object.values(planCounts);
   
-  new Chart(ctx, {
+  chartInstances.clientPlan = new Chart(ctx, {
     type: 'doughnut',
     data: {
       labels: planLabels,
@@ -585,21 +601,31 @@ function createClientPlanChart(clients) {
 }
 
 // Create revenue chart with historical data
-function createRevenueChart() {
+async function createRevenueChart() {
   const ctx = document.getElementById('revenueChart');
   if (!ctx) return;
   
-  // Simulate last 6 months revenue data
-  const months = ['Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto'];
-  const revenueData = [450000, 520000, 580000, 535000, 610000, 593000];
+  // Destroy existing chart if it exists
+  if (chartInstances.revenue) {
+    chartInstances.revenue.destroy();
+    chartInstances.revenue = null;
+  }
   
-  new Chart(ctx, {
+  try {
+    // Get real revenue data from API
+    const response = await apiRequest('/superadmin/analytics/revenue-history');
+    const revenueData = response.data;
+    
+    const months = revenueData.map(item => item.month);
+    const revenues = revenueData.map(item => item.revenue);
+    
+    chartInstances.revenue = new Chart(ctx, {
     type: 'line',
     data: {
       labels: months,
       datasets: [{
         label: 'Ingresos (COP)',
-        data: revenueData,
+        data: revenues,
         borderColor: '#4ECDC4',
         backgroundColor: 'rgba(78, 205, 196, 0.1)',
         borderWidth: 3,
@@ -638,37 +664,37 @@ function createRevenueChart() {
       }
     }
   });
+  } catch (error) {
+    console.error('Error loading revenue chart:', error);
+    // Show fallback message
+    ctx.getContext('2d').font = '16px Arial';
+    ctx.getContext('2d').fillText('Error cargando datos de ingresos', 50, 50);
+  }
 }
 
 // Create module usage chart
-function createModuleUsageChart(clients, modules) {
+async function createModuleUsageChart() {
   const ctx = document.getElementById('moduleUsageChart');
   if (!ctx) return;
   
-  // Count module usage across clients
-  const moduleUsage = {};
+  // Destroy existing chart if it exists
+  if (chartInstances.moduleUsage) {
+    chartInstances.moduleUsage.destroy();
+    chartInstances.moduleUsage = null;
+  }
   
-  // Initialize counters
-  modules.forEach(module => {
-    moduleUsage[module.name] = 0;
-  });
-  
-  // This would need actual usage data from client_modules table
-  // For now, simulate based on plan types and popular modules
-  const popularModules = ['POS', 'Gestión de Usuarios y Caja', 'Inventario', 'Informes'];
-  popularModules.forEach((moduleName, index) => {
-    moduleUsage[moduleName] = clients.length - index;
-  });
-  
-  // Get top 5 modules
-  const sortedModules = Object.entries(moduleUsage)
-    .sort(([,a], [,b]) => b - a)
-    .slice(0, 5);
-  
-  const labels = sortedModules.map(([name]) => name);
-  const data = sortedModules.map(([,count]) => count);
-  
-  new Chart(ctx, {
+  try {
+    // Get real module usage data from API
+    const response = await apiRequest('/superadmin/analytics/module-usage');
+    const moduleData = response.data;
+    
+    // Get top 5 modules
+    const topModules = moduleData.slice(0, 5);
+    
+    const labels = topModules.map(module => module.name);
+    const data = topModules.map(module => module.activeClients);
+    
+    chartInstances.moduleUsage = new Chart(ctx, {
     type: 'bar',
     data: {
       labels: labels,
@@ -706,6 +732,12 @@ function createModuleUsageChart(clients, modules) {
       }
     }
   });
+  } catch (error) {
+    console.error('Error loading module usage chart:', error);
+    // Show fallback message
+    ctx.getContext('2d').font = '16px Arial';
+    ctx.getContext('2d').fillText('Error cargando datos de módulos', 50, 50);
+  }
 }
 
 // Update recent activity
@@ -1046,7 +1078,7 @@ async function loadAnalyticsData() {
     updateAnalyticsStats(dashboardData.data, clientsData.data);
     
     // Create analytics charts
-    createAnalyticsCharts(clientsData.data);
+    await createAnalyticsCharts(clientsData.data);
     
     // Update performance metrics
     updatePerformanceMetrics();
@@ -1075,21 +1107,32 @@ function updateAnalyticsStats(dashboardData, clientsData) {
 }
 
 // Create analytics charts
-function createAnalyticsCharts(clientsData) {
-  createClientGrowthChart();
+async function createAnalyticsCharts(clientsData) {
+  await createClientGrowthChart();
   createRevenueDistributionChart(clientsData);
-  createTopModulesChart();
+  await createTopModulesChart();
 }
 
 // Create client growth chart (12 months)
-function createClientGrowthChart() {
+async function createClientGrowthChart() {
   const ctx = document.getElementById('clientGrowthChart');
   if (!ctx) return;
   
-  const months = ['Sep 2024', 'Oct 2024', 'Nov 2024', 'Dic 2024', 'Ene 2025', 'Feb 2025', 'Mar 2025', 'Abr 2025', 'May 2025', 'Jun 2025', 'Jul 2025', 'Ago 2025'];
-  const clientsData = [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4, 4];
+  // Destroy existing chart if it exists
+  if (chartInstances.clientGrowth) {
+    chartInstances.clientGrowth.destroy();
+    chartInstances.clientGrowth = null;
+  }
   
-  new Chart(ctx, {
+  try {
+    // Get real client growth data from API
+    const response = await apiRequest('/superadmin/analytics/client-growth');
+    const growthData = response.data;
+    
+    const months = growthData.map(item => item.month);
+    const clientsData = growthData.map(item => item.totalClients);
+    
+    chartInstances.clientGrowth = new Chart(ctx, {
     type: 'line',
     data: {
       labels: months,
@@ -1125,12 +1168,24 @@ function createClientGrowthChart() {
       }
     }
   });
+  } catch (error) {
+    console.error('Error loading client growth chart:', error);
+    // Show fallback message
+    ctx.getContext('2d').font = '16px Arial';
+    ctx.getContext('2d').fillText('Error cargando datos de crecimiento', 50, 50);
+  }
 }
 
 // Create revenue distribution chart
 function createRevenueDistributionChart(clients) {
   const ctx = document.getElementById('revenueDistributionChart');
   if (!ctx) return;
+  
+  // Destroy existing chart if it exists
+  if (chartInstances.revenueDistribution) {
+    chartInstances.revenueDistribution.destroy();
+    chartInstances.revenueDistribution = null;
+  }
   
   // Calculate revenue by plan
   const planRevenue = {
@@ -1152,7 +1207,7 @@ function createRevenueDistributionChart(clients) {
   );
   const data = Object.values(planRevenue);
   
-  new Chart(ctx, {
+  chartInstances.revenueDistribution = new Chart(ctx, {
     type: 'pie',
     data: {
       labels: labels,
@@ -1190,14 +1245,28 @@ function createRevenueDistributionChart(clients) {
 }
 
 // Create top modules chart
-function createTopModulesChart() {
+async function createTopModulesChart() {
   const ctx = document.getElementById('topModulesChart');
   if (!ctx) return;
   
-  const modules = ['POS', 'Inventario', 'Informes', 'Usuarios y Caja', 'Mesas'];
-  const usage = [4, 3, 3, 3, 2];
+  // Destroy existing chart if it exists
+  if (chartInstances.topModules) {
+    chartInstances.topModules.destroy();
+    chartInstances.topModules = null;
+  }
   
-  new Chart(ctx, {
+  try {
+    // Get real module usage data from API
+    const response = await apiRequest('/superadmin/analytics/module-usage');
+    const moduleData = response.data;
+    
+    // Get top 5 modules
+    const topModules = moduleData.slice(0, 5);
+    
+    const modules = topModules.map(module => module.name.split(' ')[0]); // Shorten names for chart
+    const usage = topModules.map(module => module.activeClients);
+    
+    chartInstances.topModules = new Chart(ctx, {
     type: 'bar',
     data: {
       labels: modules,
@@ -1226,6 +1295,12 @@ function createTopModulesChart() {
       }
     }
   });
+  } catch (error) {
+    console.error('Error loading top modules chart:', error);
+    // Show fallback message
+    ctx.getContext('2d').font = '16px Arial';
+    ctx.getContext('2d').fillText('Error cargando datos de módulos', 50, 50);
+  }
 }
 
 // Update performance metrics

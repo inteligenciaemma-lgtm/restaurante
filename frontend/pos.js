@@ -264,32 +264,69 @@ function searchProducts(query) {
 // =====================================================
 
 // Add product to order
-function addToOrder(productId) {
+async function addToOrder(productId) {
     const product = menuData.products.find(p => p.id === productId);
     if (!product) return;
     
-    // Check if product is already in order
-    const existingItem = currentOrder.items.find(item => item.productId === productId);
-    
-    if (existingItem) {
-        existingItem.quantity++;
-        existingItem.totalPrice = existingItem.unitPrice * existingItem.quantity;
-    } else {
-        currentOrder.items.push({
-            productId: product.id,
-            name: product.name,
-            unitPrice: product.price,
-            quantity: 1,
-            totalPrice: product.price,
-            emoji: product.emoji || '🍽️'
-        });
+    try {
+        // First, update local order state
+        const existingItem = currentOrder.items.find(item => item.productId === productId);
+        
+        if (existingItem) {
+            existingItem.quantity++;
+            existingItem.totalPrice = existingItem.unitPrice * existingItem.quantity;
+        } else {
+            currentOrder.items.push({
+                productId: product.id,
+                name: product.name,
+                unitPrice: product.price,
+                quantity: 1,
+                totalPrice: product.price,
+                emoji: product.emoji || '🍽️'
+            });
+        }
+        
+        updateOrderSummary();
+        renderOrderItems();
+        
+        // Enable process button if order has items
+        document.getElementById('process-order-btn').disabled = currentOrder.items.length === 0;
+        
+        // Get upselling suggestions from backend if we have more than 1 item
+        if (currentOrder.items.length > 1) {
+            try {
+                console.log('🤖 Getting upselling suggestions from backend...');
+                
+                // Call backend for AI suggestions 
+                const suggestions = await getUpsellingSuggestionsFromAPI(productId);
+                
+                if (suggestions && suggestions.length > 0) {
+                    console.log(`✅ Received ${suggestions.length} suggestions from backend`);
+                    
+                    // Show suggestions modal
+                    currentSuggestions = suggestions;
+                    const modal = document.getElementById('upselling-modal');
+                    const suggestionsContainer = document.getElementById('upselling-suggestions');
+                    
+                    modal.classList.add('active');
+                    renderSuggestions(suggestions);
+                    
+                    // Auto-close suggestions after 10 seconds if no interaction
+                    setTimeout(() => {
+                        if (modal.classList.contains('active')) {
+                            closeUpselling();
+                        }
+                    }, 10000);
+                }
+            } catch (error) {
+                console.warn('⚠️ Upselling suggestions unavailable:', error.message);
+            }
+        }
+        
+    } catch (error) {
+        console.error('Error adding product to order:', error);
+        showToast('Error al agregar producto', 'error');
     }
-    
-    updateOrderSummary();
-    renderOrderItems();
-    
-    // Enable process button if order has items
-    document.getElementById('process-order-btn').disabled = currentOrder.items.length === 0;
 }
 
 // Remove item from order
@@ -411,7 +448,378 @@ async function loadTables() {
 // PAYMENT PROCESSING
 // =====================================================
 
-// Process order payment
+// ==============================================
+// UPSELLING SYSTEM
+// ==============================================
+
+let selectedSuggestions = [];
+let currentSuggestions = [];
+
+// Show upselling suggestions modal
+async function showUpsellingSuggestions() {
+    if (currentOrder.items.length === 0) {
+        showToast('No hay productos en la orden', 'warning');
+        return;
+    }
+    
+    // Show modal with loading state
+    const modal = document.getElementById('upselling-modal');
+    const suggestionsContainer = document.getElementById('upselling-suggestions');
+    
+    modal.classList.add('active');
+    suggestionsContainer.innerHTML = '<div class="upselling-loading">Analizando tu orden para sugerencias personalizadas...</div>';
+    
+    try {
+        // Get suggestions from backend
+        const suggestions = await getUpsellingSuggestions();
+        currentSuggestions = suggestions;
+        
+        if (suggestions.length === 0) {
+            suggestionsContainer.innerHTML = '<div class="no-suggestions"><h3>¡Tu orden está perfecta!</h3><p>No hay sugerencias adicionales en este momento.</p></div>';
+        } else {
+            renderSuggestions(suggestions);
+        }
+        
+    } catch (error) {
+        console.error('Error loading suggestions:', error);
+        suggestionsContainer.innerHTML = '<div class="no-suggestions"><h3>Error cargando sugerencias</h3><p>Proceder al pago directamente</p></div>';
+    }
+}
+
+// Get suggestions from backend API - using AI service
+async function getUpsellingSuggestionsFromAPI(productId) {
+    try {
+        console.log('🤖 Calling backend UpsellService for product:', productId);
+        
+        if (!clientId) {
+            throw new Error('Client ID not set');
+        }
+        
+        // Create a dummy order to simulate the backend call
+        // In the real implementation, this would create a temporary order
+        const tempOrderData = {
+            table_id: currentOrder.tableId || null,
+            items: [{ 
+                product_id: productId, 
+                quantity: 1,
+                unit_price: menuData.products.find(p => p.id === productId)?.price || 0
+            }],
+            client_id: clientId
+        };
+        
+        // Create temp order first
+        const orderResponse = await fetch(`${API_BASE}/pos/${clientId}/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                tableId: currentOrder.tableId,
+                customerId: null
+            })
+        });
+        
+        if (!orderResponse.ok) {
+            throw new Error('Failed to create temp order for suggestions');
+        }
+        
+        const orderResult = await orderResponse.json();
+        const tempOrderId = orderResult.data.id;
+        
+        // Add item to order to trigger upselling suggestions
+        const currentItemIds = currentOrder.items.map(item => item.productId).filter(id => id !== productId);
+        
+        const itemResponse = await fetch(`${API_BASE}/pos/${clientId}/orders/${tempOrderId}/items`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                productId: productId,
+                quantity: 1,
+                currentItems: currentItemIds,
+                performingUser: 'pos_user'
+            })
+        });
+        
+        if (!itemResponse.ok) {
+            throw new Error('Failed to get suggestions from backend');
+        }
+        
+        const result = await itemResponse.json();
+        console.log('🎯 Backend response:', result);
+        
+        // Clean up temp order (optional - backend can handle cleanup)
+        try {
+            await fetch(`${API_BASE}/pos/${clientId}/orders/${tempOrderId}`, { method: 'DELETE' });
+        } catch (e) {
+            console.warn('Could not cleanup temp order:', e.message);
+        }
+        
+        // Extract suggestions from response
+        const suggestions = result.data?.suggestions || [];
+        
+        if (suggestions.length > 0) {
+            console.log(`✅ Received ${suggestions.length} AI-powered suggestions`);
+            return suggestions.map(suggestion => ({
+                id: suggestion.productId,
+                name: suggestion.productName,
+                price: suggestion.price,
+                emoji: suggestion.emoji || '🍽️',
+                reason: suggestion.reason,
+                confidence: suggestion.confidence || 85,
+                badge: suggestion.badge || getBadgeText(suggestion)
+            }));
+        }
+        
+        throw new Error('No suggestions available');
+        
+    } catch (error) {
+        console.error('❌ Error getting AI suggestions:', error);
+        throw error;
+    }
+}
+
+// Get suggestions from backend API (legacy function - keep for compatibility)
+async function getUpsellingSuggestions() {
+    try {
+        // First try to get suggestions from the new AI service
+        if (currentOrder.items.length > 0) {
+            const lastAddedProduct = currentOrder.items[currentOrder.items.length - 1];
+            return await getUpsellingSuggestionsFromAPI(lastAddedProduct.productId);
+        }
+        
+        // Fallback to local logic if AI fails
+        const currentProductIds = currentOrder.items.map(item => item.productId);
+        
+        // Fallback to local intelligent suggestions
+        // Get all products to find complementary items
+        const allProducts = menuData.products.filter(product => 
+            product.is_available && 
+            !currentProductIds.includes(product.id)
+        );
+        
+        // Create smart suggestions based on categories and common combinations
+        const suggestions = [];
+        
+        // Logic for generating suggestions
+        currentOrder.items.forEach(orderItem => {
+            const currentProduct = menuData.products.find(p => p.id === orderItem.productId);
+            
+            if (currentProduct) {
+                // Find complementary products
+                const complementaryProducts = findComplementaryProducts(currentProduct, allProducts);
+                
+                complementaryProducts.forEach(product => {
+                    if (!suggestions.find(s => s.id === product.id)) {
+                        suggestions.push({
+                            id: product.id,
+                            name: product.name,
+                            price: product.price,
+                            emoji: product.emoji || '🍽️',
+                            reason: getUpsellReason(currentProduct, product),
+                            confidence: calculateConfidence(currentProduct, product),
+                            badge: getUpsellBadge(currentProduct, product)
+                        });
+                    }
+                });
+            }
+        });
+        
+        // Sort by confidence and limit to top 6
+        return suggestions
+            .sort((a, b) => b.confidence - a.confidence)
+            .slice(0, 6);
+            
+    } catch (error) {
+        console.error('Error fetching upselling suggestions:', error);
+        return [];
+    }
+}
+
+// Find complementary products based on categories and logic
+function findComplementaryProducts(currentProduct, availableProducts) {
+    const complementary = [];
+    
+    // Category-based suggestions
+    if (currentProduct.category === 'platos-principales') {
+        // Suggest beverages, appetizers, desserts
+        complementary.push(...availableProducts.filter(p => 
+            ['bebidas', 'postres', 'entradas'].includes(p.category)
+        ));
+    } else if (currentProduct.category === 'entradas') {
+        // Suggest main dishes and beverages
+        complementary.push(...availableProducts.filter(p => 
+            ['platos-principales', 'bebidas'].includes(p.category)
+        ));
+    } else if (currentProduct.category === 'bebidas') {
+        // Suggest food items
+        complementary.push(...availableProducts.filter(p => 
+            ['entradas', 'platos-principales', 'postres'].includes(p.category)
+        ));
+    } else if (currentProduct.category === 'postres') {
+        // Suggest beverages
+        complementary.push(...availableProducts.filter(p => 
+            p.category === 'bebidas'
+        ));
+    }
+    
+    return complementary.slice(0, 4); // Limit suggestions per item
+}
+
+// Get upsell reason text
+function getUpsellReason(currentProduct, suggestedProduct) {
+    const reasons = {
+        'bebidas': `Perfecto para acompañar tu ${currentProduct.name}`,
+        'postres': `El final perfecto para tu comida`,
+        'entradas': `Ideal para comenzar antes de tu ${currentProduct.name}`,
+        'platos-principales': `Combina perfectamente con tu selección`
+    };
+    
+    return reasons[suggestedProduct.category] || `Recomendado con ${currentProduct.name}`;
+}
+
+// Calculate confidence score (0-100)
+function calculateConfidence(currentProduct, suggestedProduct) {
+    let confidence = 60; // Base confidence
+    
+    // Boost confidence for logical combinations
+    if (currentProduct.category === 'platos-principales' && suggestedProduct.category === 'bebidas') {
+        confidence += 25;
+    } else if (currentProduct.category === 'entradas' && suggestedProduct.category === 'platos-principales') {
+        confidence += 20;
+    } else if (currentProduct.category === 'platos-principales' && suggestedProduct.category === 'postres') {
+        confidence += 15;
+    }
+    
+    return Math.min(95, confidence);
+}
+
+// Get badge text for suggestions
+function getUpsellBadge(currentProduct, suggestedProduct) {
+    const badges = {
+        'bebidas': 'Refrescante',
+        'postres': 'Dulce',
+        'entradas': 'Aperitivo',
+        'platos-principales': 'Sabroso'
+    };
+    
+    return badges[suggestedProduct.category] || 'Popular';
+}
+
+// Render suggestions in the modal
+function renderSuggestions(suggestions) {
+    const container = document.getElementById('upselling-suggestions');
+    
+    container.innerHTML = suggestions.map(suggestion => `
+        <div class="upselling-suggestion" data-id="${suggestion.id}" onclick="toggleSuggestion('${suggestion.id}')">
+            <div class="suggestion-badge">${suggestion.badge}</div>
+            <span class="suggestion-emoji">${suggestion.emoji}</span>
+            <div class="suggestion-name">${suggestion.name}</div>
+            <div class="suggestion-price">${formatCurrency(suggestion.price)}</div>
+            <div class="suggestion-reason">${suggestion.reason}</div>
+            <div class="suggestion-confidence">${suggestion.confidence}% match</div>
+        </div>
+    `).join('');
+    
+    // Add summary section
+    const summaryDiv = document.createElement('div');
+    summaryDiv.id = 'suggestion-summary';
+    summaryDiv.className = 'upselling-summary';
+    summaryDiv.style.display = 'none';
+    container.appendChild(summaryDiv);
+}
+
+// Toggle suggestion selection
+function toggleSuggestion(productId) {
+    const suggestion = currentSuggestions.find(s => s.id === productId);
+    const suggestionElement = document.querySelector(`[data-id="${productId}"]`);
+    
+    if (!suggestion) return;
+    
+    const index = selectedSuggestions.findIndex(s => s.id === productId);
+    
+    if (index === -1) {
+        // Add suggestion
+        selectedSuggestions.push(suggestion);
+        suggestionElement.classList.add('selected');
+    } else {
+        // Remove suggestion
+        selectedSuggestions.splice(index, 1);
+        suggestionElement.classList.remove('selected');
+    }
+    
+    updateSuggestionSummary();
+}
+
+// Update the summary of selected suggestions
+function updateSuggestionSummary() {
+    const summaryDiv = document.getElementById('suggestion-summary');
+    
+    if (selectedSuggestions.length === 0) {
+        summaryDiv.style.display = 'none';
+        return;
+    }
+    
+    const additionalTotal = selectedSuggestions.reduce((sum, s) => sum + s.price, 0);
+    const newTotal = currentOrder.total + additionalTotal;
+    
+    summaryDiv.style.display = 'block';
+    summaryDiv.innerHTML = `
+        <h4>Productos seleccionados:</h4>
+        ${selectedSuggestions.map(s => `
+            <div class="suggestion-item">
+                <span>${s.emoji} ${s.name}</span>
+                <span>${formatCurrency(s.price)}</span>
+            </div>
+        `).join('')}
+        <div class="suggestion-total">
+            <span>Nuevo total:</span>
+            <span>${formatCurrency(newTotal)}</span>
+        </div>
+    `;
+}
+
+// Close upselling modal
+function closeUpsellModal() {
+    document.getElementById('upselling-modal').classList.remove('active');
+    selectedSuggestions = [];
+}
+
+// Skip upselling and go directly to payment
+function skipUpselling() {
+    closeUpsellModal();
+    processPayment();
+}
+
+// Proceed to payment with selected suggestions
+function proceedToPayment() {
+    // Add selected suggestions to the order
+    selectedSuggestions.forEach(suggestion => {
+        const product = menuData.products.find(p => p.id === suggestion.id);
+        if (product) {
+            currentOrder.items.push({
+                productId: product.id,
+                name: product.name,
+                unitPrice: product.price,
+                quantity: 1,
+                totalPrice: product.price,
+                emoji: product.emoji || '🍽️'
+            });
+        }
+    });
+    
+    // Update UI
+    updateOrderSummary();
+    renderOrderItems();
+    
+    // Show success message if items were added
+    if (selectedSuggestions.length > 0) {
+        showToast(`¡${selectedSuggestions.length} producto(s) agregado(s) a tu orden!`, 'success');
+    }
+    
+    // Close modal and proceed to payment
+    closeUpsellModal();
+    processPayment();
+}
+
+// Original payment function (now called after upselling)
 function processPayment() {
     if (currentOrder.items.length === 0) {
         showToast('No hay productos en la orden', 'warning');
@@ -762,7 +1170,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Order actions
     document.getElementById('clear-order-btn').addEventListener('click', clearOrder);
-    document.getElementById('process-order-btn').addEventListener('click', processPayment);
+    document.getElementById('process-order-btn').addEventListener('click', showUpsellingSuggestions);
     
     // Header buttons
     document.getElementById('view-orders-btn').addEventListener('click', () => {
@@ -836,3 +1244,8 @@ window.updateItemQuantity = updateItemQuantity;
 window.closeOrdersModal = closeOrdersModal;
 window.closePaymentModal = closePaymentModal;
 window.closeToast = closeToast;
+// Upselling functions
+window.closeUpsellModal = closeUpsellModal;
+window.skipUpselling = skipUpselling;
+window.proceedToPayment = proceedToPayment;
+window.toggleSuggestion = toggleSuggestion;

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GastroPyme - Dashboard de Inventario</title>
+    <link rel="stylesheet" href="inventario.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-spinner">
+            <i class="fas fa-utensils"></i>
+            <p>Cargando Dashboard...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h2>GastroPyme</h2>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h3>Dashboard</h3>
+                <ul>
+                    <li>
+                        <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Resumen General</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#analytics" class="nav-link" data-section="analytics">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Análisis</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Inventario</h3>
+                <ul>
+                    <li>
+                        <a href="#inventory" class="nav-link" data-section="inventory">
+                            <i class="fas fa-boxes"></i>
+                            <span>Todos los Items</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#categories" class="nav-link" data-section="categories">
+                            <i class="fas fa-tags"></i>
+                            <span>Categorías</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#low-stock" class="nav-link" data-section="low-stock">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Stock Bajo</span>
+                            <span class="badge" id="lowStockBadge">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Productos</h3>
+                <ul>
+                    <li>
+                        <a href="#products" class="nav-link" data-section="products">
+                            <i class="fas fa-utensils"></i>
+                            <span>Gestión de Productos</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#recipes" class="nav-link" data-section="recipes">
+                            <i class="fas fa-list"></i>
+                            <span>Recetas</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Proveedores</h3>
+                <ul>
+                    <li>
+                        <a href="#suppliers" class="nav-link" data-section="suppliers">
+                            <i class="fas fa-truck"></i>
+                            <span>Gestión de Proveedores</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Movimientos</h3>
+                <ul>
+                    <li>
+                        <a href="#movements" class="nav-link" data-section="movements">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>Historial</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#receive" class="nav-link" data-section="receive">
+                            <i class="fas fa-truck-loading"></i>
+                            <span>Recibir</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#adjustments" class="nav-link" data-section="adjustments">
+                            <i class="fas fa-wrench"></i>
+                            <span>Ajustes</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Reportes</h3>
+                <ul>
+                    <li>
+                        <a href="#reports" class="nav-link" data-section="reports">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Reportes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#export" class="nav-link" data-section="export">
+                            <i class="fas fa-download"></i>
+                            <span>Exportar</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <img src="https://via.placeholder.com/40" alt="Usuario" class="user-avatar">
+                <div class="user-info">
+                    <div class="user-name">Admin</div>
+                    <div class="user-role">Administrador</div>
+                </div>
+            </div>
+            <button class="btn-logout" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="breadcrumb">
+                    <span id="currentSection">Dashboard</span>
+                    <i class="fas fa-chevron-right"></i>
+                    <span id="currentSubSection">Resumen General</span>
+                </div>
+                <div class="header-actions">
+                    <div class="search-global">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Buscar en todo..." id="globalSearch">
+                    </div>
+                    <button class="btn-primary" id="addItemBtn">
+                        <i class="fas fa-plus"></i>
+                        <span class="btn-text">Agregar</span>
+                    </button>
+                    <div class="notifications">
+                        <button class="notification-btn" id="notificationBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge">3</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Overview -->
+        <section class="dashboard-overview">
+            <div class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalItems">0</h3>
+                        <p>Items Totales</p>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+12%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="lowStockItems">0</h3>
+                        <p>Stock Bajo</p>
+                    </div>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>-5%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card success">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalValue">$0</h3>
+                        <p>Valor Total</p>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+8%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card info">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="monthlyMovement">0</h3>
+                        <p>Movimientos del Mes</p>
+                    </div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+15%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Movimientos de Inventario</h3>
+                        <select id="movementPeriod">
+                            <option value="week">Última Semana</option>
+                            <option value="month" selected>Último Mes</option>
+                            <option value="quarter">Último Trimestre</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="movementChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Categorías de Inventario</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <h3>Acciones Rápidas</h3>
+            <div class="actions-grid">
+                <button class="action-btn" id="quickReceive">
+                    <i class="fas fa-truck"></i>
+                    <span>Recibir Mercancía</span>
+                </button>
+                <button class="action-btn" id="quickTransfer">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transferir Items</span>
+                </button>
+                <button class="action-btn" id="quickAdjust">
+                    <i class="fas fa-wrench"></i>
+                    <span>Ajuste de Inventario</span>
+                </button>
+                <button class="action-btn" id="generateReport">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Generar Reporte</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Inventory Table -->
+        <section class="inventory-section">
+            <div class="section-header">
+                <h3>Inventario Actual</h3>
+                <div class="search-filter">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Buscar items...">
+                    </div>
+                    <select id="categoryFilter">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                    <button class="filter-btn" id="filterBtn">
+                        <i class="fas fa-filter"></i>
+                        Filtros
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="inventory-table" id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Categoría</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                            <th>Precio Unitario</th>
+                            <th>Valor Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button id="prevPage" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span id="pageInfo">Página 1 de 1</span>
+                <button id="nextPage" disabled>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Low Stock Alerts -->
+        <section class="alerts-section">
+            <h3>Alertas de Stock Bajo</h3>
+            <div class="alerts-container" id="alertsContainer">
+                <!-- Dynamic alerts -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Nuevo Item</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="addItemForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="itemName">Nombre del Item</label>
+                        <input type="text" id="itemName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemCategory">Categoría</label>
+                        <select id="itemCategory" required>
+                            <option value="">Seleccionar categoría</option>
+                            <option value="carnes">Carnes</option>
+                            <option value="vegetales">Vegetales</option>
+                            <option value="lacteos">Lácteos</option>
+                            <option value="bebidas">Bebidas</option>
+                            <option value="condimentos">Condimentos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="currentStock">Stock Actual</label>
+                        <input type="number" id="currentStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="minStock">Stock Mínimo</label>
+                        <input type="number" id="minStock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="unitPrice">Precio Unitario</label>
+                        <input type="number" id="unitPrice" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="unit">Unidad</label>
+                        <select id="unit" required>
+                            <option value="kg">Kilogramos</option>
+                            <option value="g">Gramos</option>
+                            <option value="l">Litros</option>
+                            <option value="ml">Mililitros</option>
+                            <option value="unidad">Unidades</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelAdd">Cancelar</button>
+                    <button type="submit" class="btn-primary">Agregar Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Movement Modal -->
+    <div id="movementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="movementModalTitle">Movimiento de Inventario</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="movementForm">
+                <div class="form-group">
+                    <label for="movementItem">Item</label>
+                    <select id="movementItem" required>
+                        <option value="">Seleccionar item</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="movementType">Tipo de Movimiento</label>
+                    <select id="movementType" required>
+                        <option value="entrada">Entrada</option>
+                        <option value="salida">Salida</option>
+                        <option value="ajuste">Ajuste</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="movementQuantity">Cantidad</label>
+                    <input type="number" id="movementQuantity" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="movementReason">Razón</label>
+                    <textarea id="movementReason" rows="3" placeholder="Descripción del movimiento"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelMovement">Cancelar</button>
+                    <button type="submit" class="btn-primary">Registrar Movimiento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    </div> <!-- End main-container -->
+
+    <script src="inventario.js"></script>
+</body>
+</html>

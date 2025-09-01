@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug - Gestión de Usuarios</title>
+    <style>
+        body { font-family: monospace; margin: 20px; }
+        .log { padding: 5px; margin: 2px 0; border-radius: 3px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug - Gestión de Usuarios</h1>
+    <div id="logs"></div>
+    <hr>
+    <div id="results"></div>
+    
+    <script>
+        const clientId = '33333333-3333-3333-3333-333333333331';
+        const logsDiv = document.getElementById('logs');
+        const resultsDiv = document.getElementById('results');
+        
+        function log(message, type = 'info') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log ${type}`;
+            logEntry.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+            logsDiv.appendChild(logEntry);
+            console.log(message);
+        }
+        
+        async function debugUsers() {
+            log('🚀 Iniciando debug de usuarios...', 'info');
+            
+            try {
+                // Test 1: Load users
+                log('🌐 Probando carga de usuarios...', 'info');
+                const usersResponse = await fetch(`/api/users/${clientId}`);
+                log(`📡 Users API Status: ${usersResponse.status} ${usersResponse.statusText}`, 'info');
+                
+                if (usersResponse.ok) {
+                    const usersResult = await usersResponse.json();
+                    log(`✅ Users API Success: ${usersResult.data?.length || 0} usuarios`, 'success');
+                    resultsDiv.innerHTML += `<h3>👥 Usuarios (${usersResult.data?.length || 0})</h3><pre>${JSON.stringify(usersResult.data?.slice(0, 2), null, 2)}</pre>`;
+                } else {
+                    log(`❌ Users API Error: ${usersResponse.status}`, 'error');
+                }
+                
+                // Test 2: Load stats
+                log('📊 Probando carga de estadísticas...', 'info');
+                const statsResponse = await fetch(`/api/users/${clientId}/stats`);
+                log(`📡 Stats API Status: ${statsResponse.status} ${statsResponse.statusText}`, 'info');
+                
+                if (statsResponse.ok) {
+                    const statsResult = await statsResponse.json();
+                    log(`✅ Stats API Success`, 'success');
+                    resultsDiv.innerHTML += `<h3>📈 Estadísticas</h3><pre>${JSON.stringify(statsResult.data, null, 2)}</pre>`;
+                    
+                    // Test 3: Update DOM elements
+                    log('🎯 Probando actualización de DOM...', 'info');
+                    const totalUsersEl = document.getElementById('totalUsers');
+                    const activeUsersEl = document.getElementById('activeUsers');
+                    
+                    log(`🔍 Elementos DOM encontrados: totalUsers=${!!totalUsersEl}, activeUsers=${!!activeUsersEl}`, 'info');
+                    
+                } else {
+                    log(`❌ Stats API Error: ${statsResponse.status}`, 'error');
+                }
+                
+            } catch (error) {
+                log(`💥 Error general: ${error.message}`, 'error');
+                log(`Stack: ${error.stack}`, 'error');
+            }
+        }
+        
+        // Test DOM elements
+        setTimeout(() => {
+            log('🔍 Verificando elementos del DOM principal...', 'info');
+            const mainElements = ['totalUsers', 'activeUsers', 'adminUsers', 'recentLogins'];
+            mainElements.forEach(id => {
+                const el = document.getElementById(id);
+                log(`Element #${id}: ${el ? '✅ Found' : '❌ Not found'}`, el ? 'success' : 'error');
+            });
+        }, 1000);
+        
+        // Run debug
+        debugUsers();
+    </script>
+    
+    <!-- Test elements (should match usuarios.html) -->
+    <div style="display: none;">
+        <div id="totalUsers">0</div>
+        <div id="activeUsers">0</div>
+        <div id="adminUsers">0</div>
+        <div id="recentLogins">0</div>
+    </div>
+</body>
+</html>

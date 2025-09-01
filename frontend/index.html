@@ -19,6 +19,7 @@
                 <a href="#modulos" class="nav-link">Módulos</a>
                 <a href="#precios" class="nav-link">Precios</a>
                 <a href="#contacto" class="nav-link">Contacto</a>
+                <button class="btn btn--secondary" onclick="window.location.href='/dashboard-main.html'">🏠 Dashboard</button>
                 <button class="btn btn--primary" onclick="showDemo()">Ver Demo</button>
             </div>
         </div>
@@ -369,5 +370,97 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="app.js"></script>
+    
+    <!-- WebSocket Client para Notificaciones -->
+    <script src="shared/websocket-client.js"></script>
+    <script>
+        // Inicializar notificaciones WebSocket para página principal
+        let wsNotifications = null;
+        
+        // Verificar si estamos en modo demo/dashboard antes de conectar
+        if (window.location.pathname.includes('dashboard') || window.location.search.includes('demo=true')) {
+            // Generar clientId único basado en sesión
+            const clientId = `landing_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            wsNotifications = new GastroPymeNotifications(clientId);
+            
+            // Listeners específicos para landing page
+            wsNotifications.on('connected', () => {
+                console.log('🌐 Landing page conectada a notificaciones WebSocket');
+            });
+            
+            wsNotifications.on('system_announcement', (data) => {
+                // Mostrar anuncios del sistema en la landing page
+                if (data.priority === 'high') {
+                    showSystemBanner(data.message, data.type || 'info');
+                }
+            });
+        }
+        
+        function showSystemBanner(message, type) {
+            // Crear banner de sistema en la parte superior
+            const banner = document.createElement('div');
+            banner.className = `system-banner system-banner--${type}`;
+            banner.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                background: ${type === 'warning' ? '#F59E0B' : type === 'error' ? '#EF4444' : '#3B82F6'};
+                color: white;
+                padding: 10px 20px;
+                text-align: center;
+                z-index: 9999;
+                font-size: 14px;
+                animation: slideDownBanner 0.3s ease-out;
+            `;
+            
+            banner.innerHTML = `
+                <span>${message}</span>
+                <button onclick="this.parentNode.remove()" style="
+                    background: none;
+                    border: none;
+                    color: white;
+                    font-size: 18px;
+                    margin-left: 15px;
+                    cursor: pointer;
+                ">×</button>
+            `;
+            
+            document.body.insertBefore(banner, document.body.firstChild);
+            
+            // Auto-remover después de 30 segundos
+            setTimeout(() => {
+                if (banner.parentNode) {
+                    banner.style.animation = 'slideUpBanner 0.3s ease-in';
+                    setTimeout(() => banner.remove(), 300);
+                }
+            }, 30000);
+        }
+        
+        // Agregar CSS para animaciones del banner
+        if (!document.getElementById('banner-styles')) {
+            const style = document.createElement('style');
+            style.id = 'banner-styles';
+            style.textContent = `
+                @keyframes slideDownBanner {
+                    from { transform: translateY(-100%); }
+                    to { transform: translateY(0); }
+                }
+                
+                @keyframes slideUpBanner {
+                    from { transform: translateY(0); }
+                    to { transform: translateY(-100%); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Cleanup al salir de la página
+        window.addEventListener('beforeunload', () => {
+            if (wsNotifications) {
+                wsNotifications.disconnect();
+            }
+        });
+    </script>
 </body>
 </html>

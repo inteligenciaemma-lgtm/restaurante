@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes Avanzados - GastroPyme Business Intelligence</title>
+    <link rel="stylesheet" href="reportes-bi.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="shared/api-client.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@latest/index.min.js"></script>
+</head>
+<body>
+    <div class="reports-container">
+        <!-- Header -->
+        <header class="reports-header">
+            <div class="header-left">
+                <button class="btn-back" onclick="window.location.href='/dashboard-main.html'">
+                    ← Dashboard
+                </button>
+                <h1>📊 Business Intelligence</h1>
+                <div class="period-selector">
+                    <select id="period-select" onchange="reportes.changePeriod()">
+                        <option value="7">Últimos 7 días</option>
+                        <option value="30" selected>Últimos 30 días</option>
+                        <option value="90">Últimos 90 días</option>
+                        <option value="365">Último año</option>
+                        <option value="custom">Período personalizado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="reportes.refreshAllReports()">
+                    🔄 Actualizar
+                </button>
+                <button class="btn btn-secondary" onclick="reportes.exportDashboard()">
+                    📤 Exportar Dashboard
+                </button>
+                <button class="btn btn-primary" onclick="reportes.showReportBuilder()">
+                    📋 Constructor de Reportes
+                </button>
+            </div>
+        </header>
+
+        <!-- Custom Date Range (Hidden by default) -->
+        <div class="date-range-panel hidden" id="date-range-panel">
+            <div class="date-inputs">
+                <div class="input-group">
+                    <label>Fecha inicio:</label>
+                    <input type="date" id="start-date" onchange="reportes.applyCustomDateRange()">
+                </div>
+                <div class="input-group">
+                    <label>Fecha fin:</label>
+                    <input type="date" id="end-date" onchange="reportes.applyCustomDateRange()">
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="reportes.hideCustomDateRange()">
+                    ✕ Cerrar
+                </button>
+            </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="executive-summary">
+            <h2>📋 Resumen Ejecutivo</h2>
+            <div class="summary-cards">
+                <div class="summary-card revenue">
+                    <div class="card-header">
+                        <h3>💰 Ingresos Totales</h3>
+                        <div class="trend-indicator" id="revenue-trend">+0%</div>
+                    </div>
+                    <div class="card-value" id="total-revenue">$0</div>
+                    <div class="card-details">
+                        <span id="daily-average">Promedio: $0/día</span>
+                    </div>
+                </div>
+
+                <div class="summary-card orders">
+                    <div class="card-header">
+                        <h3>📦 Órdenes Totales</h3>
+                        <div class="trend-indicator" id="orders-trend">+0%</div>
+                    </div>
+                    <div class="card-value" id="total-orders">0</div>
+                    <div class="card-details">
+                        <span id="avg-order-value">Ticket promedio: $0</span>
+                    </div>
+                </div>
+
+                <div class="summary-card profit">
+                    <div class="card-header">
+                        <h3>📈 Margen de Ganancia</h3>
+                        <div class="profit-status" id="profit-status">Saludable</div>
+                    </div>
+                    <div class="card-value" id="profit-margin">0%</div>
+                    <div class="card-details">
+                        <span id="profit-amount">$0 ganancia neta</span>
+                    </div>
+                </div>
+
+                <div class="summary-card performance">
+                    <div class="card-header">
+                        <h3>⭐ Score de Rendimiento</h3>
+                        <div class="performance-grade" id="performance-grade">A</div>
+                    </div>
+                    <div class="card-value performance-score" id="performance-score">85</div>
+                    <div class="card-details">
+                        <span>Basado en métricas clave</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Reports Grid -->
+        <div class="reports-grid">
+            <!-- Financial Analysis -->
+            <div class="report-panel financial-panel">
+                <div class="panel-header">
+                    <h3>💰 Análisis Financiero</h3>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" onclick="reportes.exportReport('financial')">
+                            📥 CSV
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="reportes.togglePanel('financial-panel')">
+                            📊 Maximizar
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="chart-container">
+                        <canvas id="revenue-chart"></canvas>
+                    </div>
+                    <div class="financial-metrics">
+                        <div class="metric">
+                            <span class="metric-label">Ingresos vs Gastos</span>
+                            <div class="metric-bar">
+                                <div class="bar-revenue" id="revenue-bar" style="width: 0%"></div>
+                                <div class="bar-expenses" id="expenses-bar" style="width: 0%"></div>
+                            </div>
+                            <div class="metric-values">
+                                <span class="revenue-value" id="bar-revenue-value">$0</span>
+                                <span class="expenses-value" id="bar-expenses-value">$0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Performance -->
+            <div class="report-panel products-panel">
+                <div class="panel-header">
+                    <h3>🍕 Rendimiento de Productos</h3>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" onclick="reportes.exportReport('products')">
+                            📥 CSV
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="chart-container">
+                        <canvas id="products-chart"></canvas>
+                    </div>
+                    <div class="top-products" id="top-products-list">
+                        <!-- Top products will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Analysis -->
+            <div class="report-panel inventory-panel">
+                <div class="panel-header">
+                    <h3>📦 Estado de Inventario</h3>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" onclick="reportes.exportReport('inventory')">
+                            📥 CSV
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="inventory-summary">
+                        <div class="inventory-stat">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="inventory-value">$0</div>
+                                <div class="stat-label">Valor Total</div>
+                            </div>
+                        </div>
+                        <div class="inventory-stat">
+                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="low-stock-count">0</div>
+                                <div class="stat-label">Stock Bajo</div>
+                            </div>
+                        </div>
+                        <div class="inventory-stat">
+                            <div class="stat-icon">🔄</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="turnover-rate">0%</div>
+                                <div class="stat-label">Rotación</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container small">
+                        <canvas id="inventory-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Analytics -->
+            <div class="report-panel customers-panel">
+                <div class="panel-header">
+                    <h3>👥 Análisis de Clientes</h3>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" onclick="reportes.exportReport('customers')">
+                            📥 CSV
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="customer-insights">
+                        <div class="insight-item">
+                            <div class="insight-icon">🕒</div>
+                            <div class="insight-info">
+                                <div class="insight-label">Hora Pico</div>
+                                <div class="insight-value" id="peak-hour">--:--</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon">📅</div>
+                            <div class="insight-info">
+                                <div class="insight-label">Mejor Día</div>
+                                <div class="insight-value" id="best-day">--</div>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon">👑</div>
+                            <div class="insight-info">
+                                <div class="insight-label">Producto Top</div>
+                                <div class="insight-value" id="top-product">--</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container small">
+                        <canvas id="customer-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        <div class="recommendations-panel">
+            <div class="panel-header">
+                <h3>🤖 Recomendaciones de IA</h3>
+                <div class="recommendations-status">
+                    <span id="recommendations-count">0 recomendaciones</span>
+                </div>
+            </div>
+            <div class="recommendations-content" id="recommendations-content">
+                <!-- AI recommendations will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Builder Modal -->
+    <div id="report-builder-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>📋 Constructor de Reportes Personalizado</h2>
+                <span class="modal-close" onclick="reportes.closeModal('report-builder-modal')">&times;</span>
+            </div>
+            <div class="report-builder-content">
+                <div class="builder-sidebar">
+                    <h4>📊 Configuración</h4>
+                    <div class="config-section">
+                        <label>Tipo de Reporte:</label>
+                        <select id="report-type" onchange="reportes.updateBuilderOptions()">
+                            <option value="financial">💰 Financiero</option>
+                            <option value="products">🍕 Productos</option>
+                            <option value="inventory">📦 Inventario</option>
+                            <option value="customers">👥 Clientes</option>
+                            <option value="custom">🛠️ Personalizado</option>
+                        </select>
+                    </div>
+                    <div class="config-section">
+                        <label>Período:</label>
+                        <select id="builder-period">
+                            <option value="7">Últimos 7 días</option>
+                            <option value="30">Últimos 30 días</option>
+                            <option value="90">Últimos 90 días</option>
+                            <option value="365">Último año</option>
+                        </select>
+                    </div>
+                    <div class="config-section">
+                        <label>Formato de Salida:</label>
+                        <select id="output-format">
+                            <option value="csv">📄 CSV</option>
+                            <option value="json">📋 JSON</option>
+                            <option value="pdf">📕 PDF</option>
+                        </select>
+                    </div>
+                    <div class="config-section">
+                        <label>
+                            <input type="checkbox" id="include-charts" checked>
+                            Incluir gráficos
+                        </label>
+                    </div>
+                </div>
+                <div class="builder-preview">
+                    <h4>👁️ Vista Previa</h4>
+                    <div class="preview-content" id="builder-preview">
+                        <p>Selecciona las opciones para generar una vista previa del reporte.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="reportes.closeModal('report-builder-modal')">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-outline" onclick="reportes.previewCustomReport()">
+                    👁️ Vista Previa
+                </button>
+                <button type="button" class="btn btn-primary" onclick="reportes.generateCustomReport()">
+                    📊 Generar Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Generando reportes inteligentes...</p>
+        </div>
+    </div>
+
+    <script src="reportes-bi.js"></script>
+</body>
+</html>

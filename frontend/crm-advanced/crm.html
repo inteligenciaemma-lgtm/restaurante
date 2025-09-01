@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Avanzado - GastroPyme</title>
+    <link rel="stylesheet" href="crm.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../shared/api-client.js"></script>
+    <script src="../shared/export-utils.js"></script>
+</head>
+<body>
+    <div class="crm-container">
+        <!-- Header -->
+        <header class="crm-header">
+            <div class="header-left">
+                <button class="btn-back" onclick="crm.goToDashboard()">
+                    ← Dashboard
+                </button>
+                <h1>👥 CRM Avanzado</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="crm.showAddCustomerModal()">
+                    ➕ Nuevo Cliente
+                </button>
+                <button class="btn btn-secondary" onclick="crm.showImportModal()">
+                    📤 Importar
+                </button>
+                <button class="btn btn-refresh" onclick="crm.refresh()">
+                    🔄 Actualizar
+                </button>
+                <div class="mode-indicator" id="modeIndicator">
+                    <span id="modeText">MODO MOCK</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <section class="crm-stats">
+            <div class="stats-grid">
+                <div class="stat-card customers">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <h3>Total Clientes</h3>
+                        <p class="stat-value" id="totalCustomers">0</p>
+                        <span class="stat-change positive" id="customersChange">+0%</span>
+                    </div>
+                </div>
+                <div class="stat-card active">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <h3>Clientes Activos</h3>
+                        <p class="stat-value" id="activeCustomers">0</p>
+                        <span class="stat-change positive" id="activeChange">+0%</span>
+                    </div>
+                </div>
+                <div class="stat-card revenue">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-content">
+                        <h3>Valor de Vida</h3>
+                        <p class="stat-value" id="lifetimeValue">$0</p>
+                        <span class="stat-change positive" id="valueChange">+0%</span>
+                    </div>
+                </div>
+                <div class="stat-card retention">
+                    <div class="stat-icon">🔄</div>
+                    <div class="stat-content">
+                        <h3>Tasa de Retención</h3>
+                        <p class="stat-value" id="retentionRate">0%</p>
+                        <span class="stat-change positive" id="retentionChange">+0%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CRM Tabs -->
+        <section class="crm-tabs">
+            <div class="tabs-navigation">
+                <button class="tab-btn active" onclick="crm.switchTab('customers')" id="customersTab">
+                    👥 Clientes
+                </button>
+                <button class="tab-btn" onclick="crm.switchTab('segments')" id="segmentsTab">
+                    🎯 Segmentación
+                </button>
+                <button class="tab-btn" onclick="crm.switchTab('campaigns')" id="campaignsTab">
+                    📢 Campañas
+                </button>
+                <button class="tab-btn" onclick="crm.switchTab('analytics')" id="analyticsTab">
+                    📊 Analytics
+                </button>
+                <button class="tab-btn" onclick="crm.switchTab('loyalty')" id="loyaltyTab">
+                    🏆 Fidelización
+                </button>
+            </div>
+
+            <!-- Customers Tab -->
+            <div class="tab-content active" id="customersContent">
+                <div class="customers-controls">
+                    <div class="filters">
+                        <input type="text" id="customerSearch" placeholder="🔍 Buscar clientes..." onkeyup="crm.filterCustomers()">
+                        <select id="segmentFilter" onchange="crm.filterCustomers()">
+                            <option value="">Todos los segmentos</option>
+                            <option value="VIP">VIP</option>
+                            <option value="Frecuente">Frecuente</option>
+                            <option value="Ocasional">Ocasional</option>
+                            <option value="Nuevo">Nuevo</option>
+                        </select>
+                        <select id="statusFilter" onchange="crm.filterCustomers()">
+                            <option value="">Todos los estados</option>
+                            <option value="Activo">Activo</option>
+                            <option value="Inactivo">Inactivo</option>
+                            <option value="En riesgo">En riesgo</option>
+                        </select>
+                    </div>
+                    <div class="view-controls">
+                        <button class="view-btn active" data-view="table" onclick="crm.switchView('table')">📋 Tabla</button>
+                        <button class="view-btn" data-view="cards" onclick="crm.switchView('cards')">🗂️ Cards</button>
+                        <button class="btn-small" onclick="crm.exportCustomers()">📊 Exportar</button>
+                    </div>
+                </div>
+
+                <!-- Table View -->
+                <div class="customers-table-view" id="tableView">
+                    <div class="table-wrapper">
+                        <table class="data-table" id="customersTable">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <input type="checkbox" id="selectAll" onchange="crm.toggleSelectAll()">
+                                    </th>
+                                    <th onclick="crm.sortTable('name')">Cliente 📊</th>
+                                    <th onclick="crm.sortTable('email')">Email 📧</th>
+                                    <th onclick="crm.sortTable('phone')">Teléfono 📱</th>
+                                    <th onclick="crm.sortTable('segment')">Segmento 🎯</th>
+                                    <th onclick="crm.sortTable('totalSpent')">Total Gastado 💰</th>
+                                    <th onclick="crm.sortTable('orders')">Órdenes 📦</th>
+                                    <th onclick="crm.sortTable('lastVisit')">Última Visita 📅</th>
+                                    <th onclick="crm.sortTable('status')">Estado ⭐</th>
+                                    <th>Acciones 🔧</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <!-- Datos dinámicos -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-pagination">
+                        <div class="pagination-info">
+                            Mostrando <span id="showingFrom">1</span>-<span id="showingTo">10</span> de <span id="totalRecords">0</span> clientes
+                        </div>
+                        <div class="pagination-controls">
+                            <button id="prevPage" onclick="crm.previousPage()">← Anterior</button>
+                            <span id="currentPage">1</span> / <span id="totalPages">1</span>
+                            <button id="nextPage" onclick="crm.nextPage()">Siguiente →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cards View -->
+                <div class="customers-cards-view" id="cardsView" style="display: none;">
+                    <div class="customers-grid" id="customersCardsGrid">
+                        <!-- Datos dinámicos -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Segments Tab -->
+            <div class="tab-content" id="segmentsContent">
+                <div class="segments-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>📊 Distribución por Segmentos</h3>
+                            <button class="btn-small" onclick="crm.exportChart('segments')">📥 Exportar</button>
+                        </div>
+                        <canvas id="segmentsChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>💰 Ingresos por Segmento</h3>
+                            <button class="btn-small" onclick="crm.exportChart('revenue')">📥 Exportar</button>
+                        </div>
+                        <canvas id="revenueBySegmentChart"></canvas>
+                    </div>
+                    
+                    <div class="segments-table">
+                        <div class="table-header">
+                            <h3>🎯 Análisis Detallado por Segmento</h3>
+                            <button class="btn-small" onclick="crm.exportTable('segments')">📊 Exportar</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Segmento</th>
+                                        <th>Clientes</th>
+                                        <th>% del Total</th>
+                                        <th>Ingresos</th>
+                                        <th>Ticket Promedio</th>
+                                        <th>Frecuencia</th>
+                                        <th>LTV</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="segmentsTableBody">
+                                    <!-- Datos dinámicos -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Campaigns Tab -->
+            <div class="tab-content" id="campaignsContent">
+                <div class="campaigns-header">
+                    <h3>📢 Gestión de Campañas de Marketing</h3>
+                    <button class="btn btn-primary" onclick="crm.showNewCampaignModal()">
+                        ➕ Nueva Campaña
+                    </button>
+                </div>
+                
+                <div class="campaigns-grid">
+                    <div class="campaign-card active">
+                        <div class="campaign-status">✅ Activa</div>
+                        <h4>🎂 Cumpleaños del Mes</h4>
+                        <p>Descuento especial del 20% para clientes en su mes de cumpleaños</p>
+                        <div class="campaign-stats">
+                            <span>👥 285 enviados</span>
+                            <span>📬 12% abierto</span>
+                            <span>🖱️ 3.2% clicks</span>
+                        </div>
+                        <div class="campaign-actions">
+                            <button class="btn-small">📊 Ver Detalles</button>
+                            <button class="btn-small">✏️ Editar</button>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-card completed">
+                        <div class="campaign-status">✅ Completada</div>
+                        <h4>🍕 Nueva Pizza Especial</h4>
+                        <p>Promoción de lanzamiento de nueva pizza gourmet</p>
+                        <div class="campaign-stats">
+                            <span>👥 450 enviados</span>
+                            <span>📬 18% abierto</span>
+                            <span>🖱️ 5.8% clicks</span>
+                        </div>
+                        <div class="campaign-actions">
+                            <button class="btn-small">📊 Ver Resultados</button>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-card draft">
+                        <div class="campaign-status">📝 Borrador</div>
+                        <h4>🎄 Promoción Navideña</h4>
+                        <p>Campaña especial para las fiestas decembrinas</p>
+                        <div class="campaign-stats">
+                            <span>📅 Programada para Dic 15</span>
+                        </div>
+                        <div class="campaign-actions">
+                            <button class="btn-small">✏️ Continuar</button>
+                            <button class="btn-small">🚀 Activar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-content" id="analyticsContent">
+                <div class="analytics-grid">
+                    <div class="chart-card full-width">
+                        <div class="chart-header">
+                            <h3>📈 Evolución de Clientes</h3>
+                            <div class="chart-controls">
+                                <select id="analyticsTimePeriod" onchange="crm.updateAnalyticsChart()">
+                                    <option value="7d">Últimos 7 días</option>
+                                    <option value="30d" selected>Últimos 30 días</option>
+                                    <option value="90d">Últimos 90 días</option>
+                                    <option value="1y">Último año</option>
+                                </select>
+                                <button class="btn-small" onclick="crm.exportChart('analytics')">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <canvas id="customerEvolutionChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>🔄 Tasa de Retención</h3>
+                            <button class="btn-small" onclick="crm.exportChart('retention')">📥 Exportar</button>
+                        </div>
+                        <canvas id="retentionChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>💰 Valor de Vida del Cliente (LTV)</h3>
+                            <button class="btn-small" onclick="crm.exportChart('ltv')">📥 Exportar</button>
+                        </div>
+                        <canvas id="ltvChart"></canvas>
+                    </div>
+                    
+                    <div class="metrics-card">
+                        <h3>📊 Métricas Clave</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">CAC (Costo de Adquisición)</span>
+                                <span class="metric-value" id="cacValue">$0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Churn Rate</span>
+                                <span class="metric-value" id="churnRate">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">NPS (Net Promoter Score)</span>
+                                <span class="metric-value" id="npsScore">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">CSAT (Satisfacción)</span>
+                                <span class="metric-value" id="csatScore">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loyalty Tab -->
+            <div class="tab-content" id="loyaltyContent">
+                <div class="loyalty-header">
+                    <h3>🏆 Programa de Fidelización</h3>
+                    <button class="btn btn-primary" onclick="crm.showLoyaltySettings()">
+                        ⚙️ Configurar Programa
+                    </button>
+                </div>
+                
+                <div class="loyalty-stats">
+                    <div class="loyalty-stat">
+                        <div class="stat-icon">🎯</div>
+                        <div>
+                            <h4>Miembros Activos</h4>
+                            <p id="loyaltyMembers">0</p>
+                        </div>
+                    </div>
+                    <div class="loyalty-stat">
+                        <div class="stat-icon">⭐</div>
+                        <div>
+                            <h4>Puntos Canjeados</h4>
+                            <p id="pointsRedeemed">0</p>
+                        </div>
+                    </div>
+                    <div class="loyalty-stat">
+                        <div class="stat-icon">🎁</div>
+                        <div>
+                            <h4>Recompensas Activas</h4>
+                            <p id="activeRewards">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="loyalty-content-grid">
+                    <div class="loyalty-levels">
+                        <h4>🏅 Niveles de Fidelización</h4>
+                        <div class="level-card bronze">
+                            <div class="level-icon">🥉</div>
+                            <div class="level-info">
+                                <h5>Bronce</h5>
+                                <p>0 - 500 puntos</p>
+                                <span>Descuento 5%</span>
+                            </div>
+                            <div class="level-members">125 miembros</div>
+                        </div>
+                        
+                        <div class="level-card silver">
+                            <div class="level-icon">🥈</div>
+                            <div class="level-info">
+                                <h5>Plata</h5>
+                                <p>501 - 1500 puntos</p>
+                                <span>Descuento 10%</span>
+                            </div>
+                            <div class="level-members">78 miembros</div>
+                        </div>
+                        
+                        <div class="level-card gold">
+                            <div class="level-icon">🥇</div>
+                            <div class="level-info">
+                                <h5>Oro</h5>
+                                <p>1501+ puntos</p>
+                                <span>Descuento 15%</span>
+                            </div>
+                            <div class="level-members">25 miembros</div>
+                        </div>
+                    </div>
+                    
+                    <div class="rewards-list">
+                        <h4>🎁 Recompensas Disponibles</h4>
+                        <div class="reward-item">
+                            <span class="reward-name">🍕 Pizza Gratis</span>
+                            <span class="reward-cost">1000 pts</span>
+                            <button class="btn-small">✏️ Editar</button>
+                        </div>
+                        <div class="reward-item">
+                            <span class="reward-name">🥤 Bebida Gratis</span>
+                            <span class="reward-cost">300 pts</span>
+                            <button class="btn-small">✏️ Editar</button>
+                        </div>
+                        <div class="reward-item">
+                            <span class="reward-name">🍰 Postre Gratis</span>
+                            <span class="reward-cost">500 pts</span>
+                            <button class="btn-small">✏️ Editar</button>
+                        </div>
+                        <button class="btn btn-secondary">➕ Nueva Recompensa</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="customerModalTitle">➕ Nuevo Cliente</h2>
+                <button class="modal-close" onclick="crm.closeCustomerModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="customerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre Completo *</label>
+                            <input type="text" id="customerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="customerEmail" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Teléfono</label>
+                            <input type="tel" id="customerPhone">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Nacimiento</label>
+                            <input type="date" id="customerBirthdate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Segmento</label>
+                            <select id="customerSegment">
+                                <option value="Nuevo">Nuevo</option>
+                                <option value="Ocasional">Ocasional</option>
+                                <option value="Frecuente">Frecuente</option>
+                                <option value="VIP">VIP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <select id="customerStatus">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                                <option value="En riesgo">En riesgo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas</label>
+                        <textarea id="customerNotes" rows="3" placeholder="Preferencias, alergias, comentarios..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="crm.closeCustomerModal()">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="crm.saveCustomer()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Cargando...</p>
+        </div>
+    </div>
+
+    <script src="crm.js"></script>
+</body>
+</html>

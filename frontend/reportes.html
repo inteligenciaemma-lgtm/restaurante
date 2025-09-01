@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - GastroPyme</title>
+    <link rel="stylesheet" href="reportes.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📈 Sistema de Reportes</h1>
+            <div class="client-info">
+                Cliente: <span id="client-name">Cargando...</span>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+            <button class="nav-tab" data-tab="financial">Financiero</button>
+            <button class="nav-tab" data-tab="products">Productos</button>
+            <button class="nav-tab" data-tab="hours">Horas Pico</button>
+            <button class="nav-tab" data-tab="insights">Insights</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard-tab">
+                <div class="dashboard-summary">
+                    <div class="summary-card">
+                        <h3>Ventas Hoy</h3>
+                        <div class="summary-value" id="daily-sales">$0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Órdenes Hoy</h3>
+                        <div class="summary-value" id="daily-orders">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Ticket Promedio</h3>
+                        <div class="summary-value" id="avg-ticket">$0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Producto Top</h3>
+                        <div class="summary-value" id="top-product">-</div>
+                    </div>
+                </div>
+
+                <div class="chart-section">
+                    <h3>Ventas de los Últimos 30 Días</h3>
+                    <canvas id="sales-chart" width="800" height="300"></canvas>
+                </div>
+
+                <div class="recent-orders">
+                    <h3>Órdenes Recientes</h3>
+                    <div id="recent-orders-list">
+                        <p>Cargando órdenes recientes...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Tab -->
+            <div class="tab-content" id="financial-tab">
+                <div class="date-filter">
+                    <label for="start-date">Desde:</label>
+                    <input type="date" id="start-date">
+                    <label for="end-date">Hasta:</label>
+                    <input type="date" id="end-date">
+                    <button id="apply-filter">Aplicar Filtro</button>
+                </div>
+
+                <div class="financial-summary">
+                    <div class="summary-card">
+                        <h3>Ingresos Totales</h3>
+                        <div class="summary-value green" id="total-revenue">$0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Costos Totales</h3>
+                        <div class="summary-value red" id="total-costs">$0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Ganancia Bruta</h3>
+                        <div class="summary-value blue" id="gross-profit">$0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Margen de Ganancia</h3>
+                        <div class="summary-value" id="profit-margin">0%</div>
+                    </div>
+                </div>
+
+                <div class="chart-section">
+                    <h3>Análisis Financiero</h3>
+                    <canvas id="financial-chart" width="800" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div class="tab-content" id="products-tab">
+                <h3>Rendimiento por Producto</h3>
+                
+                <div class="products-filter">
+                    <select id="category-filter">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                    <select id="period-filter">
+                        <option value="7">Últimos 7 días</option>
+                        <option value="30" selected>Últimos 30 días</option>
+                        <option value="90">Últimos 90 días</option>
+                    </select>
+                </div>
+
+                <div class="products-table">
+                    <table id="products-performance-table">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad Vendida</th>
+                                <th>Ingresos</th>
+                                <th>Ganancia</th>
+                                <th>Margen</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5">Cargando productos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Peak Hours Tab -->
+            <div class="tab-content" id="hours-tab">
+                <h3>Análisis de Horas Pico</h3>
+                
+                <div class="peak-hours-summary">
+                    <div class="summary-card">
+                        <h3>Hora Más Ocupada</h3>
+                        <div class="summary-value" id="peak-hour">-</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Día Más Ocupado</h3>
+                        <div class="summary-value" id="peak-day">-</div>
+                    </div>
+                </div>
+
+                <div class="chart-section">
+                    <h3>Ventas por Hora</h3>
+                    <canvas id="hours-chart" width="800" height="300"></canvas>
+                </div>
+
+                <div class="chart-section">
+                    <h3>Ventas por Día de la Semana</h3>
+                    <canvas id="days-chart" width="800" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Insights Tab -->
+            <div class="tab-content" id="insights-tab">
+                <h3>Insights del Negocio</h3>
+                
+                <div class="insights-controls">
+                    <button id="generate-insights" class="primary-btn">Generar Nuevos Insights</button>
+                    <button id="refresh-insights" class="secondary-btn">Actualizar</button>
+                </div>
+
+                <div id="insights-list">
+                    <p>Cargando insights...</p>
+                </div>
+            </div>
+        </main>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+    </div>
+
+    <script src="reportes.js"></script>
+</body>
+</html>

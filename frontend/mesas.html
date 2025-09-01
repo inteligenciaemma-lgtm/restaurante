@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesas y Reservas - GastroPyme</title>
+    <link rel="stylesheet" href="mesas.css">
+    <link rel="stylesheet" href="mesas-extended.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="shared/api-client.js"></script>
+</head>
+<body>
+    <div class="mesas-container">
+        <!-- Header -->
+        <header class="mesas-header">
+            <div class="header-left">
+                <button class="btn-back" onclick="window.location.href='/dashboard-main.html'">
+                    ← Dashboard
+                </button>
+                <h1>🪑 Mesas y Reservas</h1>
+                <span class="restaurant-status">
+                    <span class="status-dot active"></span>
+                    Restaurante Abierto
+                </span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="mesas.toggleView()">
+                    <span id="view-toggle-text">📅 Vista Calendario</span>
+                </button>
+                <button class="btn btn-primary" onclick="mesas.openReservationModal()">
+                    + Nueva Reserva
+                </button>
+                <button class="btn btn-success" onclick="mesas.openWalkInModal()">
+                    🚶 Walk-in
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card">
+                <div class="stat-icon">🪑</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="total-tables">12</div>
+                    <div class="stat-label">Total Mesas</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="available-tables">8</div>
+                    <div class="stat-label">Disponibles</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="occupied-tables">3</div>
+                    <div class="stat-label">Ocupadas</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="reserved-tables">1</div>
+                    <div class="stat-label">Reservadas</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="avg-wait-time">12m</div>
+                    <div class="stat-label">Tiempo Espera</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Floor Plan View -->
+            <div id="floor-plan-view" class="view-section active">
+                <div class="floor-plan-controls">
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="table-status-demo available"></div>
+                            <span>Disponible</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="table-status-demo occupied"></div>
+                            <span>Ocupada</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="table-status-demo reserved"></div>
+                            <span>Reservada</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="table-status-demo cleaning"></div>
+                            <span>Limpieza</span>
+                        </div>
+                    </div>
+                    <div class="floor-plan-actions">
+                        <button class="btn btn-outline" onclick="mesas.refreshFloorPlan()">
+                            🔄 Actualizar
+                        </button>
+                        <select id="floor-select" onchange="mesas.changeFloor(this.value)">
+                            <option value="main">Planta Principal</option>
+                            <option value="terrace">Terraza</option>
+                            <option value="private">Salón Privado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Floor Plan Grid -->
+                <div class="floor-plan" id="floor-plan">
+                    <!-- Tables will be dynamically generated -->
+                </div>
+            </div>
+
+            <!-- Calendar View -->
+            <div id="calendar-view" class="view-section">
+                <div class="calendar-controls">
+                    <div class="calendar-navigation">
+                        <button class="btn btn-outline" onclick="mesas.previousDay()">← Anterior</button>
+                        <div class="current-date" id="current-date">
+                            <h3 id="calendar-date">Hoy, 1 de Septiembre</h3>
+                            <span id="calendar-day">Domingo</span>
+                        </div>
+                        <button class="btn btn-outline" onclick="mesas.nextDay()">Siguiente →</button>
+                    </div>
+                    <div class="calendar-actions">
+                        <button class="btn btn-primary" onclick="mesas.goToToday()">Hoy</button>
+                        <button class="btn btn-secondary" onclick="mesas.openBulkReservation()">Reserva Múltiple</button>
+                    </div>
+                </div>
+
+                <!-- Time Slots -->
+                <div class="time-slots-container">
+                    <div class="time-slots" id="time-slots">
+                        <!-- Time slots will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservations List -->
+        <div class="reservations-panel">
+            <div class="panel-header">
+                <h3>📋 Reservas de Hoy</h3>
+                <div class="panel-actions">
+                    <button class="btn btn-sm btn-outline" onclick="mesas.exportReservations()">
+                        📤 Exportar
+                    </button>
+                    <button class="btn btn-sm btn-secondary" onclick="mesas.toggleReservationsPanel()">
+                        <span id="panel-toggle">❌</span>
+                    </button>
+                </div>
+            </div>
+            <div class="reservations-list" id="reservations-list">
+                <!-- Reservations will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    
+    <!-- New Reservation Modal -->
+    <div id="reservation-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Nueva Reserva</h2>
+                <span class="modal-close" onclick="mesas.closeModal('reservation-modal')">&times;</span>
+            </div>
+            <form id="reservation-form" onsubmit="mesas.handleReservationSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-name">Nombre del Cliente *</label>
+                        <input type="text" id="customer-name" name="customerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customer-phone">Teléfono *</label>
+                        <input type="tel" id="customer-phone" name="customerPhone" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customer-email">Email</label>
+                        <input type="email" id="customer-email" name="customerEmail">
+                    </div>
+                    <div class="form-group">
+                        <label for="party-size">Número de Personas *</label>
+                        <input type="number" id="party-size" name="partySize" min="1" max="20" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reservation-date">Fecha *</label>
+                        <input type="date" id="reservation-date" name="reservationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reservation-time">Hora *</label>
+                        <input type="time" id="reservation-time" name="reservationTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="table-preference">Preferencia de Mesa</label>
+                    <select id="table-preference" name="tablePreference">
+                        <option value="">Sin preferencia</option>
+                        <option value="window">Junto a la ventana</option>
+                        <option value="quiet">Zona tranquila</option>
+                        <option value="terrace">Terraza</option>
+                        <option value="private">Salón privado</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="special-requests">Solicitudes Especiales</label>
+                    <textarea id="special-requests" name="specialRequests" rows="3" 
+                             placeholder="Alergias, celebraciones, etc."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="mesas.closeModal('reservation-modal')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        💾 Guardar Reserva
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Walk-in Modal -->
+    <div id="walkin-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🚶 Cliente Walk-in</h2>
+                <span class="modal-close" onclick="mesas.closeModal('walkin-modal')">&times;</span>
+            </div>
+            <form id="walkin-form" onsubmit="mesas.handleWalkInSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="walkin-party-size">Número de Personas *</label>
+                        <input type="number" id="walkin-party-size" name="partySize" min="1" max="20" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="walkin-name">Nombre (Opcional)</label>
+                        <input type="text" id="walkin-name" name="customerName">
+                    </div>
+                </div>
+                <div class="available-tables" id="available-tables-list">
+                    <h4>Mesas Disponibles:</h4>
+                    <!-- Available tables will be populated -->
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="mesas.closeModal('walkin-modal')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        🪑 Asignar Mesa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table Details Modal -->
+    <div id="table-details-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="table-details-title">Mesa #1</h2>
+                <span class="modal-close" onclick="mesas.closeModal('table-details-modal')">&times;</span>
+            </div>
+            <div id="table-details-content">
+                <!-- Table details will be loaded -->
+            </div>
+            <div class="modal-actions" id="table-actions">
+                <!-- Actions will be populated based on table status -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Cargando información de mesas...</p>
+        </div>
+    </div>
+
+    <script src="mesas.js"></script>
+</body>
+</html>

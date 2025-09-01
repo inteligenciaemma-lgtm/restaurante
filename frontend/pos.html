@@ -12,6 +12,9 @@
     <!-- Header -->
     <header class="pos-header">
         <div class="pos-header-left">
+            <button class="btn-back" onclick="window.location.href='/dashboard-main.html'" title="Volver al Dashboard">
+                ← Dashboard
+            </button>
             <h1>🍽️ GastroPyme POS</h1>
             <span class="pos-restaurant-name" id="restaurant-name">Cargando...</span>
         </div>
@@ -182,6 +185,26 @@
             <div class="modal-footer">
                 <button class="btn btn--outline" onclick="closePaymentModal()">Cancelar</button>
                 <button class="btn btn--primary" id="confirm-payment-btn">Confirmar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upselling Suggestions Modal -->
+    <div id="upselling-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎯 ¡Mejora tu experiencia!</h2>
+                <button class="modal-close" onclick="closeUpsellModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="upsell-intro">Basado en tu selección, te recomendamos estos productos perfectos para completar tu orden:</p>
+                <div id="upselling-suggestions" class="upselling-grid">
+                    <!-- Suggestions will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--outline" onclick="skipUpselling()">Continuar sin agregar</button>
+                <button class="btn btn--primary" onclick="proceedToPayment()" id="proceed-payment-btn">Proceder al Pago</button>
             </div>
         </div>
     </div>

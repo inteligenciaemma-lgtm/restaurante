@@ -1,130 +1,80 @@
-# Diseño del Sistema GastroPyme
+# Diseño del Sistema GastroPyme (v3)
 
-Este documento describe la arquitectura y el diseño de alto nivel para la plataforma GastroPyme, un sistema de gestión de restaurantes (SaaS). El sistema está diseñado para ser modular, permitiendo a los clientes activar o desactivar funcionalidades según sus necesidades.
+Este documento describe la arquitectura y el diseño funcional de la plataforma GastroPyme. El sistema está diseñado para ser una base operativa sólida para nuevos restaurantes, con mejoras inteligentes opcionales que añaden valor a medida que el negocio crece.
 
-## Arquitectura General
+## Arquitectura del Backend
 
-El sistema sigue una arquitectura cliente-servidor:
-
--   **Frontend:** Una Single Page Application (SPA) desarrollada preferiblemente en **React**. La interfaz será *responsive* con un enfoque "Tablet-First".
--   **Backend:** Una API REST/GraphQL que gestiona la lógica de negocio y la comunicación con la base de datos.
--   **Base de Datos:** Una base de datos relacional (ej. PostgreSQL) para almacenar todos los datos de la aplicación.
-
-## Módulos del Sistema
-
-A continuación se detallan los 8 módulos principales del sistema.
+El backend utiliza una arquitectura en capas:
+-   **Rutas (`/routes`):** Manejan las peticiones y respuestas HTTP.
+-   **Servicios (`/services`):** Contienen la lógica de negocio. Cada servicio se enfoca en las funcionalidades esenciales de su módulo, con puntos de extensión para capacidades de IA.
 
 ---
+
+## Módulos del Sistema: Funcionalidad Esencial y Mejoras Inteligentes
 
 ### 1. Punto de Venta (POS)
-
--   **Descripción:** El núcleo del sistema para la operación diaria. Permite registrar ventas de forma rápida y eficiente.
--   **Componentes Clave:**
-    -   Grid de productos visual con imágenes, nombres y precios.
-    -   Buscador y filtros de productos por categoría.
-    -   Ticket/resumen del pedido actual.
-    -   Funcionalidad para modificar cantidades, eliminar ítems y aplicar descuentos.
-    -   Modal de pago para finalizar la transacción.
--   **Dependencias:**
-    -   **Gestión de Inventario:** Para descontar el stock de los insumos correspondientes a los productos vendidos.
-    -   **Gestión de Usuarios:** Para asociar la venta a un empleado.
-    -   **CRM y Lealtad:** Para asignar puntos o aplicar recompensas a clientes.
-    -   **Informes:** Para registrar los datos de la venta.
--   **Archivos Creados (Backend):**
-    -   `backend/routes/pos.js`: Endpoints de la API para procesar ventas y obtener productos.
-
----
+-   **Funcionalidades Esenciales:**
+    -   Crear, modificar y guardar órdenes asociadas a mesas o para llevar.
+    -   Registrar pagos (efectivo, tarjeta).
+    -   Aplicar descuentos a productos o al total.
+    -   Anular ítems o ventas completas (acción auditada).
+    -   Dividir una cuenta para permitir pagos separados.
+-   **Mejoras con Inteligencia Artificial:**
+    -   **Sugerencias de Venta (Upselling):** Mientras se toma la orden, el sistema sugiere productos complementarios basados en patrones históricos de consumo (ej. "añadir queso extra").
 
 ### 2. Gestión de Usuarios y Caja
-
--   **Descripción:** Control de acceso, roles de usuario y gestión de turnos de caja.
--   **Componentes Clave:**
-    -   Gestión de perfiles de empleados (crear, editar, eliminar).
-    -   Asignación de roles (Administrador, Empleado).
-    -   Funcionalidad de apertura y cierre de caja.
-    -   Historial de cierres de caja.
--   **Dependencias:**
-    -   **Auditoría:** Para registrar acciones sensibles como la eliminación de un usuario.
--   **Archivos Creados (Backend):**
-    -   `backend/routes/users.js`: Endpoints para la gestión de usuarios (CRUD).
-    -   `backend/routes/cash.js`: Endpoints para la gestión de la caja.
-
----
+-   **Funcionalidades Esenciales:**
+    -   Crear y gestionar usuarios con roles (Admin, Empleado).
+    -   Definir permisos básicos por rol.
+    -   Realizar aperturas y cierres de caja.
+    -   Registrar movimientos de efectivo (entradas/salidas) durante un turno.
+-   **Mejoras con Inteligencia Artificial:**
+    -   **Optimización de Horarios:** Sugiere el número óptimo de empleados por turno basándose en la predicción de afluencia de clientes.
 
 ### 3. Gestión de Inventario y Costos
-
--   **Descripción:** Control de insumos, recetas y costos de productos.
--   **Componentes Clave:**
-    -   Tabla de insumos (nombre, stock actual, unidad, costo promedio).
-    -   Formularios para añadir insumos, registrar compras y realizar ajustes manuales.
-    -   Asociación de insumos a productos para definir recetas y calcular costos.
--   **Dependencias:**
-    -   **Punto de Venta (POS):** Descuenta automáticamente el stock al realizar una venta.
--   **Archivos Creados (Backend):**
-    -   `backend/routes/inventory.js`: Endpoints de la API para gestionar insumos y productos.
-
----
+-   **Funcionalidades Esenciales:**
+    -   Registrar insumos y asociarlos a recetas de productos.
+    -   Descontar stock automáticamente con cada venta.
+    -   Registrar compras a proveedores y mermas (desperdicio).
+    -   Generar alertas manuales o automáticas de stock bajo.
+-   **Mejoras con Inteligencia Artificial:**
+    -   **Órdenes de Compra Predictivas:** Genera una lista de compras sugerida, prediciendo el consumo de insumos para la siguiente semana.
 
 ### 4. Informes y Estadísticas
-
--   **Descripción:** Visualización de datos financieros y operativos para la toma de decisiones.
--   **Componentes Clave:**
-    -   Selector de rango de fechas.
-    -   Reportes: Financiero, Ventas por Producto, Horas Pico.
-    -   Gráficos y tablas para visualizar los datos (usando librerías como Chart.js o Recharts).
--   **Dependencias:**
-    -   Recopila datos de casi todos los demás módulos (POS, Inventario, CRM).
--   **Archivos Creados (Backend):**
-    -   `backend/routes/reports.js`: Endpoints para generar los datos de los informes.
-
----
+-   **Funcionalidades Esenciales:**
+    -   Dashboard con KPIs del día (ventas totales, ticket promedio).
+    -   Generar reportes de ventas (por producto, por hora, etc.).
+    -   Exportar datos a CSV/PDF.
+-   **Mejoras con Inteligencia Artificial:**
+    -   **Motor de Insights Automáticos:** En lugar de solo mostrar gráficos, el sistema genera frases que explican los datos (ej. "Las ventas de 'Pizza' han subido un 20% los fines de semana").
 
 ### 5. Asesor Inteligente (IA)
-
--   **Descripción:** Ofrece recomendaciones proactivas para mejorar el negocio analizando los datos del sistema.
--   **Componentes Clave:**
-    -   Widget en el dashboard principal con la última recomendación.
-    -   Ejemplos: Sugerir promociones en horas de baja afluencia, identificar productos poco rentables.
--   **Dependencias:**
-    -   **Informes y Estadísticas:** Utiliza los datos analizados para generar sus recomendaciones.
--   **Archivos Creados (Backend):**
-    -   `backend/services/ai_advisor.js`: Lógica para analizar datos y generar insights. Podría ejecutarse como un trabajo programado (cron job).
-
----
+-   **Este módulo es inherentemente de IA y actúa como el "cerebro" que potencia las mejoras en los otros módulos.**
+-   **Funcionalidades Esenciales (del Módulo):**
+    -   Analizar datos de ventas, inventario y clientes.
+    -   Generar recomendaciones proactivas para el dueño del negocio.
+    -   **Ejemplo:** "El plato 'Salmón a la parrilla' tiene baja rotación y su costo ha subido. Sugerencia: Crear una promoción para liquidar el stock actual."
 
 ### 6. Gestión de Mesas y Comandas
-
--   **Descripción:** Mapa digital del restaurante para gestionar el estado de las mesas y el flujo de clientes.
--   **Componentes Clave:**
-    -   Editor visual simple (drag-and-drop) para configurar el mapa de mesas.
-    -   Visualización del estado de cada mesa en tiempo real (libre, ocupada, pidiendo cuenta).
--   **Dependencias:**
-    -   **Punto de Venta (POS):** Las órdenes generadas en el POS se asocian a una mesa.
--   **Archivos Creados (Backend):**
-    -   `backend/routes/tables.js`: Endpoints para gestionar el estado y la configuración de las mesas.
-
----
+-   **Funcionalidades Esenciales:**
+    -   Crear un mapa visual del restaurante (mesas y sillas).
+    -   Asignar órdenes a mesas y cambiar su estado (libre, ocupada, etc.).
+    -   Enviar comandas a centros de preparación (ej. impresoras en cocina/barra).
+-   **Mejoras con Inteligencia Artificial:**
+    -   **Predicción de Tiempos de Espera:** Estima el tiempo de espera para clientes nuevos cuando el restaurante está lleno.
 
 ### 7. CRM y Programa de Lealtad
-
--   **Descripción:** Gestiona la base de datos de clientes y configura programas de fidelización.
--   **Componentes Clave:**
-    -   Tabla de clientes (nombre, contacto, última visita, puntos).
-    -   Formulario para configurar reglas de acumulación de puntos y recompensas.
--   **Dependencias:**
-    -   **Punto de Venta (POS):** Para que los clientes acumulen puntos con sus compras.
--   **Archivos Creados (Backend):**
-    -   `backend/routes/crm.js`: Endpoints de la API para gestionar clientes y el programa de lealtad.
-
----
+-   **Funcionalidades Esenciales:**
+    -   Crear una base de datos de clientes.
+    -   Configurar un programa de lealtad simple (acumulación de puntos).
+    -   Permitir el canje de puntos/recompensas en el POS.
+    -   Ver el historial de visitas de un cliente.
+-   **Mejoras con Inteligencia Artificial:**
+    -   **Detección de Clientes en Riesgo:** Identifica a clientes leales que han dejado de visitar y sugiere enviarles una oferta de reactivación.
 
 ### 8. Auditoría y Trazabilidad
-
--   **Descripción:** Registro inmutable de todas las acciones sensibles realizadas en el sistema.
--   **Componentes Clave:**
-    -   Tabla de registros con columnas: Fecha/Hora, Usuario, Acción, Detalles.
-    -   Filtros por fecha, usuario y tipo de acción.
--   **Dependencias:**
-    -   Es un módulo transversal que se integra con todos los demás para registrar eventos importantes (ej. venta anulada, cambio de precio, eliminación de usuario).
--   **Archivos Creados (Backend):**
-    -   `backend/middleware/audit.js`: Un middleware en el backend que intercepta acciones sensibles y las registra en la base de datos.
+-   **Funcionalidades Esenciales:**
+    -   Registrar automáticamente todas las acciones sensibles: anulaciones, descuentos, cambios de precio, ajustes manuales de inventario.
+    -   Permitir al administrador consultar el log de auditoría con filtros.
+-   **Mejoras con Inteligencia Artificial:**
+    -   **Detección de Anomalías en Transacciones:** Alerta silenciosamente al administrador sobre patrones de operación inusuales que podrían indicar fraude (ej. exceso de anulaciones en efectivo por parte de un empleado).

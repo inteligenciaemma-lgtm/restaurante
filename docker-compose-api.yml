@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  api-backend:
+    build: ./backend
+    container_name: restaurante-api-backend
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://admin:admin@172.24.0.2:5432/restaurante_db
+      - NODE_ENV=production
+    networks:
+      - dokploy-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.restaurante-api-http.rule=Host(`api.restaurante.agentesia.cloud`)"
+      - "traefik.http.routers.restaurante-api-http.entrypoints=web"
+      - "traefik.http.routers.restaurante-api-https.rule=Host(`api.restaurante.agentesia.cloud`)"
+      - "traefik.http.routers.restaurante-api-https.entrypoints=websecure"
+      - "traefik.http.routers.restaurante-api-https.tls=true"
+      - "traefik.http.routers.restaurante-api-https.tls.certresolver=letsencrypt"
+      - "traefik.http.services.restaurante-api.loadbalancer.server.port=3001"
+
+networks:
+  dokploy-network:
+    external: true

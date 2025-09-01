@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 GastroPyme - Dashboard Intelligence</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="dashboard-intelligence.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>GastroPyme Intelligence</h1>
+            </div>
+            <div class="connection-status">
+                <div class="status-indicator" id="connectionStatus">
+                    <i class="fas fa-circle"></i>
+                    <span>Conectado</span>
+                </div>
+                <div class="last-update" id="lastUpdate">
+                    Última actualización: <span id="updateTime">--:--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navegación -->
+    <nav class="nav-tabs">
+        <a href="#" class="nav-tab active" data-tab="overview">
+            <i class="fas fa-chart-line"></i> Overview
+        </a>
+        <a href="#" class="nav-tab" data-tab="predictions">
+            <i class="fas fa-crystal-ball"></i> Predicciones
+        </a>
+        <a href="#" class="nav-tab" data-tab="insights">
+            <i class="fas fa-lightbulb"></i> Insights
+        </a>
+        <a href="#" class="nav-tab" data-tab="actions">
+            <i class="fas fa-tasks"></i> Acciones
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview">
+            <!-- KPI Cards -->
+            <section class="kpi-section">
+                <div class="kpi-card staff-prediction">
+                    <div class="kpi-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="staffConfidence">--</div>
+                        <div class="kpi-label">Staff Prediction</div>
+                        <div class="kpi-sublabel" id="staffDetails">Confianza promedio</div>
+                    </div>
+                    <div class="kpi-trend" id="staffTrend">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+
+                <div class="kpi-card inventory-alerts">
+                    <div class="kpi-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="inventoryAlerts">--</div>
+                        <div class="kpi-label">Stock Crítico</div>
+                        <div class="kpi-sublabel" id="inventoryDetails">Items requieren atención</div>
+                    </div>
+                    <div class="kpi-trend critical" id="inventoryTrend">
+                        <i class="fas fa-exclamation"></i>
+                    </div>
+                </div>
+
+                <div class="kpi-card sales-trend">
+                    <div class="kpi-icon">
+                        <i class="fas fa-chart-trending-up"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="salesGrowth">--</div>
+                        <div class="kpi-label">Crecimiento</div>
+                        <div class="kpi-sublabel" id="salesDetails">Tendencia semanal</div>
+                    </div>
+                    <div class="kpi-trend" id="salesTrend">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+
+                <div class="kpi-card insights-count">
+                    <div class="kpi-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-value" id="insightsCount">--</div>
+                        <div class="kpi-label">Insights IA</div>
+                        <div class="kpi-sublabel" id="insightsDetails">Generados hoy</div>
+                    </div>
+                    <div class="kpi-trend" id="insightsTrend">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>📊 Predicciones vs Realidad - Últimos 7 días</h3>
+                        <div class="chart-controls">
+                            <select id="chartPeriod">
+                                <option value="7d">7 días</option>
+                                <option value="14d">14 días</option>
+                                <option value="30d">30 días</option>
+                            </select>
+                        </div>
+                    </div>
+                    <canvas id="predictionChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>🎯 Precisión de Predicciones por Categoría</h3>
+                    </div>
+                    <canvas id="accuracyChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Critical Alerts -->
+            <section class="alerts-section">
+                <div class="section-header">
+                    <h3>🚨 Alertas Críticas</h3>
+                    <div class="refresh-button" id="refreshAlerts">
+                        <i class="fas fa-sync-alt"></i> Actualizar
+                    </div>
+                </div>
+                <div class="alerts-container" id="criticalAlerts">
+                    <!-- Alerts will be populated by JavaScript -->
+                    <div class="alert-placeholder">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Cargando alertas...
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Predictions Tab -->
+        <div class="tab-content" id="predictions">
+            <div class="predictions-grid">
+                <!-- Staff Predictions -->
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <h3><i class="fas fa-users"></i> Predicciones de Personal</h3>
+                        <div class="confidence-badge" id="staffConfidenceBadge">85%</div>
+                    </div>
+                    <div class="prediction-calendar" id="staffCalendar">
+                        <!-- Calendar will be populated by JS -->
+                    </div>
+                    <div class="prediction-summary" id="staffSummary">
+                        <p>Personal promedio recomendado: <strong>3.2 personas/turno</strong></p>
+                        <p>Día con mayor demanda: <strong>Sábado (+40%)</strong></p>
+                    </div>
+                </div>
+
+                <!-- Inventory Predictions -->
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <h3><i class="fas fa-boxes"></i> Predicciones de Inventario</h3>
+                        <div class="urgency-filters">
+                            <button class="filter-btn active" data-urgency="all">Todos</button>
+                            <button class="filter-btn critical" data-urgency="critical">Crítico</button>
+                            <button class="filter-btn high" data-urgency="high">Alto</button>
+                        </div>
+                    </div>
+                    <div class="inventory-predictions" id="inventoryPredictions">
+                        <!-- Predictions will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Sales Predictions -->
+                <div class="prediction-card full-width">
+                    <div class="prediction-header">
+                        <h3><i class="fas fa-chart-line"></i> Predicciones de Ventas</h3>
+                        <div class="time-selector">
+                            <button class="time-btn active" data-period="today">Hoy</button>
+                            <button class="time-btn" data-period="tomorrow">Mañana</button>
+                            <button class="time-btn" data-period="week">Esta Semana</button>
+                        </div>
+                    </div>
+                    <div class="sales-predictions" id="salesPredictions">
+                        <canvas id="salesPredictionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Tab -->
+        <div class="tab-content" id="insights">
+            <div class="insights-container">
+                <div class="insights-header">
+                    <h3>💡 Insights Generados por IA</h3>
+                    <div class="insights-controls">
+                        <select id="insightCategory">
+                            <option value="all">Todas las categorías</option>
+                            <option value="sales">Ventas</option>
+                            <option value="inventory">Inventario</option>
+                            <option value="staff">Personal</option>
+                            <option value="customers">Clientes</option>
+                        </select>
+                        <select id="insightPriority">
+                            <option value="all">Todas las prioridades</option>
+                            <option value="critical">Crítico</option>
+                            <option value="high">Alto</option>
+                            <option value="medium">Medio</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="insights-list" id="insightsList">
+                    <!-- Insights will be populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Tab -->
+        <div class="tab-content" id="actions">
+            <div class="actions-container">
+                <div class="actions-header">
+                    <h3>⚡ Acciones Recomendadas</h3>
+                    <div class="actions-stats">
+                        <div class="stat">
+                            <span class="stat-value" id="pendingActions">--</span>
+                            <span class="stat-label">Pendientes</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="completedActions">--</span>
+                            <span class="stat-label">Completadas</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="actions-grid">
+                    <div class="action-category">
+                        <h4><i class="fas fa-shopping-cart"></i> Inventario</h4>
+                        <div class="action-list" id="inventoryActions">
+                            <!-- Actions will be populated by JS -->
+                        </div>
+                    </div>
+                    <div class="action-category">
+                        <h4><i class="fas fa-users"></i> Personal</h4>
+                        <div class="action-list" id="staffActions">
+                            <!-- Actions will be populated by JS -->
+                        </div>
+                    </div>
+                    <div class="action-category">
+                        <h4><i class="fas fa-chart-line"></i> Estratégico</h4>
+                        <div class="action-list" id="strategicActions">
+                            <!-- Actions will be populated by JS -->
+                        </div>
+                    </div>
+                    <div class="action-category">
+                        <h4><i class="fas fa-heart"></i> CRM</h4>
+                        <div class="action-list" id="crmActions">
+                            <!-- Actions will be populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <i class="fas fa-brain fa-spin"></i>
+            <p>Procesando inteligencia artificial...</p>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification-toast" id="notificationToast">
+        <i class="fas fa-bell"></i>
+        <span class="notification-message"></span>
+        <button class="notification-close">×</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="shared/intelligence-api.js"></script>
+    <script src="dashboard-intelligence.js"></script>
+</body>
+</html>

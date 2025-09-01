@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario Profesional - GastroPyme</title>
+    <link rel="stylesheet" href="inventario-profesional.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="shared/api-client.js"></script>
+</head>
+<body>
+    <div class="inventory-container">
+        <!-- Header -->
+        <header class="inventory-header">
+            <div class="header-left">
+                <button class="btn-back" onclick="window.location.href='/dashboard-main.html'">
+                    ← Dashboard
+                </button>
+                <h1>📦 Inventario Profesional</h1>
+                <div class="inventory-status">
+                    <div class="status-indicator" id="status-indicator"></div>
+                    <span id="inventory-status-text">Cargando...</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="inventario.refreshData()">
+                    🔄 Actualizar
+                </button>
+                <button class="btn btn-secondary" onclick="inventario.exportInventory()">
+                    📤 Exportar
+                </button>
+                <button class="btn btn-primary" onclick="inventario.showProductModal()">
+                    + Nuevo Producto
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Stats Dashboard -->
+        <div class="stats-dashboard">
+            <div class="stat-card value">
+                <div class="stat-icon">💰</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="total-value">$0</div>
+                    <div class="stat-label">Valor Total Inventario</div>
+                </div>
+                <div class="stat-trend" id="value-trend">+0%</div>
+            </div>
+
+            <div class="stat-card products">
+                <div class="stat-icon">📦</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="total-products">0</div>
+                    <div class="stat-label">Productos Total</div>
+                </div>
+                <div class="stat-detail" id="products-active">0 activos</div>
+            </div>
+
+            <div class="stat-card alerts">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="low-stock-count">0</div>
+                    <div class="stat-label">Stock Bajo</div>
+                </div>
+                <div class="stat-detail" id="alerts-critical">0 críticos</div>
+            </div>
+
+            <div class="stat-card turnover">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="turnover-rate">0%</div>
+                    <div class="stat-label">Rotación</div>
+                </div>
+                <div class="stat-detail" id="turnover-period">Últimos 30 días</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard" onclick="inventario.switchTab('dashboard')">
+                📊 Dashboard
+            </button>
+            <button class="tab-btn" data-tab="products" onclick="inventario.switchTab('products')">
+                📦 Productos
+            </button>
+            <button class="tab-btn" data-tab="suppliers" onclick="inventario.switchTab('suppliers')">
+                🏪 Proveedores
+            </button>
+            <button class="tab-btn" data-tab="recipes" onclick="inventario.switchTab('recipes')">
+                📋 Recetas
+            </button>
+            <button class="tab-btn" data-tab="movements" onclick="inventario.switchTab('movements')">
+                📈 Movimientos
+            </button>
+            <button class="tab-btn" data-tab="alerts" onclick="inventario.switchTab('alerts')">
+                🚨 Alertas
+            </button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="tab-contents">
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="dashboard-grid">
+                    <!-- Stock Chart -->
+                    <div class="chart-panel">
+                        <div class="panel-header">
+                            <h3>📈 Evolución del Stock</h3>
+                            <select id="chart-period" onchange="inventario.updateStockChart()">
+                                <option value="7">7 días</option>
+                                <option value="30" selected>30 días</option>
+                                <option value="90">90 días</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="stock-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Top Suppliers -->
+                    <div class="suppliers-panel">
+                        <div class="panel-header">
+                            <h3>🏪 Principales Proveedores</h3>
+                            <button class="btn btn-sm btn-outline" onclick="inventario.viewAllSuppliers()">
+                                Ver todos
+                            </button>
+                        </div>
+                        <div class="suppliers-list" id="top-suppliers-list">
+                            <!-- Suppliers will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Alerts -->
+                    <div class="alerts-panel">
+                        <div class="panel-header">
+                            <h3>⚠️ Alertas de Stock</h3>
+                            <span class="alert-count" id="alert-count">0 alertas</span>
+                        </div>
+                        <div class="alerts-list" id="alerts-list">
+                            <!-- Alerts will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Movements -->
+                    <div class="movements-panel">
+                        <div class="panel-header">
+                            <h3>📊 Movimientos Recientes</h3>
+                            <button class="btn btn-sm btn-outline" onclick="inventario.viewAllMovements()">
+                                Ver historial
+                            </button>
+                        </div>
+                        <div class="movements-list" id="recent-movements-list">
+                            <!-- Recent movements will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div id="products-tab" class="tab-content">
+                <div class="products-header">
+                    <div class="search-filters">
+                        <input type="text" id="products-search" placeholder="Buscar productos..." 
+                               onkeyup="inventario.filterProducts()">
+                        <select id="category-filter" onchange="inventario.filterProducts()">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                        <select id="stock-filter" onchange="inventario.filterProducts()">
+                            <option value="">Todos los stocks</option>
+                            <option value="low">Stock bajo</option>
+                            <option value="normal">Stock normal</option>
+                            <option value="high">Stock alto</option>
+                        </select>
+                    </div>
+                    <div class="view-options">
+                        <button class="btn btn-sm btn-outline view-btn active" data-view="grid" 
+                                onclick="inventario.changeView('grid')">
+                            ⊞ Tarjetas
+                        </button>
+                        <button class="btn btn-sm btn-outline view-btn" data-view="list" 
+                                onclick="inventario.changeView('list')">
+                            ☰ Lista
+                        </button>
+                    </div>
+                </div>
+                <div class="products-container" id="products-container">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Suppliers Tab -->
+            <div id="suppliers-tab" class="tab-content">
+                <div class="suppliers-header">
+                    <div class="search-bar">
+                        <input type="text" id="suppliers-search" placeholder="Buscar proveedores..." 
+                               onkeyup="inventario.filterSuppliers()">
+                    </div>
+                    <button class="btn btn-primary" onclick="inventario.showSupplierModal()">
+                        + Nuevo Proveedor
+                    </button>
+                </div>
+                <div class="suppliers-grid" id="suppliers-grid">
+                    <!-- Suppliers will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Recipes Tab -->
+            <div id="recipes-tab" class="tab-content">
+                <div class="recipes-header">
+                    <div class="search-bar">
+                        <input type="text" id="recipes-search" placeholder="Buscar recetas..." 
+                               onkeyup="inventario.filterRecipes()">
+                    </div>
+                    <button class="btn btn-primary" onclick="inventario.showRecipeModal()">
+                        + Nueva Receta
+                    </button>
+                </div>
+                <div class="recipes-grid" id="recipes-grid">
+                    <!-- Recipes will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Movements Tab -->
+            <div id="movements-tab" class="tab-content">
+                <div class="movements-header">
+                    <div class="date-filters">
+                        <input type="date" id="start-date" onchange="inventario.filterMovements()">
+                        <input type="date" id="end-date" onchange="inventario.filterMovements()">
+                        <select id="movement-type-filter" onchange="inventario.filterMovements()">
+                            <option value="">Todos los tipos</option>
+                            <option value="purchase">Compra</option>
+                            <option value="usage">Uso</option>
+                            <option value="waste">Merma</option>
+                            <option value="adjustment">Ajuste</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="inventario.showMovementModal()">
+                        + Registrar Movimiento
+                    </button>
+                </div>
+                <div class="movements-table-container">
+                    <table class="movements-table" id="movements-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Producto</th>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Usuario</th>
+                                <th>Notas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movements-table-body">
+                            <!-- Movements will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alerts-tab" class="tab-content">
+                <div class="alerts-header">
+                    <h2>🚨 Centro de Alertas</h2>
+                    <div class="alert-filters">
+                        <select id="alert-priority-filter" onchange="inventario.filterAlerts()">
+                            <option value="">Todas las prioridades</option>
+                            <option value="high">Alta</option>
+                            <option value="medium">Media</option>
+                            <option value="low">Baja</option>
+                        </select>
+                        <button class="btn btn-outline" onclick="inventario.dismissAllAlerts()">
+                            ✓ Marcar todas como leídas
+                        </button>
+                    </div>
+                </div>
+                <div class="alerts-grid" id="alerts-grid">
+                    <!-- Alerts will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="product-modal-title">📦 Nuevo Producto</h2>
+                <span class="modal-close" onclick="inventario.closeModal('product-modal')">&times;</span>
+            </div>
+            <form id="product-form" onsubmit="inventario.handleProductSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre del Producto *</label>
+                        <input type="text" id="product-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="product-category" name="category">
+                            <option value="">Seleccionar categoría</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Stock Actual</label>
+                        <input type="number" id="product-stock" name="current_stock" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Mínimo</label>
+                        <input type="number" id="product-min-stock" name="minimum_stock" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Precio Compra</label>
+                        <input type="number" id="product-cost" name="cost" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Unidad</label>
+                        <select id="product-unit" name="unit">
+                            <option value="kg">Kilogramo</option>
+                            <option value="gr">Gramo</option>
+                            <option value="lt">Litro</option>
+                            <option value="ml">Mililitro</option>
+                            <option value="unidad">Unidad</option>
+                            <option value="paquete">Paquete</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Proveedor</label>
+                    <select id="product-supplier" name="supplier_id">
+                        <option value="">Sin proveedor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="product-description" name="description" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="inventario.closeModal('product-modal')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="product-submit-btn">
+                        💾 Crear Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Procesando inventario...</p>
+        </div>
+    </div>
+
+    <script src="inventario-profesional.js"></script>
+</body>
+</html>

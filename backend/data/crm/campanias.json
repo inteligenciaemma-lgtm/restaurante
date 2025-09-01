@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "nombre": "Promoción Verano 2024",
+    "descripcion": "Campaña de descuentos para la temporada de verano",
+    "tipo": "promocional",
+    "estado": "activa",
+    "fecha_inicio": "2024-06-01",
+    "fecha_fin": "2024-09-30",
+    "segmentos_objetivo": [
+      1,
+      2
+    ],
+    "canales": [
+      "email",
+      "sms",
+      "notificacion_app"
+    ],
+    "contenido": {
+      "asunto": "☀️ ¡Descuentos especiales de verano!",
+      "mensaje": "Disfruta de un 20% de descuento en todos nuestros platos principales durante esta temporada de verano.",
+      "call_to_action": "Reservar ahora",
+      "imagen_url": "/images/campania-verano.jpg"
+    },
+    "metricas": {
+      "enviados": 150,
+      "entregados": 148,
+      "abiertos": 126,
+      "clicks": 45,
+      "conversiones": 18,
+      "tasa_apertura": 85.1,
+      "tasa_click": 35.7,
+      "tasa_conversion": 12.2,
+      "ingresos_generados": 2340.5
+    },
+    "configuracion": {
+      "personalizar_por_segmento": true,
+      "horario_envio": "10:00",
+      "frecuencia": "semanal"
+    },
+    "created_at": "2024-05-15T00:00:00.000Z",
+    "updated_at": "2025-09-01T01:09:36.788Z"
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "cliente_id": 1,
+    "tipo": "email_abierto",
+    "campania_id": 1,
+    "fecha": "2024-08-30T10:30:00.000Z",
+    "detalles": {
+      "asunto": "Descuentos especiales de verano",
+      "tiempo_lectura": 45
+    }
+  },
+  {
+    "id": 2,
+    "cliente_id": 2,
+    "tipo": "visita_restaurante",
+    "fecha": "2024-08-29T20:15:00.000Z",
+    "detalles": {
+      "mesa": "Mesa 12",
+      "personas": 2,
+      "total_gasto": 89.5,
+      "duracion_minutos": 95
+    }
+  },
+  {
+    "id": 3,
+    "cliente_id": 3,
+    "tipo": "registro",
+    "campania_id": null,
+    "fecha": "2025-09-01T01:10:30.315Z",
+    "detalles": {
+      "canal": "crm"
+    }
+  }
+]
