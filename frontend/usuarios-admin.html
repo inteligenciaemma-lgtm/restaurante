@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Usuarios - GastroPyme</title>
+    <link rel="stylesheet" href="usuarios-admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="shared/api-client.js"></script>
+</head>
+<body>
+    <div class="users-container">
+        <!-- Header -->
+        <header class="users-header">
+            <div class="header-left">
+                <button class="btn-back" onclick="window.location.href='/dashboard-main.html'">
+                    ← Dashboard
+                </button>
+                <h1>👥 Gestión de Usuarios</h1>
+                <div class="users-count">
+                    <span id="users-count">0 usuarios</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="usuarios.refreshData()">
+                    🔄 Actualizar
+                </button>
+                <button class="btn btn-secondary" onclick="usuarios.exportUsers()">
+                    📤 Exportar
+                </button>
+                <button class="btn btn-primary" onclick="usuarios.showUserModal()">
+                    + Nuevo Usuario
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card users">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="total-users">0</div>
+                    <div class="stat-label">Total Usuarios</div>
+                </div>
+                <div class="stat-change" id="users-change">+0</div>
+            </div>
+            <div class="stat-card active">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="active-users">0</div>
+                    <div class="stat-label">Activos</div>
+                </div>
+                <div class="stat-detail" id="active-percentage">0%</div>
+            </div>
+            <div class="stat-card roles">
+                <div class="stat-icon">🎭</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="total-roles">0</div>
+                    <div class="stat-label">Roles</div>
+                </div>
+                <div class="stat-detail" id="roles-breakdown">Admin, Mesero, Cajero</div>
+            </div>
+            <div class="stat-card permissions">
+                <div class="stat-icon">🔐</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="avg-permissions">0</div>
+                    <div class="stat-label">Permisos Promedio</div>
+                </div>
+                <div class="stat-detail" id="permissions-detail">POS, Inventario</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Users List Panel -->
+            <div class="users-list-panel">
+                <div class="panel-header">
+                    <h3>📋 Lista de Usuarios</h3>
+                    <div class="panel-actions">
+                        <select id="role-filter" onchange="usuarios.filterUsers()">
+                            <option value="">Todos los roles</option>
+                            <option value="admin">Admin</option>
+                            <option value="manager">Gerente</option>
+                            <option value="mesero">Mesero</option>
+                            <option value="cajero">Cajero</option>
+                            <option value="employee">Empleado</option>
+                        </select>
+                        <select id="status-filter" onchange="usuarios.filterUsers()">
+                            <option value="">Todos los estados</option>
+                            <option value="active">Solo activos</option>
+                            <option value="inactive">Solo inactivos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="users-list" id="users-list">
+                    <!-- Users will be loaded here -->
+                </div>
+            </div>
+
+            <!-- User Details Panel -->
+            <div class="user-details-panel">
+                <div class="panel-header">
+                    <h3 id="details-title">👤 Selecciona un Usuario</h3>
+                    <div class="panel-actions" id="details-actions" style="display: none;">
+                        <button class="btn btn-sm btn-outline" onclick="usuarios.showPasswordModal()">
+                            🔒 Cambiar Contraseña
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="usuarios.showEditModal()">
+                            ✏️ Editar
+                        </button>
+                        <button class="btn btn-sm btn-warning" onclick="usuarios.toggleUserStatus()">
+                            🔄 Cambiar Estado
+                        </button>
+                    </div>
+                </div>
+
+                <div class="user-details-content" id="user-details-content">
+                    <div class="empty-state">
+                        <div class="empty-icon">👤</div>
+                        <p>Selecciona un usuario de la lista para ver sus detalles</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    
+    <!-- User Modal (Create/Edit) -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="user-modal-title">👤 Nuevo Usuario</h2>
+                <span class="modal-close" onclick="usuarios.closeModal('user-modal')">&times;</span>
+            </div>
+            <form id="user-form" onsubmit="usuarios.handleUserSubmit(event)">
+                <div class="form-section">
+                    <h4>Información Personal</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user-name">Nombre Completo *</label>
+                            <input type="text" id="user-name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-email">Email *</label>
+                            <input type="email" id="user-email" name="email" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Rol y Accesos</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user-role">Rol del Usuario *</label>
+                            <select id="user-role" name="role" required onchange="usuarios.updatePermissionOptions()">
+                                <option value="">Selecciona un rol</option>
+                                <option value="admin">👑 Administrador</option>
+                                <option value="manager">👔 Gerente</option>
+                                <option value="mesero">🍽️ Mesero</option>
+                                <option value="cajero">💰 Cajero</option>
+                                <option value="employee">👨‍💼 Empleado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-status">Estado</label>
+                            <select id="user-status" name="is_active">
+                                <option value="true">✅ Activo</option>
+                                <option value="false">❌ Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section" id="permissions-section">
+                    <h4>Permisos Específicos</h4>
+                    <div class="permissions-grid">
+                        <label class="permission-item">
+                            <input type="checkbox" name="permissions" value="pos">
+                            <div class="permission-info">
+                                <span class="permission-name">🛒 Punto de Venta</span>
+                                <span class="permission-desc">Gestionar pedidos y ventas</span>
+                            </div>
+                        </label>
+                        <label class="permission-item">
+                            <input type="checkbox" name="permissions" value="inventory">
+                            <div class="permission-info">
+                                <span class="permission-name">📦 Inventario</span>
+                                <span class="permission-desc">Gestionar productos y stock</span>
+                            </div>
+                        </label>
+                        <label class="permission-item">
+                            <input type="checkbox" name="permissions" value="users">
+                            <div class="permission-info">
+                                <span class="permission-name">👥 Usuarios</span>
+                                <span class="permission-desc">Gestionar usuarios y permisos</span>
+                            </div>
+                        </label>
+                        <label class="permission-item">
+                            <input type="checkbox" name="permissions" value="reports">
+                            <div class="permission-info">
+                                <span class="permission-name">📊 Reportes</span>
+                                <span class="permission-desc">Ver reportes y estadísticas</span>
+                            </div>
+                        </label>
+                        <label class="permission-item">
+                            <input type="checkbox" name="permissions" value="cash">
+                            <div class="permission-info">
+                                <span class="permission-name">💰 Caja</span>
+                                <span class="permission-desc">Gestionar caja y turnos</span>
+                            </div>
+                        </label>
+                        <label class="permission-item">
+                            <input type="checkbox" name="permissions" value="tables">
+                            <div class="permission-info">
+                                <span class="permission-name">🪑 Mesas</span>
+                                <span class="permission-desc">Gestionar mesas y reservas</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section" id="password-section">
+                    <h4>Contraseña (Opcional para edición)</h4>
+                    <div class="form-group">
+                        <label for="user-password">Nueva Contraseña</label>
+                        <input type="password" id="user-password" name="password" 
+                               placeholder="Dejar vacío para mantener actual">
+                        <div class="form-hint">
+                            La contraseña debe tener al menos 6 caracteres
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="usuarios.closeModal('user-modal')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="user-submit-btn">
+                        💾 Crear Usuario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Password Change Modal -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2>🔒 Cambiar Contraseña</h2>
+                <span class="modal-close" onclick="usuarios.closeModal('password-modal')">&times;</span>
+            </div>
+            <form id="password-form" onsubmit="usuarios.handlePasswordSubmit(event)">
+                <div class="form-group">
+                    <label for="new-password">Nueva Contraseña *</label>
+                    <input type="password" id="new-password" name="newPassword" required minlength="6">
+                    <div class="form-hint">Mínimo 6 caracteres</div>
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirmar Contraseña *</label>
+                    <input type="password" id="confirm-password" name="confirmPassword" required minlength="6">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="usuarios.closeModal('password-modal')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        🔒 Cambiar Contraseña
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Cargando usuarios...</p>
+        </div>
+    </div>
+
+    <script src="usuarios-admin.js"></script>
+</body>
+</html>

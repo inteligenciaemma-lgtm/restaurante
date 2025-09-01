@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Caja - GastroPyme</title>
+    <link rel="stylesheet" href="caja.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="shared/api-client.js"></script>
+</head>
+<body>
+    <div class="caja-container">
+        <!-- Header -->
+        <header class="caja-header">
+            <div class="header-left">
+                <button class="btn-back" onclick="window.location.href='/dashboard-main.html'">
+                    ← Dashboard
+                </button>
+                <h1>💰 Gestión de Caja</h1>
+                <div class="session-status">
+                    <span class="status-indicator" id="session-status-dot"></span>
+                    <span id="session-status-text">Caja Cerrada</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="caja.exportReport()">
+                    📤 Exportar Reporte
+                </button>
+                <button class="btn btn-primary" id="session-action-btn" onclick="caja.toggleSession()">
+                    🔓 Abrir Caja
+                </button>
+                <button class="btn btn-warning" onclick="caja.showQuickExpense()">
+                    💸 Gasto Rápido
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card cash">
+                <div class="stat-icon">💵</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="current-cash">$0</div>
+                    <div class="stat-label">Efectivo en Caja</div>
+                </div>
+                <div class="stat-change positive" id="cash-change">+$0</div>
+            </div>
+            <div class="stat-card sales">
+                <div class="stat-icon">📈</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="daily-sales">$0</div>
+                    <div class="stat-label">Ventas del Día</div>
+                </div>
+                <div class="stat-change" id="sales-change">+0%</div>
+            </div>
+            <div class="stat-card transactions">
+                <div class="stat-icon">🧾</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="total-transactions">0</div>
+                    <div class="stat-label">Transacciones</div>
+                </div>
+                <div class="stat-detail" id="transaction-breakdown">0 efectivo • 0 tarjeta</div>
+            </div>
+            <div class="stat-card expenses">
+                <div class="stat-icon">💸</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="total-expenses">$0</div>
+                    <div class="stat-label">Gastos del Día</div>
+                </div>
+                <div class="stat-detail" id="expense-count">0 movimientos</div>
+            </div>
+            <div class="stat-card difference">
+                <div class="stat-icon">⚖️</div>
+                <div class="stat-content">
+                    <div class="stat-value" id="cash-difference">$0</div>
+                    <div class="stat-label">Diferencia</div>
+                </div>
+                <div class="stat-status" id="difference-status">Balanceado</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Cash Register Panel -->
+            <div class="cash-register-panel">
+                <div class="panel-header">
+                    <h3>🏦 Estado de Caja</h3>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" onclick="caja.refreshData()">
+                            🔄 Actualizar
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="caja.showCalculator()">
+                            🧮 Calculadora
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Cash Count Section -->
+                <div class="cash-count-section">
+                    <h4>💵 Recuento de Efectivo</h4>
+                    <div class="denominations-grid">
+                        <div class="denomination-row">
+                            <span class="denomination-label">$100,000</span>
+                            <input type="number" class="denomination-input" data-value="100000" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                        <div class="denomination-row">
+                            <span class="denomination-label">$50,000</span>
+                            <input type="number" class="denomination-input" data-value="50000" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                        <div class="denomination-row">
+                            <span class="denomination-label">$20,000</span>
+                            <input type="number" class="denomination-input" data-value="20000" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                        <div class="denomination-row">
+                            <span class="denomination-label">$10,000</span>
+                            <input type="number" class="denomination-input" data-value="10000" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                        <div class="denomination-row">
+                            <span class="denomination-label">$5,000</span>
+                            <input type="number" class="denomination-input" data-value="5000" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                        <div class="denomination-row">
+                            <span class="denomination-label">$2,000</span>
+                            <input type="number" class="denomination-input" data-value="2000" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                        <div class="denomination-row">
+                            <span class="denomination-label">$1,000</span>
+                            <input type="number" class="denomination-input" data-value="1000" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                        <div class="denomination-row">
+                            <span class="denomination-label">Monedas</span>
+                            <input type="number" class="denomination-input" data-value="1" min="0" placeholder="0">
+                            <span class="denomination-total">$0</span>
+                        </div>
+                    </div>
+                    <div class="cash-count-total">
+                        <strong>Total Contado: <span id="counted-total">$0</span></strong>
+                    </div>
+                </div>
+
+                <!-- Payment Methods Breakdown -->
+                <div class="payment-methods-section">
+                    <h4>💳 Métodos de Pago</h4>
+                    <div class="payment-breakdown">
+                        <div class="payment-method">
+                            <span class="method-label">💵 Efectivo</span>
+                            <span class="method-amount" id="cash-sales">$0</span>
+                            <span class="method-percentage" id="cash-percentage">0%</span>
+                        </div>
+                        <div class="payment-method">
+                            <span class="method-label">💳 Tarjeta</span>
+                            <span class="method-amount" id="card-sales">$0</span>
+                            <span class="method-percentage" id="card-percentage">0%</span>
+                        </div>
+                        <div class="payment-method">
+                            <span class="method-label">📱 Transferencia</span>
+                            <span class="method-amount" id="transfer-sales">$0</span>
+                            <span class="method-percentage" id="transfer-percentage">0%</span>
+                        </div>
+                        <div class="payment-method">
+                            <span class="method-label">🏪 Wompi</span>
+                            <span class="method-amount" id="wompi-sales">$0</span>
+                            <span class="method-percentage" id="wompi-percentage">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports and Activity Panel -->
+            <div class="reports-activity-panel">
+                <div class="panel-tabs">
+                    <button class="tab-btn active" data-tab="movements" onclick="caja.switchTab('movements')">
+                        📋 Movimientos
+                    </button>
+                    <button class="tab-btn" data-tab="expenses" onclick="caja.switchTab('expenses')">
+                        💸 Gastos
+                    </button>
+                    <button class="tab-btn" data-tab="reports" onclick="caja.switchTab('reports')">
+                        📊 Reportes
+                    </button>
+                </div>
+
+                <!-- Movements Tab -->
+                <div class="tab-content active" id="movements-tab">
+                    <div class="tab-header">
+                        <h4>📋 Movimientos de Caja</h4>
+                        <div class="filter-controls">
+                            <select id="movement-filter" onchange="caja.filterMovements()">
+                                <option value="all">Todos los movimientos</option>
+                                <option value="income">Solo ingresos</option>
+                                <option value="outcome">Solo egresos</option>
+                                <option value="cash">Solo efectivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="movements-list" id="movements-list">
+                        <!-- Movements will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Expenses Tab -->
+                <div class="tab-content" id="expenses-tab">
+                    <div class="tab-header">
+                        <h4>💸 Gastos Operativos</h4>
+                        <button class="btn btn-primary btn-sm" onclick="caja.showExpenseModal()">
+                            + Nuevo Gasto
+                        </button>
+                    </div>
+                    <div class="expenses-list" id="expenses-list">
+                        <!-- Expenses will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div class="tab-content" id="reports-tab">
+                    <div class="tab-header">
+                        <h4>📊 Reportes de Caja</h4>
+                        <div class="date-range-picker">
+                            <input type="date" id="report-start-date" class="date-input">
+                            <span>→</span>
+                            <input type="date" id="report-end-date" class="date-input">
+                            <button class="btn btn-secondary btn-sm" onclick="caja.generateReport()">
+                                🔍 Generar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="reports-content" id="reports-content">
+                        <div class="report-charts">
+                            <div class="chart-container">
+                                <canvas id="sales-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="payment-methods-chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="report-summary" id="report-summary">
+                            <!-- Report summary will be generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    
+    <!-- Expense Modal -->
+    <div id="expense-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💸 Nuevo Gasto</h2>
+                <span class="modal-close" onclick="caja.closeModal('expense-modal')">&times;</span>
+            </div>
+            <form id="expense-form" onsubmit="caja.handleExpenseSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expense-description">Descripción *</label>
+                        <input type="text" id="expense-description" name="description" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-amount">Monto *</label>
+                        <input type="number" id="expense-amount" name="amount" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expense-category">Categoría</label>
+                        <select id="expense-category" name="category">
+                            <option value="supplies">Insumos</option>
+                            <option value="maintenance">Mantenimiento</option>
+                            <option value="utilities">Servicios Públicos</option>
+                            <option value="transport">Transporte</option>
+                            <option value="other">Otros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-payment-method">Método de Pago</label>
+                        <select id="expense-payment-method" name="paymentMethod">
+                            <option value="cash">Efectivo</option>
+                            <option value="card">Tarjeta</option>
+                            <option value="transfer">Transferencia</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="expense-notes">Notas</label>
+                    <textarea id="expense-notes" name="notes" rows="3" 
+                             placeholder="Detalles adicionales del gasto..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="caja.closeModal('expense-modal')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        💾 Registrar Gasto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Calculator Modal -->
+    <div id="calculator-modal" class="modal">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h2>🧮 Calculadora</h2>
+                <span class="modal-close" onclick="caja.closeModal('calculator-modal')">&times;</span>
+            </div>
+            <div class="calculator">
+                <div class="calculator-display">
+                    <input type="text" id="calculator-input" readonly value="0">
+                </div>
+                <div class="calculator-buttons">
+                    <button onclick="caja.calculator.clear()">C</button>
+                    <button onclick="caja.calculator.clearEntry()">CE</button>
+                    <button onclick="caja.calculator.backspace()">⌫</button>
+                    <button onclick="caja.calculator.operation('/')" class="operator">÷</button>
+                    
+                    <button onclick="caja.calculator.number(7)">7</button>
+                    <button onclick="caja.calculator.number(8)">8</button>
+                    <button onclick="caja.calculator.number(9)">9</button>
+                    <button onclick="caja.calculator.operation('*')" class="operator">×</button>
+                    
+                    <button onclick="caja.calculator.number(4)">4</button>
+                    <button onclick="caja.calculator.number(5)">5</button>
+                    <button onclick="caja.calculator.number(6)">6</button>
+                    <button onclick="caja.calculator.operation('-')" class="operator">-</button>
+                    
+                    <button onclick="caja.calculator.number(1)">1</button>
+                    <button onclick="caja.calculator.number(2)">2</button>
+                    <button onclick="caja.calculator.number(3)">3</button>
+                    <button onclick="caja.calculator.operation('+')" class="operator">+</button>
+                    
+                    <button onclick="caja.calculator.number(0)" class="zero">0</button>
+                    <button onclick="caja.calculator.decimal()">.</button>
+                    <button onclick="caja.calculator.equals()" class="equals">=</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Actions Modal -->
+    <div id="session-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="session-modal-title">🔓 Abrir Caja</h2>
+                <span class="modal-close" onclick="caja.closeModal('session-modal')">&times;</span>
+            </div>
+            <form id="session-form" onsubmit="caja.handleSessionSubmit(event)">
+                <div id="session-form-content">
+                    <!-- Content will be dynamically generated -->
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="caja.closeModal('session-modal')">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="session-submit-btn">
+                        🔓 Abrir Caja
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Cargando información de caja...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="caja.js"></script>
+</body>
+</html>

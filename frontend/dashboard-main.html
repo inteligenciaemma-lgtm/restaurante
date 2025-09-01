@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GastroPyme - Dashboard Principal</title>
+    <link rel="stylesheet" href="dashboard-main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="shared/api-client.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <div class="logo">
+                    <h1>🍽️ GastroPyme</h1>
+                    <span class="version">v2.0 Pro</span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="restaurant-info">
+                    <h2 id="restaurant-name">Restaurante Demo</h2>
+                    <span class="status-indicator online">● Sistema Activo</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="Usuario" class="user-avatar">
+                    <div class="user-details">
+                        <span class="user-name">Admin Principal</span>
+                        <span class="user-role">Administrador</span>
+                    </div>
+                </div>
+                <button class="btn-settings" onclick="showSettings()">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Navigation Sidebar -->
+        <nav class="dashboard-sidebar">
+            <div class="nav-section">
+                <h3>📊 Panel Principal</h3>
+                <a href="#dashboard" class="nav-link active" onclick="showSection('dashboard')">
+                    <span class="nav-icon">🏠</span>
+                    Dashboard
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3>💼 Operaciones</h3>
+                <a href="/pos.html" class="nav-link module-link" data-module="pos">
+                    <span class="nav-icon">💳</span>
+                    Punto de Venta
+                    <span class="nav-badge">Live</span>
+                </a>
+                <a href="#" class="nav-link module-link" data-module="mesas" onclick="showComingSoon('Mesas y Reservas')">
+                    <span class="nav-icon">🪑</span>
+                    Mesas y Reservas
+                    <span class="nav-badge soon">Próximo</span>
+                </a>
+                <a href="#" class="nav-link module-link" data-module="caja" onclick="showComingSoon('Caja')">
+                    <span class="nav-icon">💰</span>
+                    Caja
+                    <span class="nav-badge soon">Próximo</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3>📈 Gestión</h3>
+                <a href="/inventario-enhanced/inventario.html" class="nav-link module-link" data-module="inventario">
+                    <span class="nav-icon">📦</span>
+                    Inventario IA
+                    <span class="nav-badge">Pro</span>
+                </a>
+                <a href="/crm-advanced/crm.html" class="nav-link module-link" data-module="crm">
+                    <span class="nav-icon">👥</span>
+                    CRM Avanzado
+                    <span class="nav-badge">Pro</span>
+                </a>
+                <a href="/reportes-advanced/reportes.html" class="nav-link module-link" data-module="reportes">
+                    <span class="nav-icon">📊</span>
+                    Reportes Pro
+                    <span class="nav-badge">Pro</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h3>⚙️ Sistema</h3>
+                <a href="/usuarios-admin.html" class="nav-link module-link" data-module="usuarios">
+                    <span class="nav-icon">👤</span>
+                    Usuarios
+                </a>
+                <a href="/auditoria.html" class="nav-link module-link" data-module="auditoria">
+                    <span class="nav-icon">🔍</span>
+                    Auditoría
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section active">
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card revenue">
+                        <div class="stat-header">
+                            <h3>Ingresos Hoy</h3>
+                            <span class="stat-icon">💰</span>
+                        </div>
+                        <div class="stat-value" id="today-revenue">€0</div>
+                        <div class="stat-change positive">
+                            <span id="revenue-change">+0%</span>
+                            <span>vs ayer</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card orders">
+                        <div class="stat-header">
+                            <h3>Órdenes</h3>
+                            <span class="stat-icon">📋</span>
+                        </div>
+                        <div class="stat-value" id="today-orders">0</div>
+                        <div class="stat-change positive">
+                            <span id="orders-change">+0%</span>
+                            <span>vs ayer</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card clients">
+                        <div class="stat-header">
+                            <h3>Clientes CRM</h3>
+                            <span class="stat-icon">👥</span>
+                        </div>
+                        <div class="stat-value" id="total-clients">0</div>
+                        <div class="stat-change">
+                            <span id="clients-change">+0</span>
+                            <span>este mes</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card inventory">
+                        <div class="stat-header">
+                            <h3>Stock Crítico</h3>
+                            <span class="stat-icon">⚠️</span>
+                        </div>
+                        <div class="stat-value" id="low-stock-items">0</div>
+                        <div class="stat-change warning">
+                            <span>productos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-container">
+                        <h3>📈 Ventas Últimos 7 Días</h3>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>🥧 Productos Más Vendidos</h3>
+                        <canvas id="productsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Activity Dashboard -->
+                <div class="activity-section">
+                    <div class="activity-card">
+                        <h3>🔔 Actividad Reciente</h3>
+                        <div class="activity-list" id="recent-activity">
+                            <div class="activity-item">
+                                <span class="activity-time">Cargando...</span>
+                                <span class="activity-desc">Inicializando sistema</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions-card">
+                        <h3>⚡ Acciones Rápidas</h3>
+                        <div class="quick-actions-grid">
+                            <button class="quick-action" onclick="window.open('/pos.html', '_blank')">
+                                <span class="action-icon">💳</span>
+                                <span>Abrir POS</span>
+                            </button>
+                            <button class="quick-action" onclick="window.open('/inventario-enhanced/inventario.html', '_blank')">
+                                <span class="action-icon">📦</span>
+                                <span>Ver Inventario</span>
+                            </button>
+                            <button class="quick-action" onclick="window.open('/crm-advanced/crm.html', '_blank')">
+                                <span class="action-icon">👥</span>
+                                <span>Gestionar CRM</span>
+                            </button>
+                            <button class="quick-action" onclick="generateReport()">
+                                <span class="action-icon">📊</span>
+                                <span>Reporte Hoy</span>
+                            </button>
+                            <button class="quick-action" onclick="showBackup()">
+                                <span class="action-icon">💾</span>
+                                <span>Backup Datos</span>
+                            </button>
+                            <button class="quick-action" onclick="showSettings()">
+                                <span class="action-icon">⚙️</span>
+                                <span>Configuración</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="system-status-section">
+                    <h3>🖥️ Estado del Sistema</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-label">Servidor</span>
+                            <span class="status-value online">Online</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Base de Datos</span>
+                            <span class="status-value online">Conectada</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">IA Sistema</span>
+                            <span class="status-value online">Activa</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Backup</span>
+                            <span class="status-value" id="last-backup">Configurando...</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Uptime</span>
+                            <span class="status-value" id="system-uptime">0h 0m</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Usuarios Activos</span>
+                            <span class="status-value" id="active-users">1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Intelligence Insights -->
+                <div class="insights-section">
+                    <h3>🧠 Insights de IA</h3>
+                    <div class="insights-grid" id="ai-insights">
+                        <div class="insight-card">
+                            <div class="insight-icon">🎯</div>
+                            <div class="insight-content">
+                                <h4>Recomendación de Ventas</h4>
+                                <p>Analizando patrones de compra...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modals -->
+        <div id="coming-soon-modal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close" onclick="closeModal('coming-soon-modal')">&times;</span>
+                <h2>🚧 Próximamente</h2>
+                <p id="coming-soon-message">Este módulo estará disponible pronto.</p>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="closeModal('coming-soon-modal')">Entendido</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings-modal" class="modal">
+            <div class="modal-content large">
+                <span class="modal-close" onclick="closeModal('settings-modal')">&times;</span>
+                <h2>⚙️ Configuración del Sistema</h2>
+                <div class="settings-tabs">
+                    <button class="settings-tab active" onclick="showSettingsTab('general')">General</button>
+                    <button class="settings-tab" onclick="showSettingsTab('modules')">Módulos</button>
+                    <button class="settings-tab" onclick="showSettingsTab('backup')">Backup</button>
+                </div>
+                <div class="settings-content">
+                    <!-- Settings content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p>Cargando datos del sistema...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- WebSocket Client para Notificaciones -->
+    <script src="shared/websocket-client.js"></script>
+    <script src="dashboard-main.js"></script>
+    
+    <script>
+        // Inicializar WebSocket para dashboard principal
+        let dashboardNotifications = null;
+        
+        // Esperar a que el DOM esté listo
+        document.addEventListener('DOMContentLoaded', () => {
+            // Generar clientId único para dashboard
+            const clientId = `dashboard_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            dashboardNotifications = new GastroPymeNotifications(clientId);
+            
+            // Listeners específicos para dashboard
+            dashboardNotifications.on('connected', () => {
+                console.log('📊 Dashboard conectado a notificaciones WebSocket');
+                updateConnectionStatus(true);
+            });
+            
+            dashboardNotifications.on('disconnected', () => {
+                console.log('📊 Dashboard desconectado de WebSocket');
+                updateConnectionStatus(false);
+            });
+            
+            // Escuchar actualizaciones de datos en tiempo real
+            dashboardNotifications.on('dashboard_update', (data) => {
+                console.log('📈 Actualización de dashboard recibida:', data);
+                
+                // Actualizar métricas específicas
+                if (data.metrics) {
+                    updateDashboardMetrics(data.metrics);
+                }
+                
+                // Actualizar gráficos si es necesario
+                if (data.charts) {
+                    updateDashboardCharts(data.charts);
+                }
+            });
+            
+            // Escuchar alertas críticas
+            dashboardNotifications.on('critical_alert', (data) => {
+                console.log('🚨 Alerta crítica en dashboard:', data);
+                
+                // Mostrar alerta prominente en el dashboard
+                showCriticalAlert(data);
+            });
+            
+            // Escuchar actualizaciones de inventario
+            dashboardNotifications.on('inventory_alert', (data) => {
+                console.log('📦 Alerta de inventario en dashboard:', data);
+                
+                // Actualizar indicadores de inventario en dashboard
+                updateInventoryIndicator(data);
+            });
+        });
+        
+        function updateConnectionStatus(isConnected) {
+            // Crear o actualizar indicador de conexión
+            let statusIndicator = document.getElementById('ws-connection-status');
+            
+            if (!statusIndicator) {
+                statusIndicator = document.createElement('div');
+                statusIndicator.id = 'ws-connection-status';
+                statusIndicator.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 20px;
+                    padding: 8px 15px;
+                    border-radius: 20px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: white;
+                    z-index: 1000;
+                    transition: all 0.3s ease;
+                `;
+                document.body.appendChild(statusIndicator);
+            }
+            
+            if (isConnected) {
+                statusIndicator.style.background = '#10B981';
+                statusIndicator.textContent = '🟢 En tiempo real';
+            } else {
+                statusIndicator.style.background = '#EF4444';
+                statusIndicator.textContent = '🔴 Desconectado';
+            }
+        }
+        
+        function updateDashboardMetrics(metrics) {
+            // Actualizar métricas principales del dashboard
+            Object.keys(metrics).forEach(key => {
+                const element = document.querySelector(`[data-metric="${key}"]`);
+                if (element) {
+                    const value = metrics[key];
+                    
+                    // Animar cambio de valor
+                    element.style.transform = 'scale(1.1)';
+                    element.style.transition = 'transform 0.2s ease';
+                    
+                    setTimeout(() => {
+                        element.textContent = typeof value === 'number' ? value.toLocaleString() : value;
+                        element.style.transform = 'scale(1)';
+                    }, 100);
+                }
+            });
+        }
+        
+        function updateDashboardCharts(chartsData) {
+            // Actualizar gráficos con nuevos datos
+            if (window.updateChartsFromWebSocket) {
+                window.updateChartsFromWebSocket(chartsData);
+            }
+        }
+        
+        function showCriticalAlert(alertData) {
+            // Mostrar alerta crítica modal
+            const modal = document.createElement('div');
+            modal.className = 'critical-alert-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                animation: fadeInModal 0.3s ease-out;
+            `;
+            
+            modal.innerHTML = `
+                <div style="
+                    background: white;
+                    padding: 30px;
+                    border-radius: 12px;
+                    max-width: 500px;
+                    text-align: center;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+                ">
+                    <div style="font-size: 48px; color: #EF4444; margin-bottom: 15px;">🚨</div>
+                    <h3 style="color: #1F2937; margin-bottom: 15px; font-size: 24px;">
+                        ${alertData.title || 'Alerta Crítica'}
+                    </h3>
+                    <p style="color: #6B7280; margin-bottom: 25px; line-height: 1.5;">
+                        ${alertData.message || 'Se ha detectado un problema crítico que requiere atención inmediata.'}
+                    </p>
+                    <div style="display: flex; gap: 15px; justify-content: center;">
+                        <button onclick="this.closest('.critical-alert-modal').remove()" style="
+                            background: #6B7280;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: 500;
+                        ">Cerrar</button>
+                        <button onclick="handleCriticalAction('${alertData.action || 'default'}'); this.closest('.critical-alert-modal').remove();" style="
+                            background: #EF4444;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-weight: 500;
+                        ">Tomar Acción</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Auto-cerrar después de 60 segundos si no se actúa
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.remove();
+                }
+            }, 60000);
+        }
+        
+        function updateInventoryIndicator(inventoryData) {
+            // Buscar indicador de inventario en el dashboard
+            const inventoryCard = document.querySelector('.inventory-card, [data-module="inventory"]');
+            
+            if (inventoryCard && inventoryData.status === 'low') {
+                // Agregar indicador visual de stock bajo
+                inventoryCard.style.borderLeft = '4px solid #F59E0B';
+                
+                // Agregar badge de alerta
+                let alertBadge = inventoryCard.querySelector('.inventory-alert-badge');
+                if (!alertBadge) {
+                    alertBadge = document.createElement('div');
+                    alertBadge.className = 'inventory-alert-badge';
+                    alertBadge.style.cssText = `
+                        position: absolute;
+                        top: 10px;
+                        right: 10px;
+                        background: #F59E0B;
+                        color: white;
+                        padding: 4px 8px;
+                        border-radius: 10px;
+                        font-size: 11px;
+                        font-weight: 600;
+                        animation: pulse 2s infinite;
+                    `;
+                    alertBadge.textContent = 'STOCK BAJO';
+                    inventoryCard.style.position = 'relative';
+                    inventoryCard.appendChild(alertBadge);
+                }
+            }
+        }
+        
+        function handleCriticalAction(actionType) {
+            // Manejar acciones de alertas críticas
+            switch (actionType) {
+                case 'backup':
+                    // Redirigir a página de backups
+                    window.location.href = '/backups.html';
+                    break;
+                case 'inventory':
+                    // Redirigir a inventario
+                    window.location.href = '/inventario.html';
+                    break;
+                case 'system':
+                    // Mostrar información del sistema
+                    showSystemInfo();
+                    break;
+                default:
+                    console.log('Acción crítica ejecutada:', actionType);
+            }
+        }
+        
+        // Agregar CSS para animaciones
+        if (!document.getElementById('dashboard-ws-styles')) {
+            const style = document.createElement('style');
+            style.id = 'dashboard-ws-styles';
+            style.textContent = `
+                @keyframes fadeInModal {
+                    from { opacity: 0; transform: scale(0.9); }
+                    to { opacity: 1; transform: scale(1); }
+                }
+                
+                @keyframes pulse {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0.7; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // Cleanup al salir del dashboard
+        window.addEventListener('beforeunload', () => {
+            if (dashboardNotifications) {
+                dashboardNotifications.disconnect();
+            }
+        });
+        
+        // Hacer disponible globalmente para otros scripts
+        window.dashboardNotifications = dashboardNotifications;
+    </script>
+</body>
+</html>
