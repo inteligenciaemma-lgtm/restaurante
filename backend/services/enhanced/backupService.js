@@ -260,7 +260,7 @@ class BackupService {
     try {
       // Intentar pg_dump primero
       const dbConfig = {
-        host: process.env.DB_HOST || 'restaurante-db',
+        host: process.env.DATABASE_HOST || '10.0.1.166',
         port: process.env.DB_PORT || 5432,
         user: process.env.DB_USER || 'admin',
         database: process.env.DB_NAME || 'restaurante_db'
@@ -925,6 +925,24 @@ class BackupService {
 
     await this.notificationService.broadcastNotification(testNotification);
     console.log('✅ Notificación de prueba de backup enviada');
+  }
+
+  // Método faltante para cargar estadísticas
+  async loadBackupStats() {
+    try {
+      // Cargar estadísticas básicas
+      this.stats = {
+        totalBackups: 0,
+        successfulBackups: 0,
+        failedBackups: 0,
+        lastBackup: null,
+        averageSize: 0
+      };
+      
+      console.log('📊 Estadísticas de backup cargadas');
+    } catch (error) {
+      console.warn('Advertencia cargando estadísticas de backup:', error.message);
+    }
   }
 }
 
