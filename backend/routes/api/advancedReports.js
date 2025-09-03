@@ -180,7 +180,7 @@ router.get('/summary/:clientId', async (req, res) => {
           ((financial.dailySales[financial.dailySales.length - 1]?.daily_revenue || 0) / 
            (financial.dailySales[0]?.daily_revenue || 1) - 1) * 100 : 0
       },
-      recommendations: this.generateRecommendations(financial, inventory, products, customers),
+      recommendations: generateRecommendations(financial, inventory, products, customers),
       generatedAt: new Date().toISOString()
     };
     

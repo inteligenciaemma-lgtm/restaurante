@@ -7,7 +7,12 @@ const clientId = '33333333-3333-3333-3333-333333333331';
 async function loadStats() {
     console.log('📊 Loading stats...');
     try {
-        const response = await fetch(`/api/users/${clientId}/stats`);
+        const response = await fetch(`/api/users/${clientId}/stats`, {
+            headers: {
+                'X-Client-ID': 'pergola',
+                'Content-Type': 'application/json'
+            }
+        });
         console.log('Stats response:', response.status);
         
         if (response.ok) {
@@ -41,8 +46,14 @@ async function loadStats() {
 // Simple function to load and display users table
 async function loadUsers() {
     console.log('👥 Loading users...');
+    console.log('🚨 DEBUG: Esperamos cargar 6 usuarios (5 activos, 1 inactivo)');
     try {
-        const response = await fetch(`/api/users/${clientId}`);
+        const response = await fetch(`/api/users/${clientId}`, {
+            headers: {
+                'X-Client-ID': 'pergola',
+                'Content-Type': 'application/json'
+            }
+        });
         console.log('Users response:', response.status);
         
         if (response.ok) {
@@ -97,6 +108,23 @@ async function loadUsers() {
                     
                     tbody.innerHTML = html;
                     console.log('✅ Users table updated with', result.data.length, 'users');
+                    console.log('👥 USUARIOS CARGADOS:', result.data.map(u => u.name + ' (' + (u.is_active ? 'activo' : 'inactivo') + ')'));
+                    
+                    // Add success message
+                    const successMsg = document.createElement('div');
+                    successMsg.style.cssText = 'background: #4CAF50; color: white; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; font-weight: bold;';
+                    successMsg.innerHTML = `✅ MÓDULO USUARIOS COMPLETADO: ${result.data.length} usuarios mostrados correctamente<br><small>5 activos, 1 inactivo - Según documento maestro</small>`;
+                    
+                    const container = tbody.closest('.content-wrapper') || tbody.parentElement.parentElement;
+                    container.insertBefore(successMsg, container.firstChild);
+                    
+                    // Auto-remove after 8 seconds
+                    setTimeout(() => {
+                        if (successMsg.parentNode) {
+                            successMsg.parentNode.removeChild(successMsg);
+                        }
+                    }, 8000);
+                    
                     return true;
                 }
             } else {

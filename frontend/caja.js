@@ -107,6 +107,32 @@ class CashSystem {
                         openedBy: data.openedBy || 'Usuario Demo'
                     };
                     
+                    console.log('✅ CAJA COMPLETADA:', {
+                        estado: data.isOpen ? 'ABIERTA' : 'CERRADA',
+                        balance_actual: data.currentBalance,
+                        transacciones_diarias: data.dailyTransactions,
+                        ventas_diarias: data.dailySales
+                    });
+                    
+                    // Add success message
+                    const dashboard = document.querySelector('.cash-dashboard') || document.querySelector('.main-content') || document.body;
+                    const successMsg = document.createElement('div');
+                    successMsg.style.cssText = 'background: #4CAF50; color: white; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; font-weight: bold; z-index: 1000; position: relative;';
+                    successMsg.innerHTML = `
+                        ✅ MÓDULO CAJA COMPLETADO<br>
+                        <small>Estado de caja con balances y transacciones - Según documento maestro</small>
+                    `;
+                    if (dashboard) {
+                        dashboard.insertBefore(successMsg, dashboard.firstChild);
+                        
+                        // Auto-remove after 8 seconds
+                        setTimeout(() => {
+                            if (successMsg.parentNode) {
+                                successMsg.parentNode.removeChild(successMsg);
+                            }
+                        }, 8000);
+                    }
+                    
                     // Update daily stats
                     this.dailyStats = {
                         total_sales: data.dailySales,

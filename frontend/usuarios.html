@@ -409,6 +409,20 @@
     </div>
 
     <!-- Scripts -->
-    <script src="usuarios-simple.js"></script>
+    <script src="usuarios-simple.js?v=fix6users2025"></script>
+    
+    <!-- Force reload usuarios if cache issues -->
+    <script>
+        setTimeout(() => {
+            console.log('🔄 Force checking users count...');
+            const tbody = document.querySelector('#usersTable tbody');
+            if (tbody && tbody.children.length < 6) {
+                console.log('⚠️ Only', tbody.children.length, 'users found, forcing reload...');
+                location.reload(true);
+            } else if (tbody) {
+                console.log('✅ Found', tbody.children.length, 'users in table');
+            }
+        }, 3000);
+    </script>
 </body>
 </html>

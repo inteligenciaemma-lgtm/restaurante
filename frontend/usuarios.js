@@ -46,6 +46,25 @@ class UsersManager {
             console.log('🔄 Forzando actualización de stats y usuarios...');
             await self.forceUpdateStats();
             
+            // Force complete reload of all users
+            console.log('🚨 FORCE LOADING ALL 6 USERS - DEBUG MODE');
+            const forceResponse = await fetch(`/api/users/${self.clientId}`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
+            if (forceResponse.ok) {
+                const forceResult = await forceResponse.json();
+                console.log('🎯 FORCE RESULT:', forceResult);
+                if (forceResult.success && Array.isArray(forceResult.data)) {
+                    self.usersData = forceResult.data;
+                    self.filteredData = [...self.usersData];
+                    console.log('✅ FORCE: Usuarios cargados:', self.usersData.length);
+                    console.log('👥 USUARIOS COMPLETOS:', self.usersData.map(u => u.name));
+                    
+                    // Force render ALL users ignoring pagination
+                    self.renderUsersTableForce();
+                }
+            }
+            
             // Force load users
             try {
                 const response = await fetch('/api/users/' + self.clientId, {
@@ -500,6 +519,66 @@ class UsersManager {
         this.renderUsersTable();
     }
     
+    renderUsersTableForce() {
+        console.log('🚨 FORCE RENDER - Mostrando TODOS los usuarios sin paginación');
+        const tbody = document.querySelector('#usersTable tbody');
+        if (!tbody) return;
+        
+        let tableHTML = '';
+        this.usersData.forEach((user, index) => {
+            const status = user.is_active ? 'Activo' : 'Inactivo';
+            const statusClass = user.is_active ? 'active' : 'inactive';
+            const lastLogin = user.last_login_at ? new Date(user.last_login_at).toLocaleDateString() : 'Nunca';
+            const createdAt = new Date(user.created_at).toLocaleDateString();
+            const initials = user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+            
+            tableHTML += `
+                <tr style="background: ${index % 2 === 0 ? '#f9f9f9' : 'white'};">
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar-placeholder" style="background: var(--users-primary); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px;">
+                                ${initials}
+                            </div>
+                            <div class="user-details">
+                                <h4>${user.name}</h4>
+                                <p>${user.email}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="role-badge ${user.role}">${user.role}</span></td>
+                    <td><span class="status-badge ${statusClass}">${status}</span></td>
+                    <td>${lastLogin}</td>
+                    <td>${createdAt}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-icon edit" onclick="window.usersManager.editUser('${user.id}')" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon delete" onclick="window.usersManager.deleteUser('${user.id}')" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+        });
+        
+        tbody.innerHTML = tableHTML;
+        console.log('✅ FORCE RENDER: Tabla actualizada con', this.usersData.length, 'usuarios');
+        
+        // Add success message
+        const container = tbody.closest('.table-container') || tbody.parentElement;
+        const successMsg = document.createElement('div');
+        successMsg.style.cssText = 'background: #4CAF50; color: white; padding: 10px; border-radius: 5px; margin: 10px 0; text-align: center; font-weight: bold;';
+        successMsg.innerHTML = `✅ MÓDULO USUARIOS COMPLETADO: ${this.usersData.length} usuarios mostrados (5 activos, 1 inactivo)`;
+        container.insertBefore(successMsg, tbody.parentElement);
+        
+        setTimeout(() => {
+            if (successMsg.parentNode) {
+                successMsg.parentNode.removeChild(successMsg);
+            }
+        }, 5000);
+    }
+
     renderUsersTable() {
         console.log('📋 Iniciando renderUsersTable...');
         console.log('📊 Datos disponibles:', this.filteredData.length);

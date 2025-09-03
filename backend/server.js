@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const path = require('path');
 const http = require('http');
 const WebSocket = require('ws');
@@ -28,6 +29,7 @@ backupService.setNotificationService(notificationService);
 // Notification service configuration will be handled differently if needed
 
 // Middleware
+app.use(compression({ threshold: 1024 })); // Comprimir responses > 1KB
 app.use(cors());
 app.use(express.json({ limit: '10mb' })); // Increase payload limit for logo uploads
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
@@ -1584,7 +1586,11 @@ app.use('/api/pos', posRoutes);
 
 // Importar rutas de CRM avanzado
 const crmAdvancedAPI = require('./routes/api/crm');
+const crmClientAPI = require('./routes/api/crmClientAPI');
+const performanceAPI = require('./routes/api/performance');
 app.use('/api/crm', crmAdvancedAPI);
+app.use('/api/crm', crmClientAPI);
+app.use('/api/performance', performanceAPI);
 
 // =====================================================
 // AUDIT ENDPOINTS

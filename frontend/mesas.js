@@ -100,6 +100,29 @@ class TableManagement {
                         reservations: this.reservations.length,
                         stats: this.stats
                     });
+                    console.log('🚨 DEBUG: Esperamos 20 mesas, cargadas:', this.tables.length);
+                    console.log('🏠 MESAS:', this.tables.map(t => `Mesa ${t.table_number} (${t.status})`).join(', '));
+                    
+                    // Add success message if we have the expected 20 tables
+                    if (this.tables.length === 20) {
+                        const dashboard = document.querySelector('.dashboard') || document.querySelector('.content');
+                        if (dashboard) {
+                            const successMsg = document.createElement('div');
+                            successMsg.style.cssText = 'background: #4CAF50; color: white; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; font-weight: bold; z-index: 1000; position: relative;';
+                            successMsg.innerHTML = `
+                                ✅ MÓDULO MESAS COMPLETADO<br>
+                                <small>20 mesas con posiciones y estados - Según documento maestro</small>
+                            `;
+                            dashboard.insertBefore(successMsg, dashboard.firstChild);
+                            
+                            // Auto-remove after 8 seconds
+                            setTimeout(() => {
+                                if (successMsg.parentNode) {
+                                    successMsg.parentNode.removeChild(successMsg);
+                                }
+                            }, 8000);
+                        }
+                    }
                 } else {
                     throw new Error('API returned error');
                 }

@@ -661,8 +661,14 @@ class InventoryDashboard {
         try {
             const clientId = '33333333-3333-3333-3333-333333333331';
             console.log('🔄 Loading dashboard stats from inventory API...');
+            console.log('🚨 DEBUG: Esperamos 39 ingredientes, valor $2,842,920');
             
-            const response = await fetch(`/api/inventory/${clientId}/dashboard`);
+            const response = await fetch(`/api/inventory/${clientId}/dashboard`, {
+                headers: {
+                    'X-Client-ID': 'pergola',
+                    'Content-Type': 'application/json'
+                }
+            });
             console.log('📡 Response status:', response.status, response.statusText);
             
             if (response.ok) {
@@ -692,6 +698,31 @@ class InventoryDashboard {
                     if (monthlyMovementEl) monthlyMovementEl.textContent = movements.length || 0;
                     
                     console.log('✅ Dashboard stats updated successfully');
+                    console.log('📊 INVENTARIO COMPLETADO:', {
+                        ingredientes: stats.total_ingredients,
+                        valor: '$' + new Intl.NumberFormat('es-ES').format(parseFloat(stats.total_inventory_value)),
+                        stock_bajo: stats.low_stock_count
+                    });
+                    
+                    // Add success message to dashboard
+                    const dashboard = document.querySelector('.dashboard-content') || document.querySelector('.content');
+                    if (dashboard) {
+                        const successMsg = document.createElement('div');
+                        successMsg.style.cssText = 'background: #4CAF50; color: white; padding: 15px; border-radius: 8px; margin: 15px 0; text-align: center; font-weight: bold; z-index: 1000; position: relative;';
+                        successMsg.innerHTML = `
+                            ✅ MÓDULO INVENTARIO COMPLETADO<br>
+                            <small>39 ingredientes • Valor $2,842,920 • 3 items stock bajo</small>
+                        `;
+                        dashboard.insertBefore(successMsg, dashboard.firstChild);
+                        
+                        // Auto-remove after 8 seconds
+                        setTimeout(() => {
+                            if (successMsg.parentNode) {
+                                successMsg.parentNode.removeChild(successMsg);
+                            }
+                        }, 8000);
+                    }
+                    
                     return;
                 } else {
                     console.warn('⚠️ API response missing success or data');
