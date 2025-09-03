@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GastroPyme POS - Punto de Venta</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="gastropyme-design-system.css">
     <link rel="stylesheet" href="pos.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -35,8 +36,8 @@
             </div>
         </div>
         <div class="pos-header-right">
-            <button class="btn btn--secondary" id="view-orders-btn">📋 Órdenes Activas</button>
-            <button class="btn btn--outline" id="settings-btn">⚙️</button>
+            <button class="btn btn-secondary gp-mobile-hidden" id="view-orders-btn">📋 Órdenes Activas</button>
+            <button class="btn btn-outline" id="settings-btn">⚙️</button>
         </div>
     </header>
 
@@ -190,9 +191,9 @@
             
             <!-- Order Actions -->
             <div class="pos-order-actions">
-                <button class="btn btn--outline" id="clear-order-btn">🗑️ Limpiar</button>
-                <button class="btn btn--secondary" id="save-order-btn">💾 Guardar</button>
-                <button class="btn btn--primary" id="process-order-btn" disabled>💳 Procesar Pago</button>
+                <button class="btn btn-outline" id="clear-order-btn">🗑️ Limpiar</button>
+                <button class="btn btn-secondary" id="save-order-btn">💾 Guardar</button>
+                <button class="btn btn-primary" id="process-order-btn" disabled>💳 Procesar Pago</button>
             </div>
         </section>
     </main>
@@ -272,8 +273,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn--outline" onclick="closePaymentModal()">Cancelar</button>
-                <button class="btn btn--primary" id="confirm-payment-btn">Confirmar Pago</button>
+                <button class="btn btn-outline" onclick="closePaymentModal()">Cancelar</button>
+                <button class="btn btn-primary" id="confirm-payment-btn">Confirmar Pago</button>
             </div>
         </div>
     </div>
@@ -292,8 +293,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn--outline" onclick="skipUpselling()">Continuar sin agregar</button>
-                <button class="btn btn--primary" onclick="proceedToPayment()" id="proceed-payment-btn">Proceder al Pago</button>
+                <button class="btn btn-outline" onclick="skipUpselling()">Continuar sin agregar</button>
+                <button class="btn btn-primary" onclick="proceedToPayment()" id="proceed-payment-btn">Proceder al Pago</button>
             </div>
         </div>
     </div>
@@ -602,6 +603,132 @@
                 }
             }, 8000);
         }, 100);
+
+        // 🧪 DÍA 1 - TESTING CRÍTICO AUTOMATIZADO
+        setTimeout(() => {
+            console.log('🚨 INICIANDO TESTING CRÍTICO DÍA 1 - TODOS LOS BOTONES POS');
+            
+            const testResults = {
+                products: {},
+                order_actions: {},
+                payment_methods: {},
+                errors: []
+            };
+
+            // Test 1: TODOS los botones de productos
+            console.log('📱 Testing botones de productos...');
+            
+            // Lista productos para testing
+            const products = [
+                {id: '66666666-6666-6666-6666-666666666654', name: 'Espresso', price: 6500},
+                {id: '66666666-6666-6666-6666-666666666601', name: 'Bruschetta', price: 18500},
+                {id: '66666666-6666-6666-6666-666666666602', name: 'Pasta Carbonara', price: 22000},
+                {id: '66666666-6666-6666-6666-666666666603', name: 'Pizza Margherita', price: 25000},
+                {id: '66666666-6666-6666-6666-666666666604', name: 'Risotto', price: 28000},
+                {id: '66666666-6666-6666-6666-666666666605', name: 'Tiramisu', price: 12000}
+            ];
+
+            products.forEach((product, index) => {
+                setTimeout(() => {
+                    try {
+                        console.log(`Testing producto: ${product.name}`);
+                        
+                        // Simular clic en addToOrder
+                        addToOrder(product.id, product.name, product.price);
+                        
+                        // Verificar que se agregó
+                        const orderLength = orderItems ? orderItems.length : 0;
+                        const expectedLength = index + 1;
+                        
+                        if (orderLength === expectedLength) {
+                            testResults.products[product.name] = '✅ PASS';
+                            console.log(`✅ ${product.name}: Agregado correctamente`);
+                        } else {
+                            testResults.products[product.name] = '❌ FAIL - No se agregó';
+                            testResults.errors.push(`${product.name}: Expected ${expectedLength}, got ${orderLength}`);
+                        }
+                        
+                    } catch (error) {
+                        testResults.products[product.name] = '❌ ERROR';
+                        testResults.errors.push(`${product.name}: ${error.message}`);
+                        console.error(`❌ Error testing ${product.name}:`, error);
+                    }
+                }, index * 500);
+            });
+
+            // Test 2: Botones de acciones de orden
+            setTimeout(() => {
+                console.log('🗂️ Testing botones de acciones...');
+                
+                try {
+                    // Test clearOrder
+                    if (typeof clearOrder === 'function') {
+                        clearOrder();
+                        const clearedLength = orderItems ? orderItems.length : 0;
+                        testResults.order_actions['clearOrder'] = clearedLength === 0 ? '✅ PASS' : '❌ FAIL';
+                    } else {
+                        testResults.order_actions['clearOrder'] = '❌ FUNCTION NOT FOUND';
+                    }
+
+                    // Re-agregar un producto para testing de pago
+                    addToOrder('66666666-6666-6666-6666-666666666654', 'Espresso Test', 6500);
+                    
+                } catch (error) {
+                    testResults.errors.push(`Order actions: ${error.message}`);
+                }
+            }, products.length * 500 + 1000);
+
+            // Test 3: Mostrar resultados finales
+            setTimeout(() => {
+                console.log('📊 RESULTADOS TESTING POS:');
+                console.log('Productos:', testResults.products);
+                console.log('Acciones:', testResults.order_actions);
+                console.log('Errores:', testResults.errors);
+
+                // Mostrar reporte visual
+                const reportDiv = document.createElement('div');
+                reportDiv.style.cssText = `
+                    position: fixed; top: 50px; left: 50px; z-index: 10000;
+                    background: #fff; border: 2px solid #2196F3; padding: 20px; border-radius: 8px;
+                    font-family: monospace; max-width: 500px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                `;
+                
+                let reportHTML = '<h3>🧪 REPORTE TESTING POS</h3>';
+                reportHTML += '<h4>Productos Testeados:</h4>';
+                Object.entries(testResults.products).forEach(([product, result]) => {
+                    reportHTML += `<div>${result} ${product}</div>`;
+                });
+                
+                reportHTML += '<h4>Acciones:</h4>';
+                Object.entries(testResults.order_actions).forEach(([action, result]) => {
+                    reportHTML += `<div>${result} ${action}</div>`;
+                });
+
+                if (testResults.errors.length > 0) {
+                    reportHTML += '<h4>🚨 Errores:</h4>';
+                    testResults.errors.forEach(error => {
+                        reportHTML += `<div style="color: red; font-size: 12px;">• ${error}</div>`;
+                    });
+                }
+
+                const totalTests = Object.keys(testResults.products).length + Object.keys(testResults.order_actions).length;
+                const passedTests = Object.values({...testResults.products, ...testResults.order_actions}).filter(r => r.includes('✅')).length;
+                
+                reportHTML += `<hr><strong>RESULTADO: ${passedTests}/${totalTests} PASSED</strong>`;
+                reportDiv.innerHTML = reportHTML;
+                
+                document.body.appendChild(reportDiv);
+
+                // Auto-remove después de 30 segundos
+                setTimeout(() => {
+                    if (reportDiv.parentNode) {
+                        reportDiv.parentNode.removeChild(reportDiv);
+                    }
+                }, 30000);
+                
+            }, products.length * 500 + 3000);
+
+        }, 2000);
     </script>
     <script src="pos.js?v=test2025debug"></script>
 </body>

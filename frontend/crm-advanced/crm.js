@@ -81,17 +81,22 @@ class CRMAdvanced {
 
     async loadData() {
         try {
-            const [clientesRes, campaniasRes, segmentosRes, interaccionesRes] = await Promise.all([
-                fetch(`${this.apiUrl}/crm/clientes`),
-                fetch(`${this.apiUrl}/crm/campanias`),
-                fetch(`${this.apiUrl}/crm/segmentos`),
-                fetch(`${this.apiUrl}/crm/interacciones`)
+            const headers = {
+                'X-Client-ID': 'pergola',
+                'Content-Type': 'application/json'
+            };
+            
+            const [clientesRes] = await Promise.all([
+                fetch(`${this.apiUrl}/crm/33333333-3333-3333-3333-333333333331/customers`, { headers })
             ]);
 
-            this.clientes = await clientesRes.json() || [];
-            this.campanias = await campaniasRes.json() || [];
-            this.segmentos = await segmentosRes.json() || [];
-            this.interacciones = await interaccionesRes.json() || [];
+            const clientesData = await clientesRes.json();
+            this.clientes = clientesData.success ? clientesData.data.customers : [];
+            this.campanias = []; // Por ahora vacío
+            this.segmentos = []; // Por ahora vacío
+            this.interacciones = []; // Por ahora vacío
+            
+            console.log('✅ CRM: Clientes cargados:', this.clientes.length);
         } catch (error) {
             console.error('Error cargando datos:', error);
             this.initDefaultData();

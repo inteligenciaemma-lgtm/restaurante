@@ -1017,6 +1017,17 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelector('.sidebar').classList.toggle('open');
   });
   
+  // Partners section event listeners
+  const addPartnerBtn = document.getElementById('add-partner');
+  if (addPartnerBtn) {
+    addPartnerBtn.addEventListener('click', openAddPartnerModal);
+  }
+  
+  const exportPartnersBtn = document.getElementById('export-partners');
+  if (exportPartnersBtn) {
+    exportPartnersBtn.addEventListener('click', exportPartnersData);
+  }
+  
   // Client filters
   document.getElementById('client-search').addEventListener('input', filterClients);
   document.getElementById('status-filter').addEventListener('change', filterClients);
@@ -1626,3 +1637,180 @@ window.handleCreateClientSubmit = handleCreateClientSubmit;
 window.loadModulesForNewClient = loadModulesForNewClient;
 window.handleColorChange = handleColorChange;
 window.handlePasswordToggle = handlePasswordToggle;
+
+// ==============================================
+// PARTNERS MANAGEMENT FUNCTIONS
+// ==============================================
+
+// View partner panel
+function viewPartner(partnerId) {
+  // Open partner panel in new tab/window
+  const partnerUrl = `/socios.html?partnerId=${partnerId}`;
+  window.open(partnerUrl, '_blank');
+  
+  showToast('Acceso', 'Abriendo panel del socio...', 'info');
+}
+
+// Edit partner
+function editPartner(partnerId) {
+  // For now, just show the partner details
+  showToast('Función', 'Editor de socios próximamente disponible', 'info');
+}
+
+// Open add partner modal
+function openAddPartnerModal() {
+  const modalHTML = `
+    <div class="modal-overlay" id="add-partner-modal" style="display: flex;">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Nuevo Socio Comercial</h2>
+          <button class="modal-close" onclick="closeAddPartnerModal()">&times;</button>
+        </div>
+        <form class="modal-body" onsubmit="createPartner(event)">
+          <div class="form-group">
+            <label for="partner-name">Nombre Completo *</label>
+            <input type="text" id="partner-name" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="partner-email">Email *</label>
+            <input type="email" id="partner-email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="partner-phone">Teléfono</label>
+            <input type="tel" id="partner-phone" name="phone">
+          </div>
+          <div class="form-group">
+            <label for="partner-code">Código de Referido *</label>
+            <input type="text" id="partner-code" name="referralCode" required placeholder="Ej: CARLOS30">
+          </div>
+          <div class="form-group">
+            <label for="partner-level">Nivel Inicial</label>
+            <select id="partner-level" name="level">
+              <option value="bronce">Bronce (30%)</option>
+              <option value="plata">Plata (35% + 5% bono)</option>
+              <option value="oro">Oro (40% + 7% bono)</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn--secondary" onclick="closeAddPartnerModal()">Cancelar</button>
+            <button type="submit" class="btn btn--primary">Crear Socio</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+}
+
+// Close add partner modal
+function closeAddPartnerModal() {
+  const modal = document.getElementById('add-partner-modal');
+  if (modal) {
+    modal.remove();
+  }
+}
+
+// Create partner
+function createPartner(event) {
+  event.preventDefault();
+  
+  const formData = new FormData(event.target);
+  const partnerData = {
+    name: formData.get('name'),
+    email: formData.get('email'), 
+    phone: formData.get('phone'),
+    referralCode: formData.get('referralCode'),
+    level: formData.get('level')
+  };
+  
+  // Simulate API call
+  setTimeout(() => {
+    showToast('Éxito', `Socio ${partnerData.name} creado exitosamente`, 'success');
+    closeAddPartnerModal();
+    
+    // Add new partner to table (demo)
+    const tbody = document.getElementById('partners-tbody');
+    if (tbody) {
+      const initials = partnerData.name.split(' ').map(n => n[0]).join('');
+      const levelBadge = {
+        'bronce': '🥉 Bronce',
+        'plata': '🥈 Plata', 
+        'oro': '🥇 Oro'
+      };
+      
+      const newRow = `
+        <tr>
+          <td>
+            <div class="user-info">
+              <div class="user-avatar">${initials}</div>
+              <div class="user-details">
+                <span class="user-name">${partnerData.name}</span>
+                <span class="user-email">${partnerData.email}</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge--${partnerData.level}">${levelBadge[partnerData.level]}</span></td>
+          <td><span class="metric-value">0</span></td>
+          <td><span class="currency">$0</span></td>
+          <td><span class="currency">$0</span></td>
+          <td>${new Date().toLocaleDateString()}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn--sm btn--outline" onclick="viewPartner('${partnerData.referralCode.toLowerCase()}')">
+                👁️ Ver Panel
+              </button>
+              <button class="btn btn--sm btn--outline" onclick="editPartner('${partnerData.referralCode.toLowerCase()}')">
+                ✏️ Editar
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+      
+      tbody.insertAdjacentHTML('afterbegin', newRow);
+      
+      // Update total partners counter
+      const totalPartnersEl = document.getElementById('total-partners');
+      if (totalPartnersEl) {
+        const currentTotal = parseInt(totalPartnersEl.textContent);
+        totalPartnersEl.textContent = currentTotal + 1;
+      }
+    }
+  }, 1000);
+}
+
+// Export partners data
+function exportPartnersData() {
+  showToast('Exportación', 'Generando reporte de socios...', 'info');
+  
+  // Simulate export
+  setTimeout(() => {
+    const csvData = [
+      ['Nombre', 'Email', 'Nivel', 'Clientes', 'Comisión Mensual', 'Total Histórico'],
+      ['Carlos Rodríguez', 'carlos@socios.gastropyme.com', 'Oro', '10', '$408.000', '$2.850.000'],
+      ['Ana Gómez', 'ana@socios.gastropyme.com', 'Plata', '8', '$217.600', '$1.240.000'],
+      ['Luis Fernández', 'luis@socios.gastropyme.com', 'Bronce', '4', '$65.280', '$420.000']
+    ];
+    
+    const csvContent = csvData.map(row => row.join(',')).join('\\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `socios-comerciales-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    
+    window.URL.revokeObjectURL(url);
+    showToast('Éxito', 'Reporte descargado exitosamente', 'success');
+  }, 2000);
+}
+
+// Export partner functions for global access
+window.viewPartner = viewPartner;
+window.editPartner = editPartner;
+window.openAddPartnerModal = openAddPartnerModal;
+window.closeAddPartnerModal = closeAddPartnerModal;
+window.createPartner = createPartner;
+window.exportPartnersData = exportPartnersData;

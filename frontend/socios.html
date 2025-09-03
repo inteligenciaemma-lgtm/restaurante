@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Socio Comercial - GastroPyme</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="gastropyme-design-system.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --partner-primary: #2E7D32;
+            --partner-secondary: #66BB6A;
+            --partner-accent: #FFC107;
+            --partner-success: #4CAF50;
+        }
+        
+        .partner-header {
+            background: linear-gradient(135deg, var(--partner-primary) 0%, var(--partner-secondary) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .kpi-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--partner-primary);
+        }
+        
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--partner-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .kpi-label {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .referral-tools {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .copy-button {
+            background: var(--partner-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .copy-button:hover {
+            background: var(--partner-secondary);
+            transform: translateY(-2px);
+        }
+        
+        .level-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+        
+        .level-bronce { background: #CD7F32; color: white; }
+        .level-plata { background: #C0C0C0; color: #333; }
+        .level-oro { background: #FFD700; color: #333; }
+        
+        .client-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .earnings-chart {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+        
+        .tier-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .tier-card.active {
+            border-color: var(--partner-primary);
+            background: rgba(46, 125, 50, 0.05);
+        }
+        
+        .bonus-section {
+            background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="gp-loading-overlay">
+        <div style="text-align: center;">
+            <div class="gp-loading" style="width: 40px; height: 40px; margin-bottom: 1rem;"></div>
+            <p style="color: var(--gp-text-secondary);">Cargando Panel de Socio...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-handshake"></i>
+                <h2>Socios GastroPyme</h2>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h3>Panel Principal</h3>
+                <ul>
+                    <li>
+                        <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#clients" class="nav-link" data-section="clients">
+                            <i class="fas fa-store"></i>
+                            <span>Mis Restaurantes</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#earnings" class="nav-link" data-section="earnings">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Ganancias</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Herramientas</h3>
+                <ul>
+                    <li>
+                        <a href="#referrals" class="nav-link" data-section="referrals">
+                            <i class="fas fa-share-alt"></i>
+                            <span>Herramientas de Venta</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#team" class="nav-link" data-section="team">
+                            <i class="fas fa-users"></i>
+                            <span>Mi Equipo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#levels" class="nav-link" data-section="levels">
+                            <i class="fas fa-trophy"></i>
+                            <span>Niveles de Socio</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar-placeholder" style="background: var(--partner-primary); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px;">
+                    CR
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="partnerName">Carlos Rodríguez</div>
+                    <div class="user-role" id="partnerLevel">Socio Oro</div>
+                </div>
+            </div>
+            <button class="btn-logout" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="breadcrumb">
+                    <span id="currentSection">Panel de Socio</span>
+                    <i class="fas fa-chevron-right"></i>
+                    <span id="currentSubSection">Dashboard</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="shareToolsBtn">
+                        <i class="fas fa-share-alt"></i> Compartir Enlace
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboardSection" class="section-content active">
+                <!-- Partner Header -->
+                <div class="partner-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <h1 style="margin: 0; font-size: 2.5rem;">¡Bienvenido, <span id="headerPartnerName">Carlos</span>! 👋</h1>
+                            <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Este es tu centro de control para hacer crecer tu negocio.</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p style="margin: 0; opacity: 0.8;">Nivel de Socio:</p>
+                            <span class="level-badge level-oro" id="levelBadge">Socio Oro</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="totalClients">10</div>
+                        <div class="kpi-label">Restaurantes Activos</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" style="color: var(--partner-success);" id="monthlyCommission">$408.000</div>
+                        <div class="kpi-label">Ingreso Mensual Recurrente</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" style="color: var(--partner-accent);" id="totalEarnings">$2.850.000</div>
+                        <div class="kpi-label">Ganancias Totales (Histórico)</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" style="color: #9C27B0;" id="nextPayout">$408.000</div>
+                        <div class="kpi-label">Próximo Pago Estimado</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="referral-tools">
+                    <h2 style="margin-top: 0; color: var(--partner-primary);">
+                        <i class="fas fa-rocket"></i> Herramientas para Vender
+                    </h2>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Tu Enlace Único de Referido:</label>
+                            <input type="text" id="referralLink" value="https://gastropyme.com/registro?ref=CARLOSGANA30" readonly style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 8px; background: white;">
+                        </div>
+                        <div style="display: flex; align-items: end;">
+                            <button class="copy-button" id="copyLinkBtn">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Tu Código de Descuento:</label>
+                            <input type="text" id="referralCode" value="CARLOSGANA30" readonly style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 8px; background: white; font-weight: 600; text-align: center;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem;">Descuento para Cliente:</label>
+                            <input type="text" value="30% OFF Implementación" readonly style="width: 100%; padding: 0.75rem; border: 2px solid var(--partner-success); border-radius: 8px; background: rgba(76, 175, 80, 0.1); color: var(--partner-success); font-weight: 600; text-align: center;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="gp-card" style="margin-top: 2rem;">
+                    <h3 style="color: var(--partner-primary); margin-bottom: 1rem;">
+                        <i class="fas fa-history"></i> Actividad Reciente
+                    </h3>
+                    <div id="recentActivity">
+                        <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid var(--partner-success);">
+                            <strong>🎉 Nuevo cliente registrado:</strong> "Taco Loco Mexicano" - Hace 2 días
+                        </div>
+                        <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid var(--partner-accent);">
+                            <strong>💰 Comisión generada:</strong> $40.800 por "El Rincón del Sabor" - Hace 3 días
+                        </div>
+                        <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--partner-primary);">
+                            <strong>🏆 Nivel alcanzado:</strong> ¡Felicidades! Has alcanzado Socio Oro - Hace 1 semana
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Clients Section -->
+            <section id="clientsSection" class="section-content">
+                <h2 style="color: var(--partner-primary); margin-bottom: 2rem;">
+                    <i class="fas fa-store"></i> Mis Restaurantes Referidos
+                </h2>
+                
+                <div class="client-table">
+                    <table class="gp-table">
+                        <thead>
+                            <tr>
+                                <th>Restaurante</th>
+                                <th>Fecha Registro</th>
+                                <th>Plan</th>
+                                <th>Comisión Mensual</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            <!-- Datos se cargan dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Levels Section -->
+            <section id="levelsSection" class="section-content">
+                <h2 style="color: var(--partner-primary); margin-bottom: 2rem;">
+                    <i class="fas fa-trophy"></i> Niveles de Socio
+                </h2>
+                
+                <div style="display: grid; gap: 1.5rem;">
+                    <div class="tier-card" id="tierBronce">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="margin: 0; color: #CD7F32;">🥉 Socio Bronce</h3>
+                                <p style="margin: 0.5rem 0; color: #666;">1-10 clientes activos</p>
+                                <p style="margin: 0; font-weight: 600;">30% Comisión Directa</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 2rem; font-weight: 700; color: #CD7F32;">30%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tier-card" id="tierPlata">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="margin: 0; color: #C0C0C0;">🥈 Socio Plata</h3>
+                                <p style="margin: 0.5rem 0; color: #666;">11-25 clientes activos</p>
+                                <p style="margin: 0; font-weight: 600;">35% Comisión + 5% Bono Liderazgo</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 2rem; font-weight: 700; color: #C0C0C0;">35%</div>
+                                <div style="font-size: 1rem; color: #666;">+5% Bono</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="tier-card active" id="tierOro">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3 style="margin: 0; color: #FFD700;">🥇 Socio Oro</h3>
+                                <p style="margin: 0.5rem 0; color: #666;">26+ clientes activos</p>
+                                <p style="margin: 0; font-weight: 600;">40% Comisión + 7% Bono Liderazgo</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 2rem; font-weight: 700; color: #FFD700;">40%</div>
+                                <div style="font-size: 1rem; color: #666;">+7% Bono</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 215, 0, 0.1); border-radius: 8px;">
+                            <strong>🎉 ¡Nivel Actual!</strong> - Estás en el nivel máximo. ¡Felicidades!
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bonus-section">
+                    <h3 style="margin-top: 0; color: var(--partner-primary);">
+                        <i class="fas fa-calculator"></i> Calculadora de Ganancias
+                    </h3>
+                    <p>Con tu nivel actual de Socio Oro, por cada nuevo cliente que genere <strong>$136.000</strong> mensuales, tú ganas <strong>$54.400</strong> cada mes.</p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem;">
+                        <div style="background: white; padding: 1.5rem; border-radius: 12px;">
+                            <h4 style="margin: 0; color: var(--partner-primary);">Si agregas 5 clientes más:</h4>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 1.5rem; font-weight: 700; color: var(--partner-success);">+$272.000/mes</p>
+                        </div>
+                        <div style="background: white; padding: 1.5rem; border-radius: 12px;">
+                            <h4 style="margin: 0; color: var(--partner-primary);">En 12 meses serían:</h4>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 1.5rem; font-weight: 700; color: var(--partner-success);">+$3.264.000</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Earnings Chart Section -->
+            <section id="earningsSection" class="section-content">
+                <div class="earnings-chart">
+                    <h2 style="color: var(--partner-primary); margin-bottom: 1.5rem;">
+                        <i class="fas fa-chart-area"></i> Evolución de Ganancias (Últimos 6 meses)
+                    </h2>
+                    <canvas id="earningsChart" style="max-height: 400px;"></canvas>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast">
+        <div class="toast-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <span class="toast-message"></span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="socios.js"></script>
+    
+    <!-- Partner Success Demo Script -->
+    <script>
+        // Demo data for partner dashboard
+        const partnerData = {
+            name: 'Carlos Rodríguez',
+            level: 'Oro',
+            clients: [
+                { name: 'La Brasa Roja', date: '2025-08-01', plan: 'Profesional', commission: 40800, status: 'Activo' },
+                { name: 'El Corral', date: '2025-08-05', plan: 'Profesional', commission: 40800, status: 'Activo' },
+                { name: 'Sushi Bar Local', date: '2025-07-15', plan: 'Emprendedor', commission: 27200, status: 'Activo' },
+                { name: 'Café de la Esquina', date: '2025-07-20', plan: 'Básico', commission: 16320, status: 'Activo' },
+                { name: 'Pizzería Donatello', date: '2025-06-10', plan: 'Profesional', commission: 40800, status: 'Activo' },
+                { name: 'Restaurante Típico', date: '2025-06-02', plan: 'Emprendedor', commission: 27200, status: 'Activo' },
+                { name: 'Bar El Nocturno', date: '2025-05-18', plan: 'Básico', commission: 16320, status: 'Activo' },
+                { name: 'Frutería La Fresca', date: '2025-05-09', plan: 'Emprendedor', commission: 27200, status: 'Activo' },
+                { name: 'Asadero Central', date: '2025-04-25', plan: 'Profesional', commission: 40800, status: 'Activo' },
+                { name: 'Tacos & Cerveza', date: '2025-08-28', plan: 'Básico', commission: 0, status: 'Pendiente' }
+            ]
+        };
+
+        // Load clients table
+        function loadClientsTable() {
+            const tbody = document.getElementById('clientsTableBody');
+            if (!tbody) return;
+            
+            let html = '';
+            partnerData.clients.forEach(client => {
+                const statusClass = client.status === 'Activo' ? 'success' : 'warning';
+                const statusIcon = client.status === 'Activo' ? 'check-circle' : 'clock';
+                
+                html += `
+                    <tr>
+                        <td style="font-weight: 600;">${client.name}</td>
+                        <td>${new Date(client.date).toLocaleDateString()}</td>
+                        <td><span class="gp-badge gp-badge--${statusClass.toLowerCase()}">${client.plan}</span></td>
+                        <td style="color: var(--partner-success); font-weight: 600;">$${client.commission.toLocaleString()}</td>
+                        <td><span class="gp-badge gp-badge--${statusClass}"><i class="fas fa-${statusIcon}"></i> ${client.status}</span></td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Load earnings chart
+        function loadEarningsChart() {
+            const ctx = document.getElementById('earningsChart');
+            if (!ctx) return;
+
+            const chartCtx = ctx.getContext('2d');
+            new Chart(chartCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto'],
+                    datasets: [{
+                        label: 'Ganancias Mensuales',
+                        data: [160650, 242250, 348850, 455450, 562050, 668650],
+                        borderColor: 'var(--partner-primary)',
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+            }, 1500);
+
+            // Load components
+            loadClientsTable();
+            setTimeout(loadEarningsChart, 500);
+
+            // Copy link functionality
+            const copyBtn = document.getElementById('copyLinkBtn');
+            const linkInput = document.getElementById('referralLink');
+            
+            if (copyBtn && linkInput) {
+                copyBtn.addEventListener('click', function() {
+                    linkInput.select();
+                    document.execCommand('copy');
+                    
+                    // Show toast
+                    const toast = document.getElementById('toast');
+                    const message = toast.querySelector('.toast-message');
+                    message.textContent = '¡Enlace copiado! Listo para compartir 🚀';
+                    toast.classList.add('show');
+                    
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                    }, 3000);
+                });
+            }
+
+            // Navigation functionality
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section-content');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetSection = this.dataset.section;
+
+                    // Update active nav
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Show target section
+                    sections.forEach(s => s.classList.remove('active'));
+                    const target = document.getElementById(targetSection + 'Section');
+                    if (target) {
+                        target.classList.add('active');
+                    }
+
+                    // Update breadcrumb
+                    const currentSub = document.getElementById('currentSubSection');
+                    if (currentSub) {
+                        const sectionNames = {
+                            'dashboard': 'Dashboard',
+                            'clients': 'Mis Restaurantes', 
+                            'earnings': 'Ganancias',
+                            'levels': 'Niveles de Socio'
+                        };
+                        currentSub.textContent = sectionNames[targetSection] || 'Dashboard';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

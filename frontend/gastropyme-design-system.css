@@ -1,0 +1,516 @@
+/* 🎨 GASTROPYME DESIGN SYSTEM - DÍA 2 UNIFICACIÓN */
+/* Sistema de diseño unificado para todos los módulos */
+
+:root {
+  /* 🎨 COLORES PRIMARIOS - Basado en análisis DÍA 1 */
+  --gp-primary: #2196F3;        /* Azul principal detectado */
+  --gp-primary-dark: #1976D2;   /* Azul oscuro para hover */
+  --gp-primary-light: #BBDEFB;  /* Azul claro para backgrounds */
+  
+  --gp-success: #4CAF50;        /* Verde éxito */
+  --gp-success-dark: #388E3C;   /* Verde oscuro hover */
+  --gp-success-light: #E8F5E8;  /* Verde claro background */
+  
+  --gp-error: #f44336;          /* Rojo error */
+  --gp-error-dark: #D32F2F;     /* Rojo oscuro hover */
+  --gp-error-light: #FFEBEE;    /* Rojo claro background */
+  
+  --gp-warning: #FF9800;        /* Naranja warning */
+  --gp-warning-dark: #F57C00;   /* Naranja oscuro hover */
+  --gp-warning-light: #FFF3E0;  /* Naranja claro background */
+  
+  --gp-info: #2196F3;           /* Info = primary */
+  --gp-info-light: #E3F2FD;     /* Info claro */
+
+  /* 🖤 GRISES Y NEUTROS */
+  --gp-text-primary: #333333;   /* Texto principal detectado */
+  --gp-text-secondary: #666666; /* Texto secundario */
+  --gp-text-muted: #999999;     /* Texto deshabilitado */
+  --gp-text-inverse: #ffffff;   /* Texto sobre fondos oscuros */
+  
+  --gp-background: #ffffff;     /* Fondo principal blanco */
+  --gp-background-alt: #f8f9fa; /* Fondo alternativo */
+  --gp-background-dark: #343a40; /* Fondo oscuro */
+  
+  --gp-border: #e0e0e0;         /* Bordes sutiles */
+  --gp-border-dark: #cccccc;    /* Bordes más visibles */
+  --gp-shadow: rgba(0, 0, 0, 0.1); /* Sombras sutiles */
+  --gp-shadow-strong: rgba(0, 0, 0, 0.25); /* Sombras fuertes */
+
+  /* 📏 ESPACIADO UNIFORME */
+  --gp-space-xs: 4px;          /* Espaciado extra pequeño */
+  --gp-space-sm: 8px;          /* Espaciado pequeño */
+  --gp-space-md: 16px;         /* Espaciado medio */
+  --gp-space-lg: 24px;         /* Espaciado grande */
+  --gp-space-xl: 32px;         /* Espaciado extra grande */
+  --gp-space-xxl: 48px;        /* Espaciado doble extra */
+
+  /* 🔘 BOTONES ESTANDARIZADOS */
+  --gp-btn-height: 40px;       /* Altura estándar botones */
+  --gp-btn-height-sm: 32px;    /* Botones pequeños */
+  --gp-btn-height-lg: 48px;    /* Botones grandes */
+  --gp-btn-padding: 12px 20px; /* Padding horizontal botones */
+  --gp-btn-radius: 6px;        /* Border radius botones */
+  --gp-btn-font-size: 14px;    /* Tamaño fuente botones */
+  --gp-btn-font-weight: 500;   /* Peso fuente botones */
+
+  /* 📝 FORMULARIOS */
+  --gp-input-height: 40px;     /* Altura inputs */
+  --gp-input-padding: 12px;    /* Padding interno inputs */
+  --gp-input-radius: 4px;      /* Border radius inputs */
+  --gp-input-border: 1px solid var(--gp-border); /* Border inputs */
+  --gp-input-focus-border: 2px solid var(--gp-primary); /* Focus border */
+
+  /* 🏠 CARDS Y CONTENEDORES */
+  --gp-card-padding: var(--gp-space-lg); /* Padding interno cards */
+  --gp-card-radius: 8px;       /* Border radius cards */
+  --gp-card-shadow: 0 2px 4px var(--gp-shadow); /* Sombra cards */
+  --gp-card-shadow-hover: 0 4px 12px var(--gp-shadow); /* Sombra hover */
+
+  /* 📊 TABLAS */
+  --gp-table-header-bg: var(--gp-background-alt); /* Background headers tabla */
+  --gp-table-row-hover: #f5f5f5; /* Color hover filas */
+  --gp-table-border: 1px solid var(--gp-border); /* Bordes tabla */
+  --gp-table-padding: 12px;    /* Padding celdas tabla */
+
+  /* 🖼️ MODALES */
+  --gp-modal-overlay: rgba(0, 0, 0, 0.5); /* Overlay modales */
+  --gp-modal-radius: 12px;     /* Border radius modales */
+  --gp-modal-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); /* Sombra modales */
+  --gp-modal-padding: var(--gp-space-xl); /* Padding interno modales */
+
+  /* 🔤 TIPOGRAFÍA */
+  --gp-font-family: 'Arial', 'Helvetica', sans-serif; /* Fuente principal */
+  --gp-font-size-xs: 12px;     /* Texto extra pequeño */
+  --gp-font-size-sm: 14px;     /* Texto pequeño */
+  --gp-font-size-md: 16px;     /* Texto medio */
+  --gp-font-size-lg: 18px;     /* Texto grande */
+  --gp-font-size-xl: 24px;     /* Títulos */
+  --gp-font-size-xxl: 32px;    /* Títulos grandes */
+  
+  --gp-font-weight-normal: 400; /* Peso normal */
+  --gp-font-weight-medium: 500; /* Peso medio */
+  --gp-font-weight-bold: 700;   /* Peso negrita */
+  
+  --gp-line-height: 1.5;       /* Interlineado */
+
+  /* 📱 BREAKPOINTS RESPONSIVE */
+  --gp-breakpoint-sm: 576px;   /* Móvil grande */
+  --gp-breakpoint-md: 768px;   /* Tablet */
+  --gp-breakpoint-lg: 992px;   /* Desktop pequeño */
+  --gp-breakpoint-xl: 1200px;  /* Desktop grande */
+
+  /* ⚡ TRANSICIONES */
+  --gp-transition-fast: 0.15s ease; /* Transición rápida */
+  --gp-transition-normal: 0.3s ease; /* Transición normal */
+  --gp-transition-slow: 0.5s ease; /* Transición lenta */
+
+  /* 📐 Z-INDEX LAYERS */
+  --gp-z-dropdown: 1000;       /* Dropdowns */
+  --gp-z-sticky: 1020;         /* Elementos sticky */
+  --gp-z-fixed: 1030;          /* Elementos fixed */
+  --gp-z-modal: 1040;          /* Modales */
+  --gp-z-popover: 1060;        /* Popovers */
+  --gp-z-tooltip: 1070;        /* Tooltips */
+  --gp-z-notification: 1080;   /* Notificaciones */
+}
+
+/* 🎨 CLASES GLOBALES DE UTILIDAD */
+
+/* COLORES DE FONDO */
+.gp-bg-primary { background-color: var(--gp-primary) !important; }
+.gp-bg-success { background-color: var(--gp-success) !important; }
+.gp-bg-error { background-color: var(--gp-error) !important; }
+.gp-bg-warning { background-color: var(--gp-warning) !important; }
+.gp-bg-light { background-color: var(--gp-background-alt) !important; }
+
+/* COLORES DE TEXTO */
+.gp-text-primary { color: var(--gp-text-primary) !important; }
+.gp-text-secondary { color: var(--gp-text-secondary) !important; }
+.gp-text-muted { color: var(--gp-text-muted) !important; }
+.gp-text-success { color: var(--gp-success) !important; }
+.gp-text-error { color: var(--gp-error) !important; }
+.gp-text-warning { color: var(--gp-warning) !important; }
+
+/* ESPACIADO */
+.gp-m-0 { margin: 0 !important; }
+.gp-m-sm { margin: var(--gp-space-sm) !important; }
+.gp-m-md { margin: var(--gp-space-md) !important; }
+.gp-m-lg { margin: var(--gp-space-lg) !important; }
+
+.gp-p-0 { padding: 0 !important; }
+.gp-p-sm { padding: var(--gp-space-sm) !important; }
+.gp-p-md { padding: var(--gp-space-md) !important; }
+.gp-p-lg { padding: var(--gp-space-lg) !important; }
+
+/* BOTONES ESTANDARIZADOS */
+.gp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--gp-btn-height);
+  padding: var(--gp-btn-padding);
+  border: none;
+  border-radius: var(--gp-btn-radius);
+  font-family: var(--gp-font-family);
+  font-size: var(--gp-btn-font-size);
+  font-weight: var(--gp-btn-font-weight);
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--gp-transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.gp-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px var(--gp-shadow);
+}
+
+.gp-btn:active {
+  transform: translateY(0);
+}
+
+.gp-btn-primary {
+  background-color: var(--gp-primary);
+  color: var(--gp-text-inverse);
+}
+.gp-btn-primary:hover {
+  background-color: var(--gp-primary-dark);
+}
+
+.gp-btn-success {
+  background-color: var(--gp-success);
+  color: var(--gp-text-inverse);
+}
+.gp-btn-success:hover {
+  background-color: var(--gp-success-dark);
+}
+
+.gp-btn-error {
+  background-color: var(--gp-error);
+  color: var(--gp-text-inverse);
+}
+.gp-btn-error:hover {
+  background-color: var(--gp-error-dark);
+}
+
+.gp-btn-warning {
+  background-color: var(--gp-warning);
+  color: var(--gp-text-inverse);
+}
+.gp-btn-warning:hover {
+  background-color: var(--gp-warning-dark);
+}
+
+/* TAMAÑOS DE BOTONES */
+.gp-btn-sm {
+  height: var(--gp-btn-height-sm);
+  padding: 8px 16px;
+  font-size: 12px;
+}
+
+.gp-btn-lg {
+  height: var(--gp-btn-height-lg);
+  padding: 16px 24px;
+  font-size: 16px;
+}
+
+/* CARDS ESTANDARIZADAS */
+.gp-card {
+  background: var(--gp-background);
+  border: 1px solid var(--gp-border);
+  border-radius: var(--gp-card-radius);
+  box-shadow: var(--gp-card-shadow);
+  padding: var(--gp-card-padding);
+  transition: var(--gp-transition-normal);
+}
+
+.gp-card:hover {
+  box-shadow: var(--gp-card-shadow-hover);
+  transform: translateY(-2px);
+}
+
+/* INPUTS ESTANDARIZADOS */
+.gp-input {
+  width: 100%;
+  height: var(--gp-input-height);
+  padding: var(--gp-input-padding);
+  border: var(--gp-input-border);
+  border-radius: var(--gp-input-radius);
+  font-family: var(--gp-font-family);
+  font-size: var(--gp-font-size-sm);
+  transition: var(--gp-transition-fast);
+  background: var(--gp-background);
+}
+
+.gp-input:focus {
+  outline: none;
+  border: var(--gp-input-focus-border);
+  box-shadow: 0 0 0 3px var(--gp-primary-light);
+}
+
+/* TABLAS ESTANDARIZADAS */
+.gp-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--gp-background);
+  border-radius: var(--gp-input-radius);
+  overflow: hidden;
+  box-shadow: var(--gp-card-shadow);
+}
+
+.gp-table th {
+  background: var(--gp-table-header-bg);
+  color: var(--gp-text-primary);
+  font-weight: var(--gp-font-weight-medium);
+  padding: var(--gp-table-padding);
+  text-align: left;
+  border-bottom: var(--gp-table-border);
+}
+
+.gp-table td {
+  padding: var(--gp-table-padding);
+  border-bottom: var(--gp-table-border);
+  color: var(--gp-text-primary);
+}
+
+.gp-table tbody tr:hover {
+  background-color: var(--gp-table-row-hover);
+}
+
+/* LOADING STATES */
+.gp-loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--gp-border);
+  border-radius: 50%;
+  border-top-color: var(--gp-primary);
+  animation: gp-spin 1s ease-in-out infinite;
+}
+
+@keyframes gp-spin {
+  to { transform: rotate(360deg); }
+}
+
+.gp-loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--gp-z-modal);
+}
+
+/* RESPONSIVE UTILITIES */
+@media (max-width: 768px) {
+  .gp-mobile-hidden { display: none !important; }
+  .gp-mobile-full-width { width: 100% !important; }
+  
+  .gp-btn {
+    height: var(--gp-btn-height-lg);
+    font-size: 16px; /* Mejor para touch */
+  }
+  
+  .gp-table {
+    font-size: var(--gp-font-size-xs);
+  }
+  
+  .gp-card {
+    margin: var(--gp-space-sm);
+    padding: var(--gp-space-md);
+  }
+}
+
+@media (min-width: 769px) {
+  .gp-desktop-hidden { display: none !important; }
+}
+
+/* TOAST NOTIFICATIONS ESTANDARIZADAS */
+.gp-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  min-width: 300px;
+  padding: var(--gp-space-md);
+  border-radius: var(--gp-btn-radius);
+  box-shadow: var(--gp-modal-shadow);
+  z-index: var(--gp-z-notification);
+  transform: translateX(400px);
+  transition: transform var(--gp-transition-normal);
+  font-family: var(--gp-font-family);
+  font-size: var(--gp-font-size-sm);
+}
+
+.gp-toast.show {
+  transform: translateX(0);
+}
+
+.gp-toast-success {
+  background: var(--gp-success);
+  color: var(--gp-text-inverse);
+}
+
+.gp-toast-error {
+  background: var(--gp-error);
+  color: var(--gp-text-inverse);
+}
+
+.gp-toast-warning {
+  background: var(--gp-warning);
+  color: var(--gp-text-inverse);
+}
+
+/* MODALES ESTANDARIZADOS */
+.gp-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--gp-modal-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--gp-z-modal);
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--gp-transition-normal);
+}
+
+.gp-modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gp-modal {
+  background: var(--gp-background);
+  border-radius: var(--gp-modal-radius);
+  box-shadow: var(--gp-modal-shadow);
+  padding: var(--gp-modal-padding);
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: scale(0.7);
+  transition: var(--gp-transition-normal);
+}
+
+.gp-modal-overlay.show .gp-modal {
+  transform: scale(1);
+}
+
+/* SIDEBAR NAVIGATION */
+.gp-sidebar {
+  background: var(--gp-background-dark);
+  color: var(--gp-text-inverse);
+  padding: var(--gp-space-lg);
+  min-height: 100vh;
+}
+
+.gp-sidebar-item {
+  display: block;
+  padding: var(--gp-space-md);
+  color: var(--gp-text-inverse);
+  text-decoration: none;
+  border-radius: var(--gp-input-radius);
+  margin-bottom: var(--gp-space-sm);
+  transition: var(--gp-transition-fast);
+}
+
+.gp-sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.gp-sidebar-item.active {
+  background: var(--gp-primary);
+}
+
+/* STATUS BADGES */
+.gp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: var(--gp-font-size-xs);
+  font-weight: var(--gp-font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.gp-badge-success {
+  background: var(--gp-success-light);
+  color: var(--gp-success-dark);
+}
+
+.gp-badge-error {
+  background: var(--gp-error-light);
+  color: var(--gp-error-dark);
+}
+
+.gp-badge-warning {
+  background: var(--gp-warning-light);
+  color: var(--gp-warning-dark);
+}
+
+.gp-badge-info {
+  background: var(--gp-info-light);
+  color: var(--gp-primary-dark);
+}
+
+/* 📱 MOBILE-FIRST APPROACH */
+@media (max-width: 576px) {
+  :root {
+    --gp-card-padding: var(--gp-space-md);
+    --gp-modal-padding: var(--gp-space-md);
+  }
+  
+  .gp-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+/* PRINT STYLES */
+@media print {
+  .gp-btn, .gp-modal, .gp-toast, .gp-loading { display: none !important; }
+  .gp-card { box-shadow: none; border: 1px solid #ccc; }
+}
+
+/* 🎯 ACCESSIBILITY IMPROVEMENTS */
+.gp-btn:focus,
+.gp-input:focus,
+.gp-sidebar-item:focus {
+  outline: 2px solid var(--gp-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 🌙 DARK MODE READY (para futuro) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gp-background: #1a1a1a;
+    --gp-background-alt: #2d2d2d;
+    --gp-text-primary: #ffffff;
+    --gp-text-secondary: #cccccc;
+    --gp-border: #404040;
+    --gp-card-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* 🎉 SISTEMA COMPLETO GASTROPYME */
+/* Versión: 1.0 - DÍA 2 Unificación */
+/* Creado: 3 Septiembre 2025 */
+/* Objetivo: 95% consistencia visual */

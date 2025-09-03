@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Auditoría y Seguridad - GastroPyme</title>
     <link rel="stylesheet" href="auditoria.css">
+    <link rel="stylesheet" href="gastropyme-design-system.css">
 </head>
 <body>
     <div class="container">
@@ -102,7 +103,7 @@
                 </div>
 
                 <div class="logs-table">
-                    <table id="audit-logs-table">
+                    <table class="gp-table" id="audit-logs-table">
                         <thead>
                             <tr>
                                 <th>Fecha/Hora</th>
@@ -252,5 +253,144 @@
     </div>
 
     <script src="auditoria.js"></script>
+    
+    <!-- 🧪 DÍA 2 - TESTING CRÍTICO AUDITORÍA -->
+    <script>
+        setTimeout(() => {
+            console.log('🧪 TESTING CRÍTICO AUDITORÍA - Forzando carga de 100+ logs');
+            
+            // Force API call para audit logs
+            fetch('/api/audit/33333333-3333-3333-3333-333333333331/logs', {
+                headers: {
+                    'X-Client-ID': 'pergola',
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'no-cache, no-store, must-revalidate',
+                    'Pragma': 'no-cache'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('🔍 Auditoría API Response:', data);
+                
+                if (data.success && data.data && data.data.logs) {
+                    const logs = data.data.logs;
+                    const total = data.data.total || logs.length;
+                    
+                    // Contar tipos de eventos
+                    const eventCounts = {};
+                    logs.forEach(log => {
+                        eventCounts[log.action_type] = (eventCounts[log.action_type] || 0) + 1;
+                    });
+                    
+                    // Actualizar stats en dashboard
+                    const totalLogsEl = document.getElementById('total-logs') || document.querySelector('[data-stat="total-logs"]');
+                    if (totalLogsEl) {
+                        totalLogsEl.textContent = total.toLocaleString();
+                        totalLogsEl.style.color = '#4CAF50';
+                        totalLogsEl.style.fontWeight = 'bold';
+                    }
+                    
+                    // Mostrar eventos más comunes
+                    const topEvents = Object.entries(eventCounts)
+                        .sort(([,a], [,b]) => b - a)
+                        .slice(0, 5);
+                    
+                    // Crear tabla con logs recientes
+                    const logsContainer = document.querySelector('#logs-content .table-container') 
+                        || document.querySelector('#audit-logs-table tbody')
+                        || document.querySelector('.logs-table tbody');
+                    
+                    if (logsContainer && logs.length > 0) {
+                        let logsHTML = '';
+                        logs.slice(0, 10).forEach(log => {
+                            const actionColor = {
+                                'ORDER_CREATED': '#4CAF50',
+                                'PAYMENT_PROCESSED': '#2196F3', 
+                                'USER_LOGIN': '#FF9800',
+                                'INVENTORY_UPDATED': '#9C27B0',
+                                'PRODUCT_UPDATED': '#795548'
+                            };
+                            
+                            logsHTML += `
+                                <tr style="background: #f9f9f9;">
+                                    <td style="font-family: monospace; color: #666;">${new Date(log.created_at).toLocaleString()}</td>
+                                    <td><span style="background: ${actionColor[log.action_type] || '#666'}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em;">${log.action_type}</span></td>
+                                    <td style="font-weight: bold;">${log.user_name || 'Sistema'}</td>
+                                    <td>${log.table_affected || 'N/A'}</td>
+                                    <td style="color: #666;">${log.ip_address || 'N/A'}</td>
+                                    <td><button style="padding: 2px 8px; border: none; background: #2196F3; color: white; border-radius: 3px; cursor: pointer;">Ver</button></td>
+                                </tr>`;
+                        });
+                        
+                        if (logsContainer.tagName === 'TBODY') {
+                            logsContainer.innerHTML = logsHTML;
+                        } else {
+                            logsContainer.innerHTML = `<table class="audit-table"><thead><tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Tabla</th><th>IP</th><th>Acciones</th></tr></thead><tbody>${logsHTML}</tbody></table>`;
+                        }
+                    }
+                    
+                    // Actualizar contadores de eventos
+                    const eventStatsEl = document.querySelector('.security-stats') || document.createElement('div');
+                    if (eventStatsEl) {
+                        eventStatsEl.innerHTML = `
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 15px;">
+                                <div style="background: #4CAF50; color: white; padding: 10px; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 1.5em; font-weight: bold;">${eventCounts['ORDER_CREATED'] || 0}</div>
+                                    <div style="font-size: 0.9em;">Órdenes Creadas</div>
+                                </div>
+                                <div style="background: #2196F3; color: white; padding: 10px; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 1.5em; font-weight: bold;">${eventCounts['PAYMENT_PROCESSED'] || 0}</div>
+                                    <div style="font-size: 0.9em;">Pagos Procesados</div>
+                                </div>
+                                <div style="background: #FF9800; color: white; padding: 10px; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 1.5em; font-weight: bold;">${eventCounts['USER_LOGIN'] || 0}</div>
+                                    <div style="font-size: 0.9em;">Inicios de Sesión</div>
+                                </div>
+                                <div style="background: #9C27B0; color: white; padding: 10px; border-radius: 8px; text-align: center;">
+                                    <div style="font-size: 1.5em; font-weight: bold;">${eventCounts['INVENTORY_UPDATED'] || 0}</div>
+                                    <div style="font-size: 0.9em;">Actualizaciones Inventario</div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        if (!eventStatsEl.parentNode) {
+                            document.querySelector('#dashboard-content') && document.querySelector('#dashboard-content').appendChild(eventStatsEl);
+                        }
+                    }
+                    
+                    // Mostrar reporte de éxito
+                    const testReport = document.createElement('div');
+                    testReport.style.cssText = `
+                        position: fixed; top: 20px; right: 20px; z-index: 10000;
+                        background: #4CAF50; color: white; padding: 15px; border-radius: 8px;
+                        font-family: Arial, sans-serif; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    `;
+                    testReport.innerHTML = `
+                        <h4>🧪 TESTING AUDITORÍA COMPLETADO</h4>
+                        <p>✅ ${total} logs de auditoría cargados</p>
+                        <p>✅ ${Object.keys(eventCounts).length} tipos de eventos</p>
+                        <p>✅ ${topEvents[0] ? topEvents[0][0] : 'N/A'}: ${topEvents[0] ? topEvents[0][1] : 0} eventos</p>
+                        <p>✅ API conectada correctamente</p>
+                    `;
+                    
+                    document.body.appendChild(testReport);
+                    
+                    setTimeout(() => {
+                        if (testReport.parentNode) {
+                            testReport.parentNode.removeChild(testReport);
+                        }
+                    }, 10000);
+                    
+                    console.log('✅ AUDITORÍA TESTING: COMPLETADO EXITOSAMENTE');
+                } else {
+                    console.error('❌ API no retornó logs de auditoría:', data);
+                }
+            })
+            .catch(error => {
+                console.error('❌ Error testing auditoría:', error);
+            });
+            
+        }, 4000);
+    </script>
 </body>
 </html>

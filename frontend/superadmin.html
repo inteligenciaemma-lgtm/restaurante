@@ -91,6 +91,10 @@
                     <span class="sidebar-icon">🏪</span>
                     <span class="sidebar-text">Clientes</span>
                 </a>
+                <a href="#" class="sidebar-link" data-section="partners">
+                    <span class="sidebar-icon">🤝</span>
+                    <span class="sidebar-text">Socios Comerciales</span>
+                </a>
                 <a href="#" class="sidebar-link" data-section="modules">
                     <span class="sidebar-icon">🧩</span>
                     <span class="sidebar-text">Módulos</span>
@@ -301,6 +305,167 @@
                             <tr>
                                 <td colspan="7" class="loading-row">
                                     <div class="loading">Cargando clientes...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Partners Section -->
+            <div id="section-partners" class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2>Socios Comerciales</h2>
+                        <p>Gestiona la red de socios que promocionan GastroPyme</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn--outline" id="export-partners">📊 Exportar</button>
+                        <button class="btn btn--primary" id="add-partner">👥 Nuevo Socio</button>
+                    </div>
+                </div>
+
+                <!-- Partners Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🤝</div>
+                        <div class="stat-info">
+                            <h3>Total Socios</h3>
+                            <div class="stat-value" id="total-partners">12</div>
+                            <div class="stat-change positive">+2 este mes</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-info">
+                            <h3>Socios Oro</h3>
+                            <div class="stat-value" id="gold-partners">3</div>
+                            <div class="stat-change positive">Nivel máximo</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Comisiones Mes</h3>
+                            <div class="stat-value" id="monthly-commissions">$4.896.000</div>
+                            <div class="stat-change positive">+15% vs anterior</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <h3>Ventas por Socios</h3>
+                            <div class="stat-value" id="partner-sales">47</div>
+                            <div class="stat-change positive">64% del total</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Partners Table -->
+                <div class="table-container">
+                    <div class="table-controls">
+                        <div class="search-container">
+                            <input type="text" id="partners-search" class="search-input" placeholder="Buscar socios...">
+                        </div>
+                        <div class="filter-container">
+                            <select id="level-filter" class="filter-select">
+                                <option value="">Todos los niveles</option>
+                                <option value="bronce">Bronce</option>
+                                <option value="plata">Plata</option>
+                                <option value="oro">Oro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Socio</th>
+                                <th>Nivel</th>
+                                <th>Clientes</th>
+                                <th>Comisión Mensual</th>
+                                <th>Total Histórico</th>
+                                <th>Fecha Registro</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="partners-tbody">
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">CR</div>
+                                        <div class="user-details">
+                                            <span class="user-name">Carlos Rodríguez</span>
+                                            <span class="user-email">carlos@socios.gastropyme.com</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge badge--gold">🥇 Oro</span></td>
+                                <td><span class="metric-value">10</span></td>
+                                <td><span class="currency">$408.000</span></td>
+                                <td><span class="currency">$2.850.000</span></td>
+                                <td>15 Ene 2025</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn--sm btn--outline" onclick="viewPartner('socio123')">
+                                            👁️ Ver Panel
+                                        </button>
+                                        <button class="btn btn--sm btn--outline" onclick="editPartner('socio123')">
+                                            ✏️ Editar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">AG</div>
+                                        <div class="user-details">
+                                            <span class="user-name">Ana Gómez</span>
+                                            <span class="user-email">ana@socios.gastropyme.com</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge badge--silver">🥈 Plata</span></td>
+                                <td><span class="metric-value">8</span></td>
+                                <td><span class="currency">$217.600</span></td>
+                                <td><span class="currency">$1.240.000</span></td>
+                                <td>20 Feb 2025</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn--sm btn--outline" onclick="viewPartner('socio456')">
+                                            👁️ Ver Panel
+                                        </button>
+                                        <button class="btn btn--sm btn--outline" onclick="editPartner('socio456')">
+                                            ✏️ Editar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">LF</div>
+                                        <div class="user-details">
+                                            <span class="user-name">Luis Fernández</span>
+                                            <span class="user-email">luis@socios.gastropyme.com</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge badge--bronze">🥉 Bronce</span></td>
+                                <td><span class="metric-value">4</span></td>
+                                <td><span class="currency">$65.280</span></td>
+                                <td><span class="currency">$420.000</span></td>
+                                <td>10 Mar 2025</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn btn--sm btn--outline" onclick="viewPartner('socio789')">
+                                            👁️ Ver Panel
+                                        </button>
+                                        <button class="btn btn--sm btn--outline" onclick="editPartner('socio789')">
+                                            ✏️ Editar
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>
