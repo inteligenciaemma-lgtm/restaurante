@@ -104,7 +104,9 @@ class AdvancedReportsSystem {
     
     async loadExecutiveSummary() {
         try {
-            const response = await fetch(`/api/reports/summary/${this.clientId}?days=${this.currentPeriod}`);
+            const response = await fetch(`/api/reports/summary/${this.clientId}?days=${this.currentPeriod}`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             
             if (response.ok) {
                 const result = await response.json();
@@ -130,7 +132,9 @@ class AdvancedReportsSystem {
                 url = `/api/reports/financial/${this.clientId}?startDate=${startDate}&endDate=${endDate}`;
             }
             
-            const response = await fetch(url);
+            const response = await fetch(url, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             
             if (response.ok) {
                 const result = await response.json();
@@ -146,7 +150,9 @@ class AdvancedReportsSystem {
     
     async loadProductsReport() {
         try {
-            const response = await fetch(`/api/reports/products/${this.clientId}?days=${this.currentPeriod}`);
+            const response = await fetch(`/api/reports/products/${this.clientId}?days=${this.currentPeriod}`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             
             if (response.ok) {
                 const result = await response.json();
@@ -162,7 +168,9 @@ class AdvancedReportsSystem {
     
     async loadInventoryReport() {
         try {
-            const response = await fetch(`/api/reports/inventory/${this.clientId}`);
+            const response = await fetch(`/api/reports/inventory/${this.clientId}`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             
             if (response.ok) {
                 const result = await response.json();
@@ -178,7 +186,9 @@ class AdvancedReportsSystem {
     
     async loadCustomersReport() {
         try {
-            const response = await fetch(`/api/reports/customers/${this.clientId}`);
+            const response = await fetch(`/api/reports/customers/${this.clientId}`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             
             if (response.ok) {
                 const result = await response.json();
