@@ -10,9 +10,9 @@ class CRMManager {
     }
 
     getClientId() {
-        // For demo purposes, using a default client ID
+        // Using the correct client ID from the document maestro
         const urlParams = new URLSearchParams(window.location.search);
-        return urlParams.get('clientId') || 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+        return urlParams.get('clientId') || '33333333-3333-3333-3333-333333333331';
     }
 
     async init() {
@@ -161,6 +161,8 @@ class CRMManager {
         const response = await fetch(url, {
             headers: {
                 'Content-Type': 'application/json',
+                'X-Client-ID': 'pergola',
+                ...options.headers
             },
             ...options
         });

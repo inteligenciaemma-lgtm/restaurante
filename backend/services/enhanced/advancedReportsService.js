@@ -129,61 +129,61 @@ class AdvancedReportsService {
     
     return await cache.getOrSet(cacheKey, async () => {
       try {
-        // Inventario actual con valores
+        // Inventario actual con valores (usando ingredients como inventario)
         const inventoryQuery = `
           SELECT 
             i.name,
-            i.category,
-            i.quantity,
-            i.min_stock,
-            i.max_stock,
-            i.price,
-            i.cost,
-            i.quantity * i.price as inventory_value,
-            i.quantity * i.cost as inventory_cost,
+            i.unit as category,
+            i.current_stock as quantity,
+            i.minimum_stock as min_stock,
+            i.minimum_stock * 3 as max_stock,
+            i.cost_per_unit * 1.3 as price,
+            i.cost_per_unit as cost,
+            i.current_stock * (i.cost_per_unit * 1.3) as inventory_value,
+            i.current_stock * i.cost_per_unit as inventory_cost,
             CASE 
-              WHEN i.quantity <= 0 THEN 'out_of_stock'
-              WHEN i.quantity <= i.min_stock THEN 'critical'
-              WHEN i.quantity <= (i.min_stock * 1.5) THEN 'low'
+              WHEN i.current_stock <= 0 THEN 'out_of_stock'
+              WHEN i.current_stock <= i.minimum_stock THEN 'critical'
+              WHEN i.current_stock <= (i.minimum_stock * 1.5) THEN 'low'
               ELSE 'normal'
             END as status
-          FROM inventory i
-          WHERE i.client_id = $1
-          ORDER BY i.category, i.name
+          FROM restaurant.ingredients i
+          WHERE i.client_id = $1 AND i.is_active = true
+          ORDER BY i.unit, i.name
         `;
         
         // Resumen por categorías
         const categoryQuery = `
           SELECT 
-            category,
+            unit as category,
             COUNT(*) as items_count,
-            SUM(quantity) as total_quantity,
-            SUM(quantity * price) as category_value,
-            SUM(quantity * cost) as category_cost,
-            COUNT(CASE WHEN quantity <= min_stock THEN 1 END) as low_stock_items
-          FROM inventory 
-          WHERE client_id = $1
-          GROUP BY category
+            SUM(current_stock) as total_quantity,
+            SUM(current_stock * cost_per_unit * 1.3) as category_value,
+            SUM(current_stock * cost_per_unit) as category_cost,
+            COUNT(CASE WHEN current_stock <= minimum_stock THEN 1 END) as low_stock_items
+          FROM restaurant.ingredients 
+          WHERE client_id = $1 AND is_active = true
+          GROUP BY unit
           ORDER BY category_value DESC
         `;
         
-        // Items más vendidos (últimos 30 días)
+        // Items más vendidos (últimos 30 días) - usando ingredients
         const topSellingQuery = `
           SELECT 
             i.name,
-            i.category,
-            SUM(oi.quantity) as units_sold,
-            SUM(oi.total_price) as revenue,
-            i.quantity as current_stock
-          FROM restaurant.order_items oi
-          JOIN restaurant.orders o ON oi.order_id = o.id
-          JOIN restaurant.products p ON oi.product_id = p.id
-          JOIN inventory i ON LOWER(i.name) = LOWER(p.name)
-          WHERE o.client_id = $1 
-            AND o.created_at >= NOW() - INTERVAL '30 days'
-            AND o.status = 'paid'
-          GROUP BY p.id, i.id, i.name, i.category, i.quantity
-          ORDER BY units_sold DESC
+            i.unit as category,
+            COALESCE(SUM(r.quantity_needed * oi.quantity), 0) as units_used,
+            COALESCE(SUM(oi.total_price * 0.1), 0) as revenue,
+            i.current_stock as current_stock
+          FROM restaurant.ingredients i
+          LEFT JOIN restaurant.recipes r ON i.id = r.ingredient_id
+          LEFT JOIN restaurant.order_items oi ON r.product_id = oi.product_id
+          LEFT JOIN restaurant.orders o ON oi.order_id = o.id
+          WHERE i.client_id = $1 AND i.is_active = true
+            AND (o.created_at >= NOW() - INTERVAL '30 days' OR o.created_at IS NULL)
+            AND (o.status = 'paid' OR o.status IS NULL)
+          GROUP BY i.id, i.name, i.unit, i.current_stock
+          ORDER BY units_used DESC NULLS LAST
           LIMIT 15
         `;
         
@@ -191,17 +191,17 @@ class AdvancedReportsService {
         const alertsQuery = `
           SELECT 
             name,
-            category,
-            quantity,
-            min_stock,
+            unit as category,
+            current_stock as quantity,
+            minimum_stock as min_stock,
             CASE 
-              WHEN quantity <= 0 THEN 'Sin stock'
-              WHEN quantity <= min_stock THEN 'Stock crítico'
+              WHEN current_stock <= 0 THEN 'Sin stock'
+              WHEN current_stock <= minimum_stock THEN 'Stock crítico'
               ELSE 'Stock bajo'
             END as alert_level
-          FROM inventory 
-          WHERE client_id = $1 AND quantity <= (min_stock * 1.5)
-          ORDER BY quantity ASC
+          FROM restaurant.ingredients 
+          WHERE client_id = $1 AND is_active = true AND current_stock <= (minimum_stock * 1.5)
+          ORDER BY current_stock ASC
         `;
         
         const [inventory, categories, topSelling, alerts] = await Promise.all([
