@@ -1025,18 +1025,38 @@ document.addEventListener('DOMContentLoaded', function() {
   // Refresh clients button
   document.getElementById('refresh-clients').addEventListener('click', loadClients);
   
-  // Modal controls
+  // Add client button
+  document.getElementById('add-client').addEventListener('click', openCreateClientModal);
+  
+  // Modal controls - Services
   document.getElementById('services-modal-overlay').addEventListener('click', closeServicesModal);
   document.getElementById('close-services-modal').addEventListener('click', closeServicesModal);
   document.getElementById('cancel-services').addEventListener('click', closeServicesModal);
   document.getElementById('save-services').addEventListener('click', saveServices);
   
+  // Modal controls - Create Client
+  document.getElementById('create-client-modal-overlay').addEventListener('click', closeCreateClientModal);
+  document.getElementById('close-create-client-modal').addEventListener('click', closeCreateClientModal);
+  document.getElementById('cancel-create-client').addEventListener('click', closeCreateClientModal);
+  document.getElementById('create-client-form').addEventListener('submit', handleCreateClientSubmit);
+  
+  // Color picker handlers
+  document.getElementById('primary_color').addEventListener('input', (e) => handleColorChange(e.target));
+  document.getElementById('secondary_color').addEventListener('input', (e) => handleColorChange(e.target));
+  
+  // Password toggle handler
+  document.getElementById('auto_generate_password').addEventListener('change', handlePasswordToggle);
+  
   // Close modal on escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      const modal = document.getElementById('services-modal');
-      if (modal.classList.contains('active')) {
+      const servicesModal = document.getElementById('services-modal');
+      const createClientModal = document.getElementById('create-client-modal');
+      
+      if (servicesModal.classList.contains('active')) {
         closeServicesModal();
+      } else if (createClientModal.classList.contains('active')) {
+        closeCreateClientModal();
       }
     }
   });
@@ -1071,7 +1091,7 @@ async function loadAnalyticsData() {
   try {
     const [dashboardData, clientsData] = await Promise.all([
       apiRequest('/superadmin/dashboard'),
-      apiRequest('/superadmin/clients')
+      apiRequest('/api/superadmin/clients')
     ]);
     
     // Update analytics stats
@@ -1349,6 +1369,250 @@ function updateSettingsDisplay() {
 // GLOBAL FUNCTIONS (for HTML onclick events)
 // =====================================================
 
+// =====================================================
+// CREATE CLIENT MODAL
+// =====================================================
+
+// Open create client modal
+function openCreateClientModal() {
+  const modal = document.getElementById('create-client-modal');
+  modal.classList.add('active');
+  
+  // Load modules for selection
+  loadModulesForNewClient();
+  
+  // Reset form
+  document.getElementById('create-client-form').reset();
+  
+  // Set default values
+  document.getElementById('primary_color').value = '#4ECDC4';
+  document.getElementById('secondary_color').value = '#45B7D1';
+  document.querySelector('#primary_color + .color-text').value = '#4ECDC4';
+  document.querySelector('#secondary_color + .color-text').value = '#45B7D1';
+  document.getElementById('trial_days').value = '15';
+  document.getElementById('timezone').value = 'America/Bogota';
+  document.getElementById('currency').value = 'COP';
+  document.getElementById('language').value = 'es';
+  document.getElementById('theme_style').value = 'modern';
+  document.getElementById('auto_generate_password').checked = true;
+  document.getElementById('send_welcome_email').checked = true;
+  
+  // Select emprendedor plan by default
+  document.getElementById('plan_emprendedor').checked = true;
+}
+
+// Close create client modal
+function closeCreateClientModal() {
+  const modal = document.getElementById('create-client-modal');
+  modal.classList.remove('active');
+}
+
+// Load modules for new client selection
+async function loadModulesForNewClient() {
+  const container = document.getElementById('modules-selection');
+  
+  try {
+    const response = await apiRequest('/superadmin/modules');
+    const modules = response.data;
+    
+    container.innerHTML = modules.map(module => `
+      <div class="module-selection-item">
+        <label class="checkbox-label">
+          <input type="checkbox" name="selected_modules" value="${module.id}" ${module.is_default ? 'checked' : ''}>
+          <span class="checkmark"></span>
+          <div class="module-info">
+            <div class="module-name">${module.icon} ${module.name}</div>
+            <div class="module-description">${module.description}</div>
+          </div>
+        </label>
+      </div>
+    `).join('');
+    
+  } catch (error) {
+    console.error('Error loading modules for new client:', error);
+    container.innerHTML = `
+      <div style="color: var(--color-error); text-align: center; padding: var(--space-24);">
+        Error al cargar módulos: ${error.message}
+      </div>
+    `;
+  }
+}
+
+// Handle color picker changes
+function handleColorChange(colorInput) {
+  const textInput = colorInput.parentNode.querySelector('.color-text');
+  textInput.value = colorInput.value;
+}
+
+// Handle password generation toggle
+function handlePasswordToggle() {
+  const autoGenerate = document.getElementById('auto_generate_password');
+  const manualPassword = document.querySelector('.manual-password');
+  
+  if (autoGenerate.checked) {
+    manualPassword.classList.add('hidden');
+    document.getElementById('admin_password').required = false;
+  } else {
+    manualPassword.classList.remove('hidden');
+    document.getElementById('admin_password').required = true;
+  }
+}
+
+// Handle create client form submission
+async function handleCreateClientSubmit(event) {
+  event.preventDefault();
+  
+  const form = event.target;
+  const formData = new FormData(form);
+  const submitBtn = document.getElementById('submit-create-client');
+  const btnText = submitBtn.querySelector('.btn-text');
+  const btnSpinner = submitBtn.querySelector('.btn-spinner');
+  
+  // Show loading state
+  btnText.classList.add('hidden');
+  btnSpinner.classList.remove('hidden');
+  submitBtn.disabled = true;
+  
+  try {
+    // Validate form
+    const requiredFields = [
+      'business_name', 'business_type', 'subdomain', 'contact_name', 
+      'contact_email', 'contact_phone', 'address', 'city', 'department', 'plan_type'
+    ];
+    
+    for (const field of requiredFields) {
+      if (!formData.get(field)) {
+        throw new Error(`El campo ${field} es requerido`);
+      }
+    }
+    
+    // Check subdomain format
+    const subdomain = formData.get('subdomain');
+    if (!/^[a-z0-9\-]+$/.test(subdomain)) {
+      throw new Error('El subdominio solo puede contener letras minúsculas, números y guiones');
+    }
+    
+    // Get selected modules
+    const selectedModules = Array.from(form.querySelectorAll('input[name="selected_modules"]:checked'))
+      .map(checkbox => checkbox.value);
+    
+    // Prepare client data
+    const clientData = {
+      // Business information
+      business_name: formData.get('business_name'),
+      business_type: formData.get('business_type'),
+      business_description: formData.get('business_description'),
+      subdomain: subdomain,
+      
+      // Contact information
+      contact_name: formData.get('contact_name'),
+      contact_email: formData.get('contact_email'),
+      contact_phone: formData.get('contact_phone'),
+      contact_document: formData.get('contact_document'),
+      
+      // Location
+      address: formData.get('address'),
+      city: formData.get('city'),
+      department: formData.get('department'),
+      postal_code: formData.get('postal_code'),
+      
+      // Plan and modules
+      plan_type: formData.get('plan_type'),
+      selected_modules: selectedModules,
+      
+      // Visual customization
+      primary_color: formData.get('primary_color'),
+      secondary_color: formData.get('secondary_color'),
+      theme_style: formData.get('theme_style'),
+      
+      // Access configuration
+      auto_generate_password: formData.get('auto_generate_password') === 'on',
+      admin_password: formData.get('admin_password'),
+      trial_days: parseInt(formData.get('trial_days')),
+      send_welcome_email: formData.get('send_welcome_email') === 'on',
+      
+      // Additional options
+      timezone: formData.get('timezone'),
+      currency: formData.get('currency'),
+      language: formData.get('language'),
+      notes: formData.get('notes')
+    };
+    
+    // Handle logo file if provided
+    const logoFile = formData.get('logo_file');
+    if (logoFile && logoFile.size > 0) {
+      if (logoFile.size > 512 * 1024) { // Reduced to 512KB to avoid 413 error
+        throw new Error('El archivo del logo no puede ser mayor a 512KB');
+      }
+      
+      // Instead of including in JSON, we'll send a flag and handle separately
+      clientData.has_logo = true;
+      clientData.logo_filename = logoFile.name;
+      clientData.logo_type = logoFile.type;
+      clientData.logo_size = logoFile.size;
+    } else {
+      clientData.has_logo = false;
+    }
+    
+    // Debug: Show payload size
+    const payloadSize = JSON.stringify(clientData).length;
+    console.log(`📦 Payload size: ${payloadSize} characters (${Math.round(payloadSize/1024)}KB)`);
+    
+    // Create client via API
+    const response = await apiRequest('/superadmin/clients', {
+      method: 'POST',
+      body: JSON.stringify(clientData)
+    });
+    
+    if (response.success) {
+      showToast(
+        '🎉 Cliente creado exitosamente', 
+        `
+          <strong>${clientData.business_name}</strong> ha sido creado correctamente.<br><br>
+          <strong>URL:</strong> https://${clientData.subdomain}.gastropyme.com<br>
+          <strong>Email admin:</strong> ${clientData.contact_email}<br>
+          ${clientData.auto_generate_password ? '<strong>Contraseña:</strong> Enviada por correo' : ''}<br>
+          <strong>Plan:</strong> ${clientData.plan_type.charAt(0).toUpperCase() + clientData.plan_type.slice(1)}<br>
+          <strong>Módulos activos:</strong> ${selectedModules.length}
+        `,
+        'success'
+      );
+      
+      // Close modal
+      closeCreateClientModal();
+      
+      // Refresh clients list if we're on clients section
+      if (document.getElementById('section-clients').classList.contains('active')) {
+        loadClients();
+      }
+      
+      // Refresh dashboard stats
+      loadDashboardData();
+      
+    } else {
+      throw new Error(response.message || 'Error al crear el cliente');
+    }
+    
+  } catch (error) {
+    showToast('❌ Error al crear cliente', error.message, 'error');
+  } finally {
+    // Reset button state
+    btnText.classList.remove('hidden');
+    btnSpinner.classList.add('hidden');
+    submitBtn.disabled = false;
+  }
+}
+
+// Convert file to base64
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = error => reject(error);
+  });
+}
+
 window.openServicesModal = openServicesModal;
 window.closeServicesModal = closeServicesModal;
 window.toggleService = toggleService;
@@ -1356,3 +1620,9 @@ window.saveServices = saveServices;
 window.closeToast = closeToast;
 window.viewClientDetails = viewClientDetails;
 window.toggleModuleStatus = toggleModuleStatus;
+window.openCreateClientModal = openCreateClientModal;
+window.closeCreateClientModal = closeCreateClientModal;
+window.handleCreateClientSubmit = handleCreateClientSubmit;
+window.loadModulesForNewClient = loadModulesForNewClient;
+window.handleColorChange = handleColorChange;
+window.handlePasswordToggle = handlePasswordToggle;

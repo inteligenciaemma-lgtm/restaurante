@@ -75,9 +75,9 @@ class TableManagement {
             
             // Load tables, reservations, and stats in parallel
             const [tablesResponse, reservationsResponse, statsResponse] = await Promise.all([
-                fetch(`/api/tables/${this.clientId}/list`),
-                fetch(`/api/tables/reservations/${this.clientId}/today`),
-                fetch(`/api/tables/${this.clientId}/stats`)
+                fetch(`/api/tables/${this.clientId}/list`, { headers: { 'X-Client-ID': 'pergola' } }),
+                fetch(`/api/tables/reservations/${this.clientId}/today`, { headers: { 'X-Client-ID': 'pergola' } }),
+                fetch(`/api/tables/${this.clientId}/stats`, { headers: { 'X-Client-ID': 'pergola' } })
             ]);
             
             if (tablesResponse.ok && statsResponse.ok) {
@@ -418,7 +418,10 @@ class TableManagement {
         try {
             const response = await fetch(`/api/tables/reservations/${this.clientId}/create`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-Client-ID': 'pergola'
+                },
                 body: JSON.stringify(reservationData)
             });
             
@@ -459,7 +462,10 @@ class TableManagement {
         try {
             const response = await fetch(`/api/tables/${this.clientId}/${tableId}/status`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-Client-ID': 'pergola'
+                },
                 body: JSON.stringify({ status })
             });
             

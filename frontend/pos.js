@@ -91,6 +91,7 @@ async function apiRequest(endpoint, options = {}) {
         const response = await fetch(`${API_BASE}${endpoint}`, {
             headers: {
                 'Content-Type': 'application/json',
+                'X-Client-ID': 'pergola',
                 ...options.headers
             },
             ...options
@@ -151,8 +152,29 @@ function getClientIdFromURL() {
 // Load menu data
 async function loadMenu() {
     try {
-        const response = await apiRequest(`/pos/${clientId}/menu`);
-        menuData = response.data;
+        const response = await apiRequest(`/pos/products`);
+        
+        // Transform API response to expected format
+        if (response.success && Array.isArray(response.data)) {
+            const products = response.data;
+            
+            // Extract unique categories from products
+            const categories = [...new Set(products.map(p => p.category_id || 'general'))]
+                .map(catId => ({
+                    id: catId,
+                    name: catId === 'general' ? 'General' : catId,
+                    color: '#4CAF50'
+                }));
+            
+            menuData = {
+                categories: categories,
+                products: products
+            };
+            
+            console.log(`✅ Menu loaded: ${categories.length} categories, ${products.length} products`);
+        } else {
+            throw new Error('Invalid menu data format');
+        }
         
         renderCategories();
         renderProducts();
@@ -1149,9 +1171,63 @@ async function processWompiSuccess(orderId, transaction, totalAmount, tips) {
 // EVENT LISTENERS
 // =====================================================
 
+// Test function for immediate verification
+async function testPOSNow() {
+    console.log('🧪 Testing POS products immediately...');
+    try {
+        const response = await fetch('/api/pos/products', {
+            headers: {
+                'X-Client-ID': 'pergola'
+            }
+        });
+        console.log('📡 Response status:', response.status);
+        
+        const result = await response.json();
+        console.log('📊 API Response:', result);
+        
+        if (result.success && result.data.length > 0) {
+            const grid = document.getElementById('pos-products-grid');
+            if (grid) {
+                grid.innerHTML = `
+                    <div style="padding: 20px; background: #4CAF50; color: white; border-radius: 8px; margin: 10px;">
+                        <h3>✅ POS API FUNCIONANDO!</h3>
+                        <p><strong>Productos cargados:</strong> ${result.data.length}</p>
+                        <p><strong>Primer producto:</strong> ${result.data[0].name} - $${result.data[0].price}</p>
+                        <p><strong>Segundo producto:</strong> ${result.data[1]?.name || 'N/A'} - $${result.data[1]?.price || 'N/A'}</p>
+                    </div>
+                `;
+                console.log('✅ POS test successful - products loaded!');
+            }
+        }
+    } catch (error) {
+        console.error('❌ POS test error:', error);
+        const grid = document.getElementById('pos-products-grid');
+        if (grid) {
+            grid.innerHTML = `<div style="padding: 20px; background: #f44336; color: white; border-radius: 8px; margin: 10px;">❌ Error: ${error.message}</div>`;
+        }
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 DOM loaded, starting POS...');
+    
+    // Force show test message immediately
+    const grid = document.getElementById('pos-products-grid');
+    if (grid) {
+        grid.innerHTML = `
+            <div style="padding: 20px; background: #FF9800; color: white; border-radius: 8px; margin: 10px;">
+                <h3>🧪 TESTING POS CONNECTION...</h3>
+                <p>DOM Loaded successfully</p>
+                <p>API test will run in 5 seconds...</p>
+            </div>
+        `;
+    }
+    
     // Initialize POS
     initializePOS();
+    
+    // Test after 5 seconds to give more time
+    setTimeout(testPOSNow, 5000);
     
     // Menu search
     document.getElementById('menu-search').addEventListener('input', (e) => {

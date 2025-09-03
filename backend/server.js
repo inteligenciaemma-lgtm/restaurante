@@ -6,6 +6,7 @@ const cors = require('cors');
 const path = require('path');
 const http = require('http');
 const WebSocket = require('ws');
+const bcrypt = require('bcrypt');
 const { testConnection, query } = require('./config/database');
 const { startNightlyJobs } = require('./scheduler/nightlyJobs');
 const rateLimiter = require('./middleware/rateLimiter');
@@ -28,17 +29,68 @@ backupService.setNotificationService(notificationService);
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' })); // Increase payload limit for logo uploads
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(rateLimiter.globalRateLimit); // Rate limiting global
-
-// Servir archivos estáticos del frontend
-app.use(express.static(path.join(__dirname, '../frontend')));
 
 // Middleware para logging de requests
 app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+  console.log(`🚨 JORGE DEBUG SERVER - ${new Date().toISOString()} - ${req.method} ${req.path}`);
   next();
 });
+
+// IMPORTANTE: Rutas de SuperAdmin ANTES que rutas de clientes para evitar conflictos
+// POST /api/auth/login - Login para superadmin y clientes
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email y contraseña son requeridos'
+      });
+    }
+    
+    // Check superadmin credentials first
+    if (email === 'emma@gastropyme.com' && password === 'admin123') {
+      console.log('✅ SuperAdmin login exitoso:', email);
+      return res.json({
+        success: true,
+        message: 'Login exitoso',
+        data: {
+          user: {
+            id: 999,
+            email: 'emma@gastropyme.com',
+            name: 'Emma SuperAdmin',
+            role: 'superadmin'
+          },
+          token: 'mock_token_superadmin'
+        }
+      });
+    }
+    
+    // If not superadmin, return error (clients should use different endpoint)
+    return res.status(401).json({
+      success: false,
+      message: 'Credenciales incorrectas'
+    });
+    
+  } catch (error) {
+    console.error('❌ Error en login SuperAdmin:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error interno del servidor'
+    });
+  }
+});
+
+// IMPORTANTE: Rutas de clientes ANTES que archivos estáticos para manejar subdominios
+const clientRoutes = require('./routes/clientRoutes');
+app.use('/', clientRoutes);
+
+// Servir archivos estáticos del frontend (después de rutas dinámicas)
+app.use(express.static(path.join(__dirname, '../frontend')));
 
 // Test database connection on startup
 testConnection();
@@ -192,7 +244,7 @@ app.get('/api/data', (req, res) => {
 // AUTHENTICATION ENDPOINTS
 // =====================================================
 
-// POST /api/auth/login - Superadmin login (basic implementation)
+// POST /api/auth/login - Login para superadmin y clientes
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -201,6 +253,67 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Email y contraseña son requeridos'
+      });
+    }
+    
+    // MOCK MODE - Support mock clients
+    const MOCK_MODE = true;
+    
+    if (MOCK_MODE) {
+      // Mock clients created via SuperAdmin
+      const mockClients = [
+        {
+          id: 1,
+          email: 'panaderia@gastropyme.com',
+          password: 'temp123ABC!',
+          business_name: 'Panadería Mock',
+          subdomain: 'panaderia',
+          role: 'client_admin'
+        }
+      ];
+      
+      // Check if it's a mock client
+      const mockClient = mockClients.find(client => client.email === email && client.password === password);
+      if (mockClient) {
+        console.log('🧪 MOCK LOGIN: Cliente autenticado', email);
+        return res.json({
+          success: true,
+          message: 'Login exitoso',
+          data: {
+            user: {
+              id: mockClient.id,
+              email: mockClient.email,
+              business_name: mockClient.business_name,
+              subdomain: mockClient.subdomain,
+              role: mockClient.role
+            },
+            token: 'mock_token_' + mockClient.id
+          }
+        });
+      }
+      
+      // Check superadmin mock
+      if (email === 'emma@gastropyme.com' && password === 'admin123') {
+        console.log('🧪 MOCK LOGIN: SuperAdmin autenticado', email);
+        return res.json({
+          success: true,
+          message: 'Login exitoso',
+          data: {
+            user: {
+              id: 999,
+              email: 'emma@gastropyme.com',
+              name: 'Emma SuperAdmin',
+              role: 'superadmin'
+            },
+            token: 'mock_token_superadmin'
+          }
+        });
+      }
+      
+      // If not found in mock, return error
+      return res.status(401).json({
+        success: false,
+        message: 'Credenciales incorrectas (MODO MOCK)'
       });
     }
     
@@ -265,6 +378,51 @@ app.post('/api/auth/login', async (req, res) => {
 
 // GET /api/superadmin/clients - Obtener todos los clientes
 app.get('/api/superadmin/clients', async (req, res) => {
+  // MOCK MODE - Skip database for testing
+  const MOCK_MODE = false;
+  
+  if (MOCK_MODE) {
+    console.log('🧪 MOCK MODE: Enviando lista de clientes mock');
+    return res.json({
+      success: true,
+      data: [
+        {
+          id: 1,
+          business_name: 'Restaurante El Dorado',
+          subdomain: 'eldorado',
+          contact_name: 'Carlos Rodríguez',
+          contact_email: 'carlos@eldorado.com',
+          plan_type: 'profesional',
+          status: 'active',
+          created_at: '2024-08-15T10:30:00Z',
+          active_modules: 6
+        },
+        {
+          id: 2,
+          business_name: 'Cafetería Luna',
+          subdomain: 'luna',
+          contact_name: 'María García',
+          contact_email: 'maria@luna.com',
+          plan_type: 'emprendedor',
+          status: 'trial',
+          created_at: '2024-08-20T14:15:00Z',
+          active_modules: 4
+        },
+        {
+          id: 3,
+          business_name: 'Bar Central',
+          subdomain: 'central',
+          contact_name: 'Luis Martínez',
+          contact_email: 'luis@central.com',
+          plan_type: 'basic',
+          status: 'active',
+          created_at: '2024-07-10T09:45:00Z',
+          active_modules: 3
+        }
+      ]
+    });
+  }
+
   try {
     const result = await query(`
       SELECT 
@@ -300,9 +458,31 @@ app.get('/api/superadmin/clients', async (req, res) => {
 
 // GET /api/superadmin/modules - Obtener todos los módulos disponibles
 app.get('/api/superadmin/modules', async (req, res) => {
+  // MOCK MODE - Skip database for testing
+  const MOCK_MODE = true;
+  
+  if (MOCK_MODE) {
+    console.log('🧪 MOCK MODE: Enviando módulos mock');
+    return res.json({
+      success: true,
+      data: [
+        { id: 1, name: 'POS', code: 'pos', description: 'Punto de venta digital rápido e intuitivo', icon: '💳', is_active: true, is_default: true },
+        { id: 2, name: 'Inventario', code: 'inventory', description: 'Control total de costos e ingredientes', icon: '📦', is_active: true, is_default: true },
+        { id: 3, name: 'Usuarios', code: 'users', description: 'Control de equipo y dinero', icon: '👥', is_active: true, is_default: true },
+        { id: 4, name: 'Reportes', code: 'reports', description: 'Decisiones basadas en datos', icon: '📈', is_active: true, is_default: false },
+        { id: 5, name: 'CRM', code: 'crm', description: 'Gestión de clientes avanzada', icon: '🤝', is_active: true, is_default: false },
+        { id: 6, name: 'Asesor IA', code: 'ai', description: 'Consultor personal inteligente', icon: '🤖', is_active: true, is_default: false }
+      ]
+    });
+  }
+
   try {
     const result = await query(`
-      SELECT id, name, code, description, icon, is_active
+      SELECT id, name, code, description, icon, is_active,
+             CASE 
+               WHEN code IN ('pos', 'users', 'inventory') THEN true 
+               ELSE false 
+             END as is_default
       FROM platform.available_modules
       WHERE is_active = true
       ORDER BY name
@@ -449,8 +629,276 @@ app.put('/api/superadmin/modules/:moduleId', async (req, res) => {
   }
 });
 
+// Importar rutas de superadmin con esquemas dedicados
+const superadminRoutes = require('./routes/superadmin-clients');
+app.use('/api/superadmin', superadminRoutes);
+
+// Rutas de clientes ya importadas arriba (línea 43-44)
+
+// POST /api/superadmin/clients - [LEGACY] Mantener por compatibilidad
+app.post('/api/superadmin/clients-legacy', async (req, res) => {
+  console.log('⚠️ LEGACY ENDPOINT - Usar /api/superadmin/clients');
+  
+  try {
+    const {
+      business_name,
+      business_type,
+      business_description,
+      subdomain,
+      contact_name,
+      contact_email,
+      contact_phone,
+      contact_document,
+      address,
+      city,
+      department,
+      postal_code,
+      plan_type,
+      selected_modules,
+      primary_color,
+      secondary_color,
+      theme_style,
+      auto_generate_password,
+      admin_password,
+      trial_days,
+      send_welcome_email,
+      timezone,
+      currency,
+      language,
+      notes,
+      has_logo,
+      logo_filename,
+      logo_type,
+      logo_size
+    } = req.body;
+
+    console.log('📝 Creando nuevo cliente:', business_name);
+
+    // Validar datos requeridos
+    if (!business_name || !business_type || !subdomain || !contact_name || !contact_email || !plan_type) {
+      return res.status(400).json({
+        success: false,
+        message: 'Faltan datos requeridos para crear el cliente'
+      });
+    }
+
+    // Verificar que el subdominio no exista
+    const subdomainCheck = await query(
+      'SELECT id FROM platform.clients WHERE subdomain = $1', 
+      [subdomain]
+    );
+    if (subdomainCheck.rows.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'El subdominio ya está en uso'
+      });
+    }
+
+    // Verificar que el email no exista
+    const emailCheck = await query(
+      'SELECT id FROM platform.clients WHERE contact_email = $1', 
+      [contact_email]
+    );
+    if (emailCheck.rows.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ya existe un cliente con este email'
+      });
+    }
+
+    // Generar contraseña si es automático
+    let finalPassword = admin_password;
+    if (auto_generate_password) {
+      finalPassword = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-2).toUpperCase() + '!';
+    }
+
+    // Calcular fecha de vencimiento según días de prueba
+    const trial_end_date = new Date();
+    trial_end_date.setDate(trial_end_date.getDate() + (trial_days || 15));
+
+    // Iniciar transacción para crear cliente
+    await query('BEGIN');
+
+    try {
+      // 1. Crear cliente en la tabla principal
+      const clientResult = await query(`
+        INSERT INTO platform.clients (
+          business_name,
+          business_type,
+          business_description,
+          subdomain,
+          contact_name,
+          contact_email,
+          contact_phone,
+          contact_document,
+          address,
+          city,
+          department,
+          postal_code,
+          plan_type,
+          status,
+          primary_color,
+          secondary_color,
+          theme_style,
+          timezone,
+          currency,
+          language,
+          notes,
+          logo_url,
+          trial_end_date,
+          created_at,
+          updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, NOW(), NOW())
+        RETURNING id
+      `, [
+        business_name,
+        business_type,
+        business_description || null,
+        subdomain,
+        contact_name,
+        contact_email,
+        contact_phone,
+        contact_document || null,
+        address,
+        city,
+        department,
+        postal_code || null,
+        plan_type,
+        trial_days > 0 ? 'trial' : 'active',
+        primary_color || '#4ECDC4',
+        secondary_color || '#45B7D1',
+        theme_style || 'modern',
+        timezone || 'America/Bogota',
+        currency || 'COP',
+        language || 'es',
+        notes || null,
+        has_logo ? `/uploads/logos/pending_${Date.now()}_${logo_filename}` : null,
+        trial_end_date
+      ]);
+
+      const clientId = clientResult.rows[0].id;
+
+      // 2. Crear usuario administrador  
+      const hashedPassword = await bcrypt.hash(finalPassword, { rounds: 10 });
+      
+      await query(`
+        INSERT INTO usuarios (
+          nombre,
+          email,
+          password,
+          rol,
+          activo,
+          client_id,
+          telefono,
+          created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+      `, [
+        contact_name,
+        contact_email,
+        hashedPassword,
+        'admin',
+        true,
+        clientId,
+        contact_phone
+      ]);
+
+      // 3. Asignar módulos seleccionados
+      if (selected_modules && selected_modules.length > 0) {
+        for (const moduleId of selected_modules) {
+          await query(`
+            INSERT INTO platform.client_modules (
+              client_id,
+              module_id,
+              is_enabled,
+              enabled_at
+            ) VALUES ($1, $2, $3, NOW())
+          `, [clientId, moduleId, true]);
+        }
+      }
+
+      // 4. Crear configuración básica del dashboard
+      await query(`
+        INSERT INTO platform.client_settings (
+          client_id,
+          setting_key,
+          setting_value,
+          created_at
+        ) VALUES 
+          ($1, 'dashboard_initialized', 'true', NOW()),
+          ($1, 'welcome_completed', 'false', NOW()),
+          ($1, 'onboarding_step', '1', NOW())
+      `, [clientId]);
+
+      // Confirmar transacción
+      await query('COMMIT');
+
+      console.log(`✅ Cliente creado exitosamente: ${business_name} (ID: ${clientId})`);
+
+      // TODO: Enviar email de bienvenida si está habilitado
+      if (send_welcome_email) {
+        console.log(`📧 Enviando email de bienvenida a ${contact_email}`);
+        // Implementar servicio de email aquí
+      }
+
+      res.json({
+        success: true,
+        message: 'Cliente creado exitosamente',
+        data: {
+          client_id: clientId,
+          business_name,
+          subdomain,
+          contact_email,
+          dashboard_url: `https://${subdomain}.gastropyme.com`,
+          credentials: auto_generate_password ? {
+            email: contact_email,
+            password: finalPassword
+          } : null,
+          modules_enabled: selected_modules ? selected_modules.length : 0,
+          status: trial_days > 0 ? 'trial' : 'active',
+          trial_end_date: trial_days > 0 ? trial_end_date : null
+        }
+      });
+
+    } catch (error) {
+      // Rollback en caso de error
+      await query('ROLLBACK');
+      throw error;
+    }
+
+  } catch (error) {
+    console.error('❌ Error creando cliente:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'Error interno del servidor al crear cliente',
+      error: error.message
+    });
+  }
+});
+
 // GET /api/superadmin/dashboard - Dashboard data para superadmin
 app.get('/api/superadmin/dashboard', async (req, res) => {
+  // MOCK MODE - Skip database for testing
+  const MOCK_MODE = true;
+  
+  if (MOCK_MODE) {
+    console.log('🧪 MOCK MODE: Enviando dashboard data mock');
+    return res.json({
+      success: true,
+      data: {
+        totalClients: 12,
+        activeClients: 10,
+        totalRevenue: 2450000,
+        totalModules: 6,
+        monthlyGrowth: 15.3,
+        recentActivity: [
+          { type: 'client_created', message: 'Nuevo cliente: Restaurante El Dorado', time: '2 horas' },
+          { type: 'module_activated', message: 'POS activado para cliente ID: 123', time: '4 horas' },
+          { type: 'payment_received', message: 'Pago recibido: $229.000', time: '1 día' }
+        ]
+      }
+    });
+  }
+
   try {
     const [clientsCount, activeClients, totalRevenue, modulesCount] = await Promise.all([
       query('SELECT COUNT(*) FROM platform.clients'),

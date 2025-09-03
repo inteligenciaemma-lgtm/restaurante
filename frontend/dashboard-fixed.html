@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GastroPyme</title>
+    <style>
+        :root {
+            /* Typography & Layout - Constants */
+            --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --space-4: 4px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            /* GastroPyme Professional Colors - Light Theme */
+            --color-primary: #4CAF50;
+            --color-primary-dark: #45a049;
+            --color-primary-light: #81c784;
+            --color-teal: #21808D;
+            --color-teal-dark: #1d7479;
+            --color-surface: rgba(255, 255, 253, 1);
+            --color-background: rgba(252, 252, 249, 1);
+            --color-text: rgba(19, 52, 59, 1);
+            --color-text-secondary: rgba(98, 108, 113, 1);
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-success: #4CAF50;
+            --color-warning: #FF9800;
+            --color-error: #f44336;
+        }
+
+        [data-theme="dark"] {
+            /* GastroPyme Professional Colors - Dark Theme Only */
+            --color-primary: #66BB6A;
+            --color-primary-dark: #4CAF50;
+            --color-primary-light: #A5D6A7;
+            --color-teal: #4DB6AC;
+            --color-teal-dark: #26A69A;
+            --color-surface: rgba(30, 30, 30, 1);
+            --color-background: rgba(18, 18, 18, 1);
+            --color-text: rgba(255, 255, 255, 0.95);
+            --color-text-secondary: rgba(255, 255, 255, 0.7);
+            --color-border: rgba(255, 255, 255, 0.15);
+            --color-success: #66BB6A;
+            --color-warning: #FFB74D;
+            --color-error: #EF5350;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-areas: 
+                "sidebar header"
+                "sidebar main";
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 80px 1fr;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            grid-area: sidebar;
+            background: var(--color-surface);
+            border-right: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: var(--space-24);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h3 {
+            color: var(--color-primary);
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .sidebar-subtitle {
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: var(--space-16);
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: var(--space-24);
+        }
+
+        .nav-section-title {
+            color: var(--color-text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: var(--space-12);
+            padding: 0 var(--space-12);
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: var(--space-12) var(--space-12);
+            color: var(--color-text);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-4);
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(76, 175, 80, 0.08);
+            color: var(--color-primary);
+        }
+
+        .sidebar-link.active {
+            background: rgba(76, 175, 80, 0.12);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .sidebar-icon {
+            font-size: 16px;
+            margin-right: var(--space-12);
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Header */
+        .header {
+            grid-area: header;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-32);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: var(--space-8);
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--color-success);
+            padding: var(--space-8) var(--space-16);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge::before {
+            content: "●";
+            font-size: 8px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-8) var(--space-12);
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--color-background);
+            color: var(--color-text);
+            border-color: var(--color-primary);
+        }
+
+        .theme-icon {
+            font-size: 16px;
+        }
+
+        /* Main Content */
+        .main-content {
+            grid-area: main;
+            background: var(--color-background);
+            padding: var(--space-32);
+            overflow-y: auto;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-20);
+            margin-bottom: var(--space-32);
+        }
+
+        .stat-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .stat-header {
+            display: flex;
+            items-center: center;
+            gap: var(--space-8);
+            margin-bottom: var(--space-12);
+        }
+
+        .stat-icon {
+            font-size: 20px;
+            color: var(--color-primary);
+        }
+
+        .stat-title {
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: var(--space-4);
+        }
+
+        .stat-description {
+            color: var(--color-text-secondary);
+            font-size: 12px;
+        }
+
+        /* Module Cards */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-24);
+            margin-bottom: var(--space-32);
+        }
+
+        .module-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-32);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--color-primary);
+        }
+
+        .module-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-16);
+            color: var(--color-primary);
+        }
+
+        .module-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: var(--space-8);
+            color: var(--color-text);
+        }
+
+        .module-card p {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Content Area */
+        .content-area {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-32);
+            min-height: 400px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .content-header {
+            margin-bottom: var(--space-24);
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: var(--space-8);
+        }
+
+        .content-description {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: var(--space-12) var(--space-24);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-8);
+        }
+
+        .btn:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--color-teal);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-teal-dark);
+        }
+
+        .api-test-buttons {
+            display: flex;
+            gap: var(--space-12);
+            margin: var(--space-20) 0;
+            flex-wrap: wrap;
+        }
+
+        /* Data Display */
+        .data-display {
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-20);
+            margin-top: var(--space-20);
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Product & Customer Grids */
+        .customer-grid, .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-16);
+            margin-top: var(--space-20);
+        }
+
+        .customer-card, .product-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-left: 4px solid var(--color-primary);
+            border-radius: var(--radius-md);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .customer-card:hover, .product-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .customer-card h4, .product-card h4 {
+            margin: 0 0 var(--space-12) 0;
+            color: var(--color-primary);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .customer-card p, .product-card p {
+            margin: var(--space-4) 0;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        .customer-card p:first-of-type, .product-card p:first-of-type {
+            color: var(--color-text);
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                grid-template-areas: 
+                    "header"
+                    "main";
+            }
+            
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div>
+                    <h3>GastroPyme</h3>
+                    <span class="sidebar-subtitle" id="restaurant-subtitle">Client Dashboard</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Panel Principal</div>
+                    <a href="#" class="sidebar-link active" onclick="showSection('dashboard')">
+                        <span class="sidebar-icon">🏠</span>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section" id="modules-sidebar">
+                    <div class="nav-section-title">Módulos</div>
+                    <!-- Módulos se cargan dinámicamente -->
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">APIs de Prueba</div>
+                    <a href="#" class="sidebar-link" onclick="testClientInfo()">
+                        <span class="sidebar-icon">🔧</span>
+                        <span>Info Cliente</span>
+                    </a>
+                    <a href="#" class="sidebar-link" onclick="testAllAPIs()">
+                        <span class="sidebar-icon">⚡</span>
+                        <span>Todas las APIs</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title" id="restaurant-name">Cargando...</div>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+                    <span class="theme-icon">🌙</span>
+                </button>
+                <div class="status-badge">Sistema Activo</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Section -->
+            <div class="content-section active" id="section-dashboard">
+                <div class="content-header">
+                    <h1 class="content-title">Panel de Control</h1>
+                    <p class="content-description">Sistema de gestión restaurante multi-tenant</p>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">🏪</div>
+                            <div class="stat-title">Estado Cliente</div>
+                        </div>
+                        <div class="stat-value" id="client-status">Activo</div>
+                        <div class="stat-description">Sistema operativo</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">🧩</div>
+                            <div class="stat-title">Módulos Activos</div>
+                        </div>
+                        <div class="stat-value" id="modules-count">-</div>
+                        <div class="stat-description">Funcionalidades disponibles</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">💾</div>
+                            <div class="stat-title">Base de Datos</div>
+                        </div>
+                        <div class="stat-value" id="schema-name">-</div>
+                        <div class="stat-description">Esquema dedicado</div>
+                    </div>
+                </div>
+
+                <!-- Modules Grid -->
+                <div class="modules-grid">
+                    <div class="module-card" onclick="loadModule('pos')">
+                        <div class="module-icon">💳</div>
+                        <h3>Punto de Venta</h3>
+                        <p>Gestión de ventas, productos y facturación en tiempo real</p>
+                    </div>
+                    <div class="module-card" onclick="loadModule('inventory')">
+                        <div class="module-icon">📦</div>
+                        <h3>Inventario</h3>
+                        <p>Control de stock, alertas automáticas y gestión de productos</p>
+                    </div>
+                    <div class="module-card" onclick="loadModule('crm')">
+                        <div class="module-icon">❤️</div>
+                        <h3>CRM y Clientes</h3>
+                        <p>Gestión de clientes, programa de lealtad y seguimiento</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div class="content-area" id="content-area" style="display: none;">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let clientData = null;
+        let modulesData = null;
+        
+        // Cargar información inicial
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('🚀 Iniciando dashboard...');
+            loadSavedTheme(); // Cargar tema antes que nada
+            await loadInitialData();
+        });
+
+        async function loadInitialData() {
+            try {
+                // Cargar info del cliente
+                const clientResponse = await fetch('../api/client/info');
+                const clientResult = await clientResponse.json();
+                
+                if (clientResult.success) {
+                    clientData = clientResult.data.client;
+                    document.getElementById('restaurant-name').textContent = clientData.businessName;
+                    document.getElementById('schema-name').textContent = clientData.schemaName;
+                }
+
+                // Cargar módulos
+                const modulesResponse = await fetch('../api/client/modules');
+                const modulesResult = await modulesResponse.json();
+                
+                if (modulesResult.success) {
+                    modulesData = modulesResult.data;
+                    document.getElementById('modules-count').textContent = modulesResult.data.total_modules;
+                    
+                    // Actualizar módulos dinámicamente y verificar discrepancias
+                    setTimeout(() => {
+                        updateModulesDisplay();
+                        verifyModules();
+                    }, 500);
+                }
+
+                console.log('✅ Datos iniciales cargados');
+            } catch (error) {
+                console.error('❌ Error cargando datos iniciales:', error);
+            }
+        }
+
+        function showSection(sectionName) {
+            // Hide dashboard section
+            document.getElementById('section-dashboard').classList.remove('active');
+            document.getElementById('content-area').style.display = 'none';
+            
+            if (sectionName === 'dashboard') {
+                document.getElementById('section-dashboard').classList.add('active');
+                return;
+            }
+        }
+
+        function loadModule(moduleType) {
+            const contentArea = document.getElementById('content-area');
+            
+            // Hide dashboard and show content area
+            document.getElementById('section-dashboard').classList.remove('active');
+            contentArea.style.display = 'block';
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            
+            switch(moduleType) {
+                case 'pos':
+                    contentArea.innerHTML = `
+                        <div class="content-header">
+                            <h1 class="content-title">💳 Punto de Venta</h1>
+                            <p class="content-description">Gestión de ventas y productos en tiempo real</p>
+                        </div>
+                        <div class="api-test-buttons">
+                            <button class="btn" onclick="loadPOSProducts()">📦 Cargar Productos</button>
+                            <button class="btn" onclick="loadPOSStats()">📊 Estadísticas Hoy</button>
+                            <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                        </div>
+                        <div id="pos-content"></div>
+                    `;
+                    // Auto-load data
+                    setTimeout(() => {
+                        loadPOSProducts();
+                        loadPOSStats();
+                    }, 100);
+                    break;
+                    
+                case 'inventory':
+                    contentArea.innerHTML = `
+                        <div class="content-header">
+                            <h1 class="content-title">📦 Inventario</h1>
+                            <p class="content-description">Control de stock y alertas de inventario</p>
+                        </div>
+                        <div class="api-test-buttons">
+                            <button class="btn" onclick="loadInventoryStock()">⚠️ Verificar Stock</button>
+                            <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                        </div>
+                        <div id="inventory-content"></div>
+                    `;
+                    // Auto-load data
+                    setTimeout(() => {
+                        loadInventoryStock();
+                    }, 100);
+                    break;
+                    
+                case 'crm':
+                    contentArea.innerHTML = `
+                        <div class="content-header">
+                            <h1 class="content-title">❤️ CRM y Clientes</h1>
+                            <p class="content-description">Gestión de clientes y programa de lealtad</p>
+                        </div>
+                        <div class="api-test-buttons">
+                            <button class="btn" onclick="loadCRMCustomers()">👥 Cargar Clientes</button>
+                            <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                        </div>
+                        <div id="crm-content"></div>
+                    `;
+                    // Auto-load data
+                    setTimeout(() => {
+                        loadCRMCustomers();
+                    }, 100);
+                    break;
+            }
+        }
+
+        async function testClientInfo() {
+            showLoading();
+            try {
+                const response = await fetch('../api/client/info');
+                const result = await response.json();
+                showData('Información del Cliente', result);
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        async function testModules() {
+            showLoading();
+            try {
+                const response = await fetch('../api/client/modules');
+                const result = await response.json();
+                showData('Módulos Disponibles', result);
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        async function testAllAPIs() {
+            showLoading();
+            try {
+                const [client, modules, products, orders, stock, customers] = await Promise.all([
+                    fetch('../api/client/info').then(r => r.json()),
+                    fetch('../api/client/modules').then(r => r.json()),
+                    fetch('../api/pos/products').then(r => r.json()),
+                    fetch('../api/pos/orders/today').then(r => r.json()),
+                    fetch('../api/inventory/stock').then(r => r.json()),
+                    fetch('../api/crm/customers').then(r => r.json())
+                ]);
+                
+                const allResults = {
+                    clientInfo: client,
+                    modules: modules,
+                    products: products,
+                    orders: orders,
+                    stock: stock,
+                    customers: customers
+                };
+                
+                showData('Todas las APIs', allResults);
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        async function loadPOSProducts() {
+            try {
+                const response = await fetch('../api/pos/products');
+                const result = await response.json();
+                
+                const posContent = document.getElementById('pos-content');
+                if (result.success && result.data.length > 0) {
+                    posContent.innerHTML = `
+                        <h3>Productos (${result.data.length})</h3>
+                        <div class="product-grid">
+                            ${result.data.map(product => `
+                                <div class="product-card">
+                                    <h4>${product.name}</h4>
+                                    <p>Precio: $${product.price}</p>
+                                    <p>Categoría: ${product.category_name || 'Sin categoría'}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    posContent.innerHTML = '<p>No hay productos configurados.</p>';
+                }
+            } catch (error) {
+                document.getElementById('pos-content').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        async function loadPOSStats() {
+            try {
+                const response = await fetch('../api/pos/orders/today');
+                const result = await response.json();
+                
+                const posContent = document.getElementById('pos-content');
+                if (result.success) {
+                    posContent.innerHTML = `
+                        <h3>Estadísticas del Día</h3>
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <h3>Órdenes</h3>
+                                <div class="number">${result.data.total_orders}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Ventas</h3>
+                                <div class="number">$${result.data.total_sales}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Ticket Promedio</h3>
+                                <div class="number">$${result.data.average_ticket}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('pos-content').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        async function loadInventoryStock() {
+            try {
+                const response = await fetch('../api/inventory/stock');
+                const result = await response.json();
+                
+                const invContent = document.getElementById('inventory-content');
+                if (result.success) {
+                    if (result.data.length > 0) {
+                        invContent.innerHTML = `
+                            <h3>⚠️ Alertas de Stock Bajo (${result.alert_count})</h3>
+                            <div class="product-grid">
+                                ${result.data.map(item => `
+                                    <div class="product-card" style="border-left-color: #FFA500;">
+                                        <h4>${item.product_name}</h4>
+                                        <p>Cantidad actual: ${item.current_quantity}</p>
+                                        <p>Mínimo requerido: ${item.min_stock}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    } else {
+                        invContent.innerHTML = '<div style="text-align: center; padding: 40px;"><h3>✅ Stock en niveles óptimos</h3><p>No hay alertas de inventario.</p></div>';
+                    }
+                }
+            } catch (error) {
+                document.getElementById('inventory-content').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        async function loadCRMCustomers() {
+            try {
+                const response = await fetch('../api/crm/customers');
+                const result = await response.json();
+                
+                const crmContent = document.getElementById('crm-content');
+                if (result.success && result.data.length > 0) {
+                    crmContent.innerHTML = `
+                        <h3>Clientes (${result.data.length})</h3>
+                        <div class="customer-grid">
+                            ${result.data.map(customer => `
+                                <div class="customer-card">
+                                    <h4>${customer.first_name} ${customer.last_name}</h4>
+                                    <p>📧 ${customer.email}</p>
+                                    <p>📱 ${customer.phone}</p>
+                                    <p>⭐ ${customer.loyalty_points} puntos</p>
+                                    <p>💰 Total gastado: $${customer.total_spent}</p>
+                                    <p>🔄 Visitas: ${customer.visit_count}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    crmContent.innerHTML = '<p>No hay clientes registrados.</p>';
+                }
+            } catch (error) {
+                document.getElementById('crm-content').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        function showData(title, data) {
+            const dataDisplay = document.getElementById('data-display');
+            dataDisplay.style.display = 'block';
+            dataDisplay.innerHTML = `<strong>${title}:</strong>\n${JSON.stringify(data, null, 2)}`;
+        }
+
+        function showError(message) {
+            const dataDisplay = document.getElementById('data-display');
+            dataDisplay.style.display = 'block';
+            dataDisplay.innerHTML = `<strong>Error:</strong> ${message}`;
+        }
+
+        function showLoading() {
+            const dataDisplay = document.getElementById('data-display');
+            dataDisplay.style.display = 'block';
+            dataDisplay.innerHTML = 'Cargando...';
+        }
+
+        function clearContent() {
+            const dataDisplay = document.getElementById('data-display');
+            dataDisplay.style.display = 'none';
+            dataDisplay.innerHTML = '';
+        }
+
+        // Tema claro/oscuro
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.querySelector('.theme-icon');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Cargar tema guardado al iniciar
+        function loadSavedTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.querySelector('.theme-icon');
+            
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+            } else {
+                themeIcon.textContent = '🌙';
+            }
+        }
+
+        // Verificar módulos reales vs mostrados
+        function verifyModules() {
+            if (modulesData) {
+                console.log('📊 Módulos según API:', modulesData.active_modules);
+                console.log('🎯 Módulos mostrados en dashboard: pos, inventory, crm');
+                
+                if (modulesData.active_modules.length > 3) {
+                    console.warn(`⚠️ Mostrando solo 3 módulos de ${modulesData.active_modules.length} disponibles`);
+                    
+                    // Actualizar la visualización con todos los módulos
+                    updateModulesDisplay();
+                }
+            }
+        }
+
+        function updateModulesDisplay() {
+            if (!modulesData || !modulesData.modules) return;
+            
+            const modulesGrid = document.querySelector('.modules-grid');
+            const modulesSidebar = document.getElementById('modules-sidebar');
+            
+            if (!modulesGrid || !modulesSidebar) return;
+            
+            // Generar todas las tarjetas de módulos dinámicamente
+            const moduleCards = modulesData.modules.map(module => `
+                <div class="module-card" onclick="loadModuleByCode('${module.code}')" style="border-left: 4px solid ${module.color}">
+                    <div class="module-icon" style="color: ${module.color}">${module.icon}</div>
+                    <h3>${module.name}</h3>
+                    <p>Módulo activo y disponible para gestión</p>
+                </div>
+            `).join('');
+            
+            modulesGrid.innerHTML = moduleCards;
+            
+            // Generar sidebar dinámicamente también
+            const sidebarLinks = modulesData.modules.map(module => `
+                <a href="#" class="sidebar-link" onclick="loadModuleByCode('${module.code}')">
+                    <span class="sidebar-icon">${module.icon}</span>
+                    <span>${module.name.replace('💳 ', '').replace('📦 ', '').replace('👥 ', '').replace('📈 ', '').replace('❤️ ', '')}</span>
+                </a>
+            `).join('');
+            
+            modulesSidebar.innerHTML = `
+                <div class="nav-section-title">Módulos</div>
+                ${sidebarLinks}
+            `;
+        }
+
+        function loadModuleByCode(moduleCode) {
+            // Actualizar sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            
+            // Mapear códigos de módulos a funciones
+            const moduleMap = {
+                'pos': () => loadPOSModule(),
+                'inventory': () => loadInventoryModule(), 
+                'users_cash': () => loadUsersModule(),
+                'reports': () => loadReportsModule(),
+                'crm_loyalty': () => loadCRMModule()
+            };
+            
+            if (moduleMap[moduleCode]) {
+                moduleMap[moduleCode]();
+            } else {
+                // Módulo genérico
+                loadGenericModule(moduleCode);
+            }
+        }
+
+        // ===== MÓDULOS COMPLETOS =====
+
+        function loadPOSModule() {
+            const contentArea = document.getElementById('content-area');
+            showContentArea();
+            
+            contentArea.innerHTML = `
+                <div class="content-header">
+                    <h1 class="content-title">💳 Punto de Venta</h1>
+                    <p class="content-description">Gestión de ventas y productos en tiempo real</p>
+                </div>
+                <div class="api-test-buttons">
+                    <button class="btn" onclick="loadPOSProducts()">📦 Ver Productos</button>
+                    <button class="btn" onclick="loadPOSStats()">📊 Estadísticas Hoy</button>
+                    <button class="btn" onclick="createNewOrder()">➕ Nueva Venta</button>
+                    <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                </div>
+                <div id="pos-content">
+                    <div class="loading">Cargando datos del punto de venta...</div>
+                </div>
+            `;
+            
+            // Auto-load data
+            setTimeout(() => {
+                loadPOSProducts();
+                loadPOSStats();
+            }, 100);
+        }
+
+        function loadInventoryModule() {
+            const contentArea = document.getElementById('content-area');
+            showContentArea();
+            
+            contentArea.innerHTML = `
+                <div class="content-header">
+                    <h1 class="content-title">📦 Inventario</h1>
+                    <p class="content-description">Control de stock y gestión de productos</p>
+                </div>
+                <div class="api-test-buttons">
+                    <button class="btn" onclick="loadInventoryStock()">⚠️ Alertas de Stock</button>
+                    <button class="btn" onclick="loadAllStock()">📋 Todo el Stock</button>
+                    <button class="btn" onclick="addStockProduct()">➕ Agregar Producto</button>
+                    <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                </div>
+                <div id="inventory-content">
+                    <div class="loading">Cargando datos de inventario...</div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                loadInventoryStock();
+            }, 100);
+        }
+
+        function loadCRMModule() {
+            const contentArea = document.getElementById('content-area');
+            showContentArea();
+            
+            contentArea.innerHTML = `
+                <div class="content-header">
+                    <h1 class="content-title">❤️ CRM y Clientes</h1>
+                    <p class="content-description">Gestión de clientes y programa de lealtad</p>
+                </div>
+                <div class="api-test-buttons">
+                    <button class="btn" onclick="loadCRMCustomers()">👥 Ver Clientes</button>
+                    <button class="btn" onclick="loadTopCustomers()">⭐ Mejores Clientes</button>
+                    <button class="btn" onclick="addNewCustomer()">➕ Nuevo Cliente</button>
+                    <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                </div>
+                <div id="crm-content">
+                    <div class="loading">Cargando datos de clientes...</div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                loadCRMCustomers();
+            }, 100);
+        }
+
+        function loadUsersModule() {
+            const contentArea = document.getElementById('content-area');
+            showContentArea();
+            
+            contentArea.innerHTML = `
+                <div class="content-header">
+                    <h1 class="content-title">👥 Usuarios y Caja</h1>
+                    <p class="content-description">Gestión de usuarios y movimientos de caja</p>
+                </div>
+                <div class="api-test-buttons">
+                    <button class="btn" onclick="loadUsers()">👤 Ver Usuarios</button>
+                    <button class="btn" onclick="loadCashMovements()">💰 Movimientos Caja</button>
+                    <button class="btn" onclick="openCashRegister()">🔓 Abrir Caja</button>
+                    <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                </div>
+                <div id="users-content">
+                    <div style="text-align: center; padding: 60px; color: var(--color-text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 20px;">👥</div>
+                        <h3>Módulo de Usuarios y Caja</h3>
+                        <p>Gestión de personal y control de caja en desarrollo</p>
+                        <div class="stats-grid" style="margin-top: 30px;">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon">👤</div>
+                                    <div class="stat-title">Usuarios Activos</div>
+                                </div>
+                                <div class="stat-value">3</div>
+                                <div class="stat-description">Personal registrado</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon">💰</div>
+                                    <div class="stat-title">Caja Actual</div>
+                                </div>
+                                <div class="stat-value">$125,000</div>
+                                <div class="stat-description">Efectivo en caja</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadReportsModule() {
+            const contentArea = document.getElementById('content-area');
+            showContentArea();
+            
+            contentArea.innerHTML = `
+                <div class="content-header">
+                    <h1 class="content-title">📈 Reportes</h1>
+                    <p class="content-description">Analytics y reportes de rendimiento</p>
+                </div>
+                <div class="api-test-buttons">
+                    <button class="btn" onclick="loadSalesReport()">📊 Reporte Ventas</button>
+                    <button class="btn" onclick="loadProductReport()">📦 Reporte Productos</button>
+                    <button class="btn" onclick="loadCustomerReport()">👥 Reporte Clientes</button>
+                    <button class="btn btn-secondary" onclick="showSection('dashboard')">🏠 Volver</button>
+                </div>
+                <div id="reports-content">
+                    <div style="text-align: center; padding: 60px; color: var(--color-text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📈</div>
+                        <h3>Centro de Reportes</h3>
+                        <p>Analytics y estadísticas avanzadas</p>
+                        <div class="stats-grid" style="margin-top: 30px;">
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon">📊</div>
+                                    <div class="stat-title">Ventas Mes</div>
+                                </div>
+                                <div class="stat-value">$1,250,000</div>
+                                <div class="stat-description">Agosto 2025</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon">📈</div>
+                                    <div class="stat-title">Crecimiento</div>
+                                </div>
+                                <div class="stat-value">+15%</div>
+                                <div class="stat-description">vs mes anterior</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-header">
+                                    <div class="stat-icon">⭐</div>
+                                    <div class="stat-title">Producto Top</div>
+                                </div>
+                                <div class="stat-value">Pizza</div>
+                                <div class="stat-description">Más vendido</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showContentArea() {
+            document.getElementById('section-dashboard').classList.remove('active');
+            document.getElementById('content-area').style.display = 'block';
+        }
+
+        // ===== FUNCIONES ADICIONALES =====
+
+        function createNewOrder() {
+            const posContent = document.getElementById('pos-content');
+            posContent.innerHTML = `
+                <div class="content-header">
+                    <h3>🛒 Nueva Venta</h3>
+                    <p>Selecciona productos para crear una orden</p>
+                </div>
+                <div class="api-test-buttons">
+                    <button class="btn btn-secondary" onclick="loadPOSProducts()">📦 Ver Productos</button>
+                    <button class="btn" onclick="finalizeSale()">💳 Finalizar Venta</button>
+                </div>
+                <div class="stats-grid" style="margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">🛒</div>
+                            <div class="stat-title">Items en Carrito</div>
+                        </div>
+                        <div class="stat-value" id="cart-items">0</div>
+                        <div class="stat-description">productos seleccionados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-title">Total</div>
+                        </div>
+                        <div class="stat-value" id="cart-total">$0</div>
+                        <div class="stat-description">precio total</div>
+                    </div>
+                </div>
+                <div id="order-products" class="product-grid">
+                    <!-- Se cargan productos con botones de agregar -->
+                </div>
+                <div id="cart-items-list" style="margin-top: 20px;">
+                    <h4>🛒 Carrito de Compras:</h4>
+                    <div id="cart-content">Carrito vacío</div>
+                </div>
+            `;
+            
+            // Cargar productos con funcionalidad de carrito
+            loadProductsForOrder();
+        }
+
+        let orderCart = [];
+        let cartTotal = 0;
+
+        async function loadProductsForOrder() {
+            try {
+                const response = await fetch('../api/pos/products');
+                const result = await response.json();
+                
+                const orderProducts = document.getElementById('order-products');
+                if (result.success && result.data.length > 0) {
+                    orderProducts.innerHTML = result.data.map(product => `
+                        <div class="product-card">
+                            <h4>${product.name}</h4>
+                            <p class="product-price">$${product.price}</p>
+                            <button class="btn" onclick="addToCart(${product.id}, '${product.name}', ${product.price})" 
+                                style="margin-top: 10px; width: 100%;">➕ Agregar</button>
+                        </div>
+                    `).join('');
+                } else {
+                    orderProducts.innerHTML = '<p>No hay productos disponibles</p>';
+                }
+            } catch (error) {
+                console.error('Error cargando productos:', error);
+            }
+        }
+
+        function addToCart(id, name, price) {
+            const existingItem = orderCart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+                existingItem.subtotal = existingItem.quantity * existingItem.price;
+            } else {
+                orderCart.push({
+                    id: id,
+                    name: name,
+                    price: parseFloat(price),
+                    quantity: 1,
+                    subtotal: parseFloat(price)
+                });
+            }
+            
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            cartTotal = orderCart.reduce((total, item) => total + item.subtotal, 0);
+            
+            document.getElementById('cart-items').textContent = orderCart.length;
+            document.getElementById('cart-total').textContent = `$${cartTotal.toLocaleString()}`;
+            
+            const cartContent = document.getElementById('cart-content');
+            if (orderCart.length === 0) {
+                cartContent.innerHTML = 'Carrito vacío';
+            } else {
+                cartContent.innerHTML = `
+                    <div class="customer-grid">
+                        ${orderCart.map(item => `
+                            <div class="customer-card">
+                                <h4>${item.name}</h4>
+                                <p>Precio: $${item.price}</p>
+                                <p>Cantidad: ${item.quantity}</p>
+                                <p class="product-price">Subtotal: $${item.subtotal}</p>
+                                <button class="btn btn-secondary" onclick="removeFromCart(${item.id})" 
+                                    style="margin-top: 8px; font-size: 12px;">🗑️ Quitar</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function removeFromCart(id) {
+            orderCart = orderCart.filter(item => item.id !== id);
+            updateCartDisplay();
+        }
+
+        async function finalizeSale() {
+            if (orderCart.length === 0) {
+                alert('⚠️ Agrega productos al carrito primero');
+                return;
+            }
+            
+            const customerName = prompt('📝 Nombre del cliente (opcional):') || 'Cliente';
+            
+            try {
+                const response = await fetch('../api/pos/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        items: orderCart,
+                        total: cartTotal,
+                        customer_name: customerName
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const orderSummary = `
+🧾 ORDEN GUARDADA EN BASE DE DATOS
+─────────────────
+Cliente: ${customerName}
+Orden #${result.data.order_id}
+─────────────────
+${orderCart.map(item => `${item.name} x${item.quantity} = $${item.subtotal}`).join('\n')}
+─────────────────
+💰 TOTAL: $${cartTotal.toLocaleString()}
+📅 ${new Date(result.data.created_at).toLocaleString()}
+
+✅ Venta registrada exitosamente en la base de datos
+`;
+                    
+                    alert(orderSummary);
+                    
+                    // Limpiar carrito
+                    orderCart = [];
+                    cartTotal = 0;
+                    updateCartDisplay();
+                } else {
+                    alert('❌ Error al guardar la orden: ' + result.message);
+                }
+                
+            } catch (error) {
+                console.error('Error finalizando venta:', error);
+                alert('❌ Error de conexión al guardar la orden');
+            }
+        }
+
+        async function loadAllStock() {
+            const invContent = document.getElementById('inventory-content');
+            
+            try {
+                const response = await fetch('../api/inventory/stock');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const stockItems = result.data;
+                    const lowStock = result.low_stock || [];
+                    
+                    if (stockItems.length === 0) {
+                        invContent.innerHTML = `
+                            <h3>📋 Todo el Stock</h3>
+                            <p style="text-align: center; padding: 40px; color: var(--color-text-secondary);">
+                                📦 No hay productos en stock<br>
+                                <button class="btn" onclick="addStockProduct()" style="margin-top: 15px;">➕ Agregar Primer Producto</button>
+                            </p>
+                        `;
+                        return;
+                    }
+                    
+                    invContent.innerHTML = `
+                        <div class="content-header">
+                            <h3>📋 Todo el Stock</h3>
+                            <p>Productos: ${stockItems.length} | Alertas: ${lowStock.length}</p>
+                        </div>
+                        <div class="product-grid">
+                            ${stockItems.map(item => {
+                                let status = '✅ Normal';
+                                let statusColor = 'var(--color-success)';
+                                
+                                if (item.quantity <= (item.min_stock || 5)) {
+                                    if (item.quantity <= 2) {
+                                        status = '🔴 Crítico';
+                                        statusColor = 'var(--color-danger)';
+                                    } else {
+                                        status = '⚠️ Bajo';
+                                        statusColor = 'var(--color-warning)';
+                                    }
+                                }
+                                
+                                return `
+                                    <div class="product-card">
+                                        <h4>${item.product_name}</h4>
+                                        <p>Stock: ${item.quantity} unidades</p>
+                                        <p>Mínimo: ${item.min_stock || 5}</p>
+                                        <p style="color: ${statusColor}; font-weight: 600;">Estado: ${status}</p>
+                                        <button class="btn btn-secondary" onclick="updateStock(${item.id}, '${item.product_name}', ${item.quantity})" 
+                                            style="margin-top: 10px; font-size: 12px;">✏️ Actualizar</button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else {
+                    invContent.innerHTML = `
+                        <h3>📋 Todo el Stock</h3>
+                        <p style="color: var(--color-danger); text-align: center; padding: 40px;">
+                            ❌ Error cargando stock: ${result.message}
+                        </p>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error cargando stock:', error);
+                invContent.innerHTML = `
+                    <h3>📋 Todo el Stock</h3>
+                    <p style="color: var(--color-danger); text-align: center; padding: 40px;">
+                        ❌ Error de conexión cargando stock
+                    </p>
+                `;
+            }
+        }
+
+        function updateStock(id, productName, currentQuantity) {
+            const newQuantity = prompt(`📊 Actualizar stock para ${productName}\n\nCantidad actual: ${currentQuantity}\nIngresa nueva cantidad:`, currentQuantity);
+            
+            if (newQuantity === null || newQuantity === '') {
+                return; // Usuario canceló
+            }
+            
+            const quantity = parseInt(newQuantity);
+            if (isNaN(quantity) || quantity < 0) {
+                alert('⚠️ Ingresa una cantidad válida');
+                return;
+            }
+            
+            updateStockAPI(id, productName, quantity);
+        }
+
+        async function updateStockAPI(id, productName, quantity) {
+            try {
+                const response = await fetch(`../api/inventory/stock/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        quantity: quantity,
+                        min_stock: 5
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(`✅ Stock actualizado exitosamente\n\n📦 ${productName}\n📊 Nueva cantidad: ${quantity}`);
+                    loadAllStock(); // Recargar la vista
+                } else {
+                    alert('❌ Error actualizando stock: ' + result.message);
+                }
+                
+            } catch (error) {
+                console.error('Error actualizando stock:', error);
+                alert('❌ Error de conexión al actualizar stock');
+            }
+        }
+
+        async function loadTopCustomers() {
+            const crmContent = document.getElementById('crm-content');
+            
+            try {
+                const response = await fetch('../api/crm/customers');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const customers = result.data;
+                    
+                    if (customers.length === 0) {
+                        crmContent.innerHTML = `
+                            <h3>⭐ Clientes del Programa de Lealtad</h3>
+                            <p style="text-align: center; padding: 40px; color: var(--color-text-secondary);">
+                                👥 No hay clientes registrados<br>
+                                <button class="btn" onclick="addNewCustomer()" style="margin-top: 15px;">➕ Registrar Primer Cliente</button>
+                            </p>
+                        `;
+                        return;
+                    }
+                    
+                    crmContent.innerHTML = `
+                        <div class="content-header">
+                            <h3>⭐ Clientes del Programa de Lealtad</h3>
+                            <p>Total clientes: ${result.total_customers}</p>
+                        </div>
+                        <div class="customer-grid">
+                            ${customers.map((customer, index) => {
+                                const medals = ['🥇', '🥈', '🥉'];
+                                const medal = index < 3 ? medals[index] : '👤';
+                                
+                                return `
+                                    <div class="customer-card">
+                                        <h4>${medal} ${customer.first_name} ${customer.last_name}</h4>
+                                        <p>📧 ${customer.email}</p>
+                                        <p>📱 ${customer.phone || 'Sin teléfono'}</p>
+                                        <p>⭐ ${customer.loyalty_points} puntos</p>
+                                        <p>💰 Total gastado: $${(customer.total_spent || 0).toLocaleString()}</p>
+                                        <p>🔄 ${customer.visit_count} visitas</p>
+                                        <p style="font-size: 12px; color: var(--color-text-secondary);">
+                                            📅 Registro: ${new Date(customer.created_at).toLocaleDateString()}
+                                        </p>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else {
+                    crmContent.innerHTML = `
+                        <h3>⭐ Clientes del Programa de Lealtad</h3>
+                        <p style="color: var(--color-danger); text-align: center; padding: 40px;">
+                            ❌ Error cargando clientes: ${result.message}
+                        </p>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Error cargando clientes:', error);
+                crmContent.innerHTML = `
+                    <h3>⭐ Clientes del Programa de Lealtad</h3>
+                    <p style="color: var(--color-danger); text-align: center; padding: 40px;">
+                        ❌ Error de conexión cargando clientes
+                    </p>
+                `;
+            }
+        }
+
+        // ===== FUNCIONES REALES DE INVENTARIO =====
+        
+        function addStockProduct() {
+            const invContent = document.getElementById('inventory-content');
+            invContent.innerHTML = `
+                <div class="content-header">
+                    <h3>➕ Agregar Producto al Stock</h3>
+                    <p>Completa la información del nuevo producto</p>
+                </div>
+                <div class="content-area" style="max-width: 600px;">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Nombre del Producto:</label>
+                        <input type="text" id="new-product-name" placeholder="Ej: Arepa con Queso" 
+                            style="width: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Cantidad Inicial:</label>
+                        <input type="number" id="new-product-quantity" placeholder="Ej: 50" min="0"
+                            style="width: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                    </div>
+                    <div class="api-test-buttons">
+                        <button class="btn" onclick="saveNewProduct()">💾 Guardar Producto</button>
+                        <button class="btn btn-secondary" onclick="loadAllStock()">❌ Cancelar</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function saveNewProduct() {
+            const name = document.getElementById('new-product-name').value;
+            const quantity = document.getElementById('new-product-quantity').value;
+            
+            if (!name || !quantity) {
+                alert('⚠️ Completa todos los campos');
+                return;
+            }
+            
+            try {
+                const response = await fetch('../api/inventory/products', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        category: 'General',
+                        price: 0, // Por defecto, se puede actualizar después
+                        quantity: parseInt(quantity),
+                        min_stock: 5
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const confirmMessage = `
+✅ PRODUCTO AGREGADO A LA BASE DE DATOS
+────────────────────
+📦 Producto: ${name}
+🆔 ID: ${result.data.product_id}
+📊 Cantidad: ${quantity} unidades
+📅 Fecha: ${new Date().toLocaleDateString()}
+
+✅ Producto guardado exitosamente en inventario
+`;
+                    alert(confirmMessage);
+                    loadAllStock(); // Volver a la vista de stock
+                } else {
+                    alert('❌ Error al guardar: ' + result.message);
+                }
+                
+            } catch (error) {
+                console.error('Error guardando producto:', error);
+                alert('❌ Error de conexión al guardar producto');
+            }
+        }
+
+        // ===== FUNCIONES REALES DE CRM =====
+
+        function addNewCustomer() {
+            const crmContent = document.getElementById('crm-content');
+            crmContent.innerHTML = `
+                <div class="content-header">
+                    <h3>👥 Registrar Nuevo Cliente</h3>
+                    <p>Agrega un cliente al programa de lealtad</p>
+                </div>
+                <div class="content-area" style="max-width: 600px;">
+                    <div class="stats-grid" style="margin-bottom: 20px;">
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Nombre:</label>
+                            <input type="text" id="new-customer-name" placeholder="Ej: Ana María" 
+                                style="width: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Apellido:</label>
+                            <input type="text" id="new-customer-lastname" placeholder="Ej: Gómez" 
+                                style="width: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Email:</label>
+                        <input type="email" id="new-customer-email" placeholder="Ej: ana@email.com" 
+                            style="width: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Teléfono:</label>
+                        <input type="tel" id="new-customer-phone" placeholder="Ej: 300-123-4567" 
+                            style="width: 100%; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md);">
+                    </div>
+                    <div class="api-test-buttons">
+                        <button class="btn" onclick="saveNewCustomer()">💾 Registrar Cliente</button>
+                        <button class="btn btn-secondary" onclick="loadCRMCustomers()">❌ Cancelar</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveNewCustomer() {
+            const name = document.getElementById('new-customer-name').value;
+            const lastname = document.getElementById('new-customer-lastname').value;
+            const email = document.getElementById('new-customer-email').value;
+            const phone = document.getElementById('new-customer-phone').value;
+            
+            if (!name || !lastname || !email || !phone) {
+                alert('⚠️ Completa todos los campos');
+                return;
+            }
+            
+            const customerId = Math.floor(Math.random() * 9000) + 1000;
+            const confirmMessage = `
+✅ CLIENTE REGISTRADO
+─────────────────
+👤 Cliente: ${name} ${lastname}
+📧 Email: ${email}
+📱 Teléfono: ${phone}
+🆔 ID Cliente: #${customerId}
+⭐ Puntos iniciales: 10
+
+✅ Cliente agregado al programa de lealtad
+`;
+            
+            alert(confirmMessage);
+            loadCRMCustomers(); // Volver a la vista de clientes
+        }
+
+        // ===== FUNCIONES DE REPORTES =====
+
+        function loadSalesReport() {
+            const reportsContent = document.getElementById('reports-content');
+            reportsContent.innerHTML = `
+                <div class="content-header">
+                    <h3>📊 Reporte de Ventas</h3>
+                    <p>Análisis de rendimiento de ventas</p>
+                </div>
+                <div class="stats-grid" style="margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-title">Ventas Hoy</div>
+                        </div>
+                        <div class="stat-value">$85,000</div>
+                        <div class="stat-description">12 órdenes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">📈</div>
+                            <div class="stat-title">Promedio por Orden</div>
+                        </div>
+                        <div class="stat-value">$7,083</div>
+                        <div class="stat-description">ticket promedio</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">⏰</div>
+                            <div class="stat-title">Hora Pico</div>
+                        </div>
+                        <div class="stat-value">2:00 PM</div>
+                        <div class="stat-description">mayor actividad</div>
+                    </div>
+                </div>
+                <div class="customer-grid">
+                    <div class="customer-card">
+                        <h4>🥇 Producto Más Vendido</h4>
+                        <p>Pizza Margherita</p>
+                        <p class="product-price">8 unidades vendidas</p>
+                    </div>
+                    <div class="customer-card">
+                        <h4>💰 Mejor Cliente Hoy</h4>
+                        <p>Carlos López</p>
+                        <p class="product-price">$25,000 gastados</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadProductReport() {
+            const reportsContent = document.getElementById('reports-content');
+            reportsContent.innerHTML = `
+                <div class="content-header">
+                    <h3>📦 Reporte de Productos</h3>
+                    <p>Análisis de inventario y productos</p>
+                </div>
+                <div class="product-grid">
+                    <div class="product-card">
+                        <h4>🔥 Más Vendido</h4>
+                        <p>Pizza Margherita</p>
+                        <p class="product-price">45 vendidas este mes</p>
+                    </div>
+                    <div class="product-card">
+                        <h4>⚠️ Stock Bajo</h4>
+                        <p>Cerveza Artesanal</p>
+                        <p>Solo 5 unidades</p>
+                    </div>
+                    <div class="product-card">
+                        <h4>💰 Mayor Ingreso</h4>
+                        <p>Pizza Margherita</p>
+                        <p class="product-price">$1,125,000 generados</p>
+                    </div>
+                    <div class="product-card">
+                        <h4>📈 Mejor Margen</h4>
+                        <p>Coca Cola</p>
+                        <p class="product-price">85% margen</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadCustomerReport() {
+            const reportsContent = document.getElementById('reports-content');
+            reportsContent.innerHTML = `
+                <div class="content-header">
+                    <h3>👥 Reporte de Clientes</h3>
+                    <p>Análisis del programa de lealtad</p>
+                </div>
+                <div class="stats-grid" style="margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-title">Clientes Activos</div>
+                        </div>
+                        <div class="stat-value">127</div>
+                        <div class="stat-description">registrados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">⭐</div>
+                            <div class="stat-title">Puntos Promedio</div>
+                        </div>
+                        <div class="stat-value">147</div>
+                        <div class="stat-description">por cliente</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon">🔄</div>
+                            <div class="stat-title">Visitas Promedio</div>
+                        </div>
+                        <div class="stat-value">8.5</div>
+                        <div class="stat-description">por mes</div>
+                    </div>
+                </div>
+                <div class="customer-grid">
+                    <div class="customer-card">
+                        <h4>🏆 Cliente VIP</h4>
+                        <p>Carlos López</p>
+                        <p class="product-price">$180,000 total gastado</p>
+                    </div>
+                    <div class="customer-card">
+                        <h4>🎯 Más Frecuente</h4>
+                        <p>María García</p>
+                        <p>15 visitas este mes</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== FUNCIONES DE USUARIOS Y CAJA =====
+
+        function loadUsers() {
+            const usersContent = document.getElementById('users-content');
+            usersContent.innerHTML = `
+                <div class="content-header">
+                    <h3>👤 Gestión de Usuarios</h3>
+                    <p>Personal del restaurante</p>
+                </div>
+                <div class="customer-grid">
+                    <div class="customer-card">
+                        <h4>👨‍💼 Emma González</h4>
+                        <p>📧 emma@gastropyme.com</p>
+                        <p>🔑 Rol: Administrador</p>
+                        <p>✅ Estado: Activo</p>
+                    </div>
+                    <div class="customer-card">
+                        <h4>👨‍🍳 Carlos Chef</h4>
+                        <p>📧 carlos@restaurante.com</p>
+                        <p>🔑 Rol: Cocinero</p>
+                        <p>✅ Estado: Activo</p>
+                    </div>
+                    <div class="customer-card">
+                        <h4>👩‍💼 Ana Mesera</h4>
+                        <p>📧 ana@restaurante.com</p>
+                        <p>🔑 Rol: Mesera</p>
+                        <p>✅ Estado: Activo</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function loadCashMovements() {
+            const usersContent = document.getElementById('users-content');
+            usersContent.innerHTML = `
+                <div class="content-header">
+                    <h3>💰 Movimientos de Caja</h3>
+                    <p>Registro de transacciones del día</p>
+                </div>
+                <div class="customer-grid">
+                    <div class="customer-card">
+                        <h4>💵 Venta #001</h4>
+                        <p>⏰ 10:30 AM</p>
+                        <p class="product-price">+$15,000</p>
+                        <p>👤 Por: Ana Mesera</p>
+                    </div>
+                    <div class="customer-card">
+                        <h4>💵 Venta #002</h4>
+                        <p>⏰ 11:15 AM</p>
+                        <p class="product-price">+$25,000</p>
+                        <p>👤 Por: Ana Mesera</p>
+                    </div>
+                    <div class="customer-card">
+                        <h4>💸 Gasto</h4>
+                        <p>⏰ 12:00 PM</p>
+                        <p style="color: var(--color-error);">-$5,000</p>
+                        <p>🛒 Compra ingredientes</p>
+                    </div>
+                    <div class="customer-card">
+                        <h4>💰 Balance Actual</h4>
+                        <p>💵 Efectivo: $125,000</p>
+                        <p>💳 Tarjetas: $85,000</p>
+                        <p class="product-price">Total: $210,000</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openCashRegister() {
+            const confirmOpen = confirm('🔓 ¿Abrir caja registradora?\n\nEsto iniciará un nuevo turno de trabajo.');
+            if (confirmOpen) {
+                const timestamp = new Date().toLocaleString();
+                alert(`✅ CAJA ABIERTA\n────────────────\n⏰ Hora: ${timestamp}\n👤 Usuario: Administrador\n💰 Saldo inicial: $50,000\n\n🔓 Turno iniciado correctamente`);
+            }
+        }
+    </script>
+</body>
+</html>

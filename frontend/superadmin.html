@@ -463,6 +463,427 @@
         </div>
     </div>
 
+    <!-- Create Client Modal -->
+    <div id="create-client-modal" class="modal large-modal">
+        <div class="modal-overlay" id="create-client-modal-overlay"></div>
+        <div class="modal-container large">
+            <div class="modal-header">
+                <h3>🏪 Crear Nuevo Cliente Restaurante</h3>
+                <button class="modal-close" id="close-create-client-modal">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="create-client-form" class="create-client-form">
+                    <!-- Business Information -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>🏢 Información del Restaurante</h4>
+                            <p>Datos básicos del negocio</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="business_name" class="form-label">Nombre del Restaurante *</label>
+                                <input 
+                                    type="text" 
+                                    id="business_name" 
+                                    name="business_name" 
+                                    class="form-control"
+                                    placeholder="Ej: Restaurante El Dorado"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="business_type" class="form-label">Tipo de Negocio *</label>
+                                <select id="business_type" name="business_type" class="form-control" required>
+                                    <option value="">Selecciona el tipo</option>
+                                    <option value="restaurante">Restaurante</option>
+                                    <option value="cafeteria">Cafetería</option>
+                                    <option value="bar">Bar</option>
+                                    <option value="panaderia">Panadería</option>
+                                    <option value="comida_rapida">Comida Rápida</option>
+                                    <option value="food_truck">Food Truck</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="subdomain" class="form-label">Subdominio *</label>
+                                <div class="input-group">
+                                    <input 
+                                        type="text" 
+                                        id="subdomain" 
+                                        name="subdomain" 
+                                        class="form-control"
+                                        placeholder="eldorado"
+                                        required
+                                        pattern="[a-z0-9\-]+"
+                                    >
+                                    <span class="input-suffix">.gastropyme.com</span>
+                                </div>
+                                <small class="form-help">Solo letras minúsculas, números y guiones</small>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="business_description" class="form-label">Descripción</label>
+                                <textarea 
+                                    id="business_description" 
+                                    name="business_description" 
+                                    class="form-control"
+                                    rows="2"
+                                    placeholder="Describe brevemente el restaurante..."
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Owner Information -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>👤 Información del Propietario</h4>
+                            <p>Datos de contacto del propietario/administrador</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="contact_name" class="form-label">Nombre Completo *</label>
+                                <input 
+                                    type="text" 
+                                    id="contact_name" 
+                                    name="contact_name" 
+                                    class="form-control"
+                                    placeholder="Ej: Carlos Rodríguez"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="contact_email" class="form-label">Email *</label>
+                                <input 
+                                    type="email" 
+                                    id="contact_email" 
+                                    name="contact_email" 
+                                    class="form-control"
+                                    placeholder="carlos@eldorado.com"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="contact_phone" class="form-label">Teléfono *</label>
+                                <input 
+                                    type="tel" 
+                                    id="contact_phone" 
+                                    name="contact_phone" 
+                                    class="form-control"
+                                    placeholder="+57 300 123 4567"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="contact_document" class="form-label">Documento de Identidad</label>
+                                <input 
+                                    type="text" 
+                                    id="contact_document" 
+                                    name="contact_document" 
+                                    class="form-control"
+                                    placeholder="CC 12345678"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Information -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>📍 Ubicación del Restaurante</h4>
+                            <p>Dirección física del establecimiento</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="address" class="form-label">Dirección Completa *</label>
+                                <input 
+                                    type="text" 
+                                    id="address" 
+                                    name="address" 
+                                    class="form-control"
+                                    placeholder="Calle 123 #45-67, Centro"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="city" class="form-label">Ciudad *</label>
+                                <input 
+                                    type="text" 
+                                    id="city" 
+                                    name="city" 
+                                    class="form-control"
+                                    placeholder="Bogotá"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="department" class="form-label">Departamento *</label>
+                                <select id="department" name="department" class="form-control" required>
+                                    <option value="">Selecciona departamento</option>
+                                    <option value="cundinamarca">Cundinamarca</option>
+                                    <option value="antioquia">Antioquia</option>
+                                    <option value="valle">Valle del Cauca</option>
+                                    <option value="atlantico">Atlántico</option>
+                                    <option value="santander">Santander</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="postal_code" class="form-label">Código Postal</label>
+                                <input 
+                                    type="text" 
+                                    id="postal_code" 
+                                    name="postal_code" 
+                                    class="form-control"
+                                    placeholder="110111"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plan Selection -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>💼 Plan de Suscripción</h4>
+                            <p>Selecciona el plan que mejor se adapte al restaurante</p>
+                        </div>
+                        <div class="plan-selection">
+                            <div class="plan-option" data-plan="basic">
+                                <input type="radio" id="plan_basic" name="plan_type" value="basic" required>
+                                <label for="plan_basic" class="plan-card">
+                                    <div class="plan-header">
+                                        <h5>Plan Básico</h5>
+                                        <div class="plan-price">$99.000<span>/mes</span></div>
+                                    </div>
+                                    <div class="plan-features">
+                                        <div class="feature">✅ Hasta 5 mesas</div>
+                                        <div class="feature">✅ POS básico</div>
+                                        <div class="feature">✅ Inventario simple</div>
+                                        <div class="feature">✅ Reportes básicos</div>
+                                        <div class="feature">❌ IA Predictiva</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="plan-option" data-plan="emprendedor">
+                                <input type="radio" id="plan_emprendedor" name="plan_type" value="emprendedor" required>
+                                <label for="plan_emprendedor" class="plan-card popular">
+                                    <div class="plan-badge">Más Popular</div>
+                                    <div class="plan-header">
+                                        <h5>Plan Emprendedor</h5>
+                                        <div class="plan-price">$135.000<span>/mes</span></div>
+                                    </div>
+                                    <div class="plan-features">
+                                        <div class="feature">✅ Hasta 20 mesas</div>
+                                        <div class="feature">✅ POS avanzado</div>
+                                        <div class="feature">✅ Inventario completo</div>
+                                        <div class="feature">✅ CRM básico</div>
+                                        <div class="feature">✅ Reportes avanzados</div>
+                                        <div class="feature">❌ IA Predictiva</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="plan-option" data-plan="profesional">
+                                <input type="radio" id="plan_profesional" name="plan_type" value="profesional" required>
+                                <label for="plan_profesional" class="plan-card premium">
+                                    <div class="plan-badge">Premium</div>
+                                    <div class="plan-header">
+                                        <h5>Plan Profesional</h5>
+                                        <div class="plan-price">$229.000<span>/mes</span></div>
+                                    </div>
+                                    <div class="plan-features">
+                                        <div class="feature">✅ Mesas ilimitadas</div>
+                                        <div class="feature">✅ POS profesional</div>
+                                        <div class="feature">✅ Inventario IA</div>
+                                        <div class="feature">✅ CRM avanzado</div>
+                                        <div class="feature">✅ Dashboard Intelligence</div>
+                                        <div class="feature">✅ IA Predictiva completa</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module Selection -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>🧩 Módulos a Activar</h4>
+                            <p>Selecciona los módulos que se activarán inicialmente</p>
+                        </div>
+                        <div class="modules-selection" id="modules-selection">
+                            <div class="loading">Cargando módulos disponibles...</div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Customization -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>🎨 Personalización Visual</h4>
+                            <p>Configura la apariencia del dashboard</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="primary_color" class="form-label">Color Primario *</label>
+                                <div class="color-picker-group">
+                                    <input 
+                                        type="color" 
+                                        id="primary_color" 
+                                        name="primary_color" 
+                                        class="form-control color-input"
+                                        value="#4ECDC4"
+                                        required
+                                    >
+                                    <input 
+                                        type="text" 
+                                        class="form-control color-text"
+                                        value="#4ECDC4"
+                                        readonly
+                                    >
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="secondary_color" class="form-label">Color Secundario *</label>
+                                <div class="color-picker-group">
+                                    <input 
+                                        type="color" 
+                                        id="secondary_color" 
+                                        name="secondary_color" 
+                                        class="form-control color-input"
+                                        value="#45B7D1"
+                                        required
+                                    >
+                                    <input 
+                                        type="text" 
+                                        class="form-control color-text"
+                                        value="#45B7D1"
+                                        readonly
+                                    >
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="logo_file" class="form-label">Logo del Restaurante</label>
+                                <input 
+                                    type="file" 
+                                    id="logo_file" 
+                                    name="logo_file" 
+                                    class="form-control file-input"
+                                    accept="image/*"
+                                >
+                                <small class="form-help">Formatos: JPG, PNG, SVG. Tamaño máximo: 512KB</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="theme_style" class="form-label">Estilo del Tema</label>
+                                <select id="theme_style" name="theme_style" class="form-control">
+                                    <option value="modern">Moderno (por defecto)</option>
+                                    <option value="classic">Clásico</option>
+                                    <option value="dark">Oscuro</option>
+                                    <option value="colorful">Colorido</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Access Configuration -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>🔐 Configuración de Acceso</h4>
+                            <p>Datos de acceso inicial del administrador</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="auto_generate_password" name="auto_generate_password" checked>
+                                    <span class="checkmark"></span>
+                                    Generar contraseña automáticamente y enviar por email
+                                </label>
+                            </div>
+                            <div class="form-group manual-password hidden">
+                                <label for="admin_password" class="form-label">Contraseña Manual</label>
+                                <input 
+                                    type="password" 
+                                    id="admin_password" 
+                                    name="admin_password" 
+                                    class="form-control"
+                                    placeholder="Mínimo 8 caracteres"
+                                    minlength="8"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="trial_days" class="form-label">Días de Prueba Gratis</label>
+                                <select id="trial_days" name="trial_days" class="form-control">
+                                    <option value="0">Sin prueba - Activar inmediatamente</option>
+                                    <option value="7">7 días</option>
+                                    <option value="15" selected>15 días (recomendado)</option>
+                                    <option value="30">30 días</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="send_welcome_email" name="send_welcome_email" checked>
+                                    <span class="checkmark"></span>
+                                    Enviar email de bienvenida con instrucciones
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Options -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>⚙️ Opciones Adicionales</h4>
+                            <p>Configuraciones extras del sistema</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="timezone" class="form-label">Zona Horaria</label>
+                                <select id="timezone" name="timezone" class="form-control">
+                                    <option value="America/Bogota" selected>Colombia (GMT-5)</option>
+                                    <option value="America/Mexico_City">México (GMT-6)</option>
+                                    <option value="America/New_York">Estados Unidos - Este (GMT-5)</option>
+                                    <option value="America/Los_Angeles">Estados Unidos - Oeste (GMT-8)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="currency" class="form-label">Moneda</label>
+                                <select id="currency" name="currency" class="form-control">
+                                    <option value="COP" selected>Peso Colombiano (COP)</option>
+                                    <option value="USD">Dólar Estadounidense (USD)</option>
+                                    <option value="MXN">Peso Mexicano (MXN)</option>
+                                    <option value="EUR">Euro (EUR)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="language" class="form-label">Idioma</label>
+                                <select id="language" name="language" class="form-control">
+                                    <option value="es" selected>Español</option>
+                                    <option value="en">English</option>
+                                    <option value="pt">Português</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="notes" class="form-label">Notas Internas</label>
+                                <textarea 
+                                    id="notes" 
+                                    name="notes" 
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="Notas adicionales sobre este cliente..."
+                                ></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="cancel-create-client">Cancelar</button>
+                <button type="submit" form="create-client-form" class="btn btn--primary" id="submit-create-client">
+                    <span class="btn-text">🚀 Crear Cliente y Configurar Dashboard</span>
+                    <span class="btn-spinner hidden">🔄</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div id="toast-container" class="toast-container"></div>
 

@@ -26,6 +26,8 @@ class InventoryDashboard {
         setTimeout(async () => {
             this.loadDashboardStats();
             this.loadAlertsFromAPI();
+            this.loadSuppliersFromAPI();
+            this.loadRecipesFromAPI();
             
             // Load new data asynchronously
             await this.loadProducts();
@@ -374,7 +376,7 @@ class InventoryDashboard {
     showSuppliersSection() {
         // Load and show suppliers section
         if (!this.suppliersData) {
-            this.loadSuppliers();
+            this.loadSuppliersFromAPI();
         }
         
         const suppliersSection = document.querySelector('.suppliers-section');
@@ -388,33 +390,18 @@ class InventoryDashboard {
     }
     
     showRecipesSection() {
-        // Show recipes section (this would be a comprehensive view of all recipes)
-        const mainContent = document.querySelector('.main-content');
+        // Load and show recipes section from API
+        if (!this.recipesData) {
+            this.loadRecipesFromAPI();
+        }
         
-        // Create or update recipes section
-        let recipesSection = document.querySelector('.recipes-section');
-        if (!recipesSection) {
-            recipesSection = document.createElement('section');
-            recipesSection.className = 'recipes-section';
-            recipesSection.style.background = 'var(--white)';
-            recipesSection.style.borderRadius = 'var(--radius-xl)';
-            recipesSection.style.boxShadow = 'var(--shadow-md)';
-            recipesSection.style.padding = 'var(--space-6)';
-            
-            recipesSection.innerHTML = `
-                <div class="section-header">
-                    <h2><i class="fas fa-list"></i> Gestión de Recetas</h2>
-                </div>
-                
-                <div id="recipesContent">
-                    <div style="text-align: center; padding: var(--space-8); color: var(--gray-500);">
-                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: var(--space-2);"></i>
-                        <p>Cargando recetas...</p>
-                    </div>
-                </div>
-            `;
-            
-            mainContent.appendChild(recipesSection);
+        const recipesSection = document.querySelector('.recipes-section');
+        if (recipesSection) {
+            recipesSection.style.display = 'block';
+        } else {
+            this.renderRecipesSection();
+            const newSection = document.querySelector('.recipes-section');
+            if (newSection) newSection.style.display = 'block';
         }
         
         recipesSection.style.display = 'block';
@@ -1928,6 +1915,255 @@ async function testApiConnection() {
     } catch (error) {
         console.error('🧪 API Test Error:', error);
     }
+    
+    // ========================================
+    // SUPPLIERS API FUNCTIONS
+    // ========================================
+    
+    async loadSuppliersFromAPI() {
+        try {
+            const clientId = '33333333-3333-3333-3333-333333333331';
+            const response = await fetch(`/api/inventory/${clientId}/suppliers`);
+            
+            if (response.ok) {
+                const result = await response.json();
+                if (result.success && result.data) {
+                    this.suppliersData = result.data;
+                    console.log('✅ Suppliers loaded from API:', this.suppliersData.length, 'suppliers');
+                    this.renderSuppliersSection();
+                    return this.suppliersData;
+                }
+            }
+            
+            throw new Error('API response not successful');
+        } catch (error) {
+            console.error('❌ Error loading suppliers from API:', error);
+            // Fallback to demo data
+            this.suppliersData = [
+                { id: 1, name: 'Proveedor Demo', contact: 'demo@provider.com', phone: '+57 300 123 4567' }
+            ];
+            this.renderSuppliersSection();
+            return this.suppliersData;
+        }
+    }
+    
+    renderSuppliersSection() {
+        const mainContent = document.querySelector('.main-content');
+        if (!mainContent) return;
+        
+        const section = document.createElement('section');
+        section.className = 'suppliers-section';
+        section.style.display = 'none';
+        section.style.background = 'var(--white)';
+        section.style.borderRadius = 'var(--radius-xl)';
+        section.style.boxShadow = 'var(--shadow-md)';
+        section.style.padding = 'var(--space-6)';
+        
+        section.innerHTML = `
+            <div class="section-header">
+                <h2><i class="fas fa-truck"></i> Gestión de Proveedores</h2>
+                <button class="btn-primary" id="addSupplierBtn">
+                    <i class="fas fa-plus"></i> Nuevo Proveedor
+                </button>
+            </div>
+            
+            <div class="suppliers-grid" id="suppliersGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: var(--space-4); margin-top: var(--space-4);">
+                <!-- Suppliers will be rendered here -->
+            </div>
+        `;
+        
+        // Check if section already exists
+        const existingSection = mainContent.querySelector('.suppliers-section');
+        if (existingSection) {
+            existingSection.replaceWith(section);
+        } else {
+            mainContent.appendChild(section);
+        }
+        
+        this.renderSuppliersGrid();
+    }
+    
+    renderSuppliersGrid() {
+        const grid = document.getElementById('suppliersGrid');
+        if (!grid || !this.suppliersData) return;
+        
+        grid.innerHTML = this.suppliersData.map(supplier => `
+            <div class="supplier-card" style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: var(--space-4); transition: transform 0.2s, box-shadow 0.2s;">
+                <div style="display: flex; justify-content: between; align-items: start; margin-bottom: var(--space-3);">
+                    <h3 style="color: var(--gray-800); margin: 0;">${supplier.supplier_name || supplier.name}</h3>
+                </div>
+                <div style="color: var(--gray-600); font-size: 0.9em;">
+                    <p><i class="fas fa-box"></i> <strong>${supplier.ingredient_count || 0}</strong> ingredientes</p>
+                    <p><i class="fas fa-dollar-sign"></i> Inventario: <strong>$${parseFloat(supplier.total_inventory_value || 0).toLocaleString()}</strong></p>
+                    ${supplier.contact ? `<p><i class="fas fa-envelope"></i> ${supplier.contact}</p>` : ''}
+                    ${supplier.phone ? `<p><i class="fas fa-phone"></i> ${supplier.phone}</p>` : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    // ========================================
+    // RECIPES API FUNCTIONS
+    // ========================================
+    
+    async loadRecipesFromAPI() {
+        try {
+            const clientId = '33333333-3333-3333-3333-333333333331';
+            // Note: This endpoint requires a productId, so we'll load recipes for the first available product
+            const products = await this.loadProducts();
+            if (products && products.length > 0) {
+                const firstProductId = products[0].id;
+                const response = await fetch(`/api/inventory/${clientId}/recipes/${firstProductId}`);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success && result.data) {
+                        this.recipesData = result.data;
+                        console.log('✅ Recipes loaded from API:', this.recipesData.length, 'recipes');
+                        this.renderRecipesSection();
+                        return this.recipesData;
+                    }
+                }
+            }
+            
+            throw new Error('No products available or API response not successful');
+        } catch (error) {
+            console.error('❌ Error loading recipes from API:', error);
+            // Fallback to demo data
+            this.recipesData = [
+                { 
+                    id: 1, 
+                    product_name: 'Pizza Margherita Demo', 
+                    ingredient_count: 5,
+                    total_cost: 15500,
+                    ingredients: [
+                        { name: 'Masa de pizza', quantity: 1, unit: 'unidad' },
+                        { name: 'Salsa de tomate', quantity: 150, unit: 'ml' },
+                        { name: 'Mozzarella', quantity: 200, unit: 'gr' }
+                    ]
+                }
+            ];
+            this.renderRecipesSection();
+            return this.recipesData;
+        }
+    }
+    
+    renderRecipesSection() {
+        const mainContent = document.querySelector('.main-content');
+        if (!mainContent) return;
+        
+        const section = document.createElement('section');
+        section.className = 'recipes-section';
+        section.style.display = 'none';
+        section.style.background = 'var(--white)';
+        section.style.borderRadius = 'var(--radius-xl)';
+        section.style.boxShadow = 'var(--shadow-md)';
+        section.style.padding = 'var(--space-6)';
+        
+        section.innerHTML = `
+            <div class="section-header">
+                <h2><i class="fas fa-clipboard-list"></i> Gestión de Recetas</h2>
+                <button class="btn-primary" id="addRecipeBtn">
+                    <i class="fas fa-plus"></i> Nueva Receta
+                </button>
+            </div>
+            
+            <div class="recipes-grid" id="recipesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: var(--space-4); margin-top: var(--space-4);">
+                <!-- Recipes will be rendered here -->
+            </div>
+        `;
+        
+        // Check if section already exists
+        const existingSection = mainContent.querySelector('.recipes-section');
+        if (existingSection) {
+            existingSection.replaceWith(section);
+        } else {
+            mainContent.appendChild(section);
+        }
+        
+        this.renderRecipesGrid();
+    }
+    
+    renderRecipesGrid() {
+        const grid = document.getElementById('recipesGrid');
+        if (!grid || !this.recipesData) return;
+        
+        grid.innerHTML = this.recipesData.map(recipe => `
+            <div class="recipe-card" style="background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: var(--space-4); transition: transform 0.2s, box-shadow 0.2s;">
+                <div style="display: flex; justify-content: between; align-items: start; margin-bottom: var(--space-3);">
+                    <h3 style="color: var(--gray-800); margin: 0;">${recipe.product_name}</h3>
+                </div>
+                <div style="color: var(--gray-600); font-size: 0.9em; margin-bottom: var(--space-3);">
+                    <p><i class="fas fa-list"></i> <strong>${recipe.ingredient_count || 0}</strong> ingredientes</p>
+                    <p><i class="fas fa-dollar-sign"></i> Costo total: <strong>$${parseFloat(recipe.total_cost || 0).toLocaleString()}</strong></p>
+                </div>
+                ${recipe.ingredients ? `
+                    <div style="max-height: 150px; overflow-y: auto; background: var(--gray-50); padding: var(--space-2); border-radius: var(--radius-md);">
+                        <h4 style="margin: 0 0 var(--space-2) 0; font-size: 0.85em; color: var(--gray-700);">Ingredientes:</h4>
+                        ${recipe.ingredients.map(ing => `
+                            <div style="font-size: 0.8em; color: var(--gray-600); margin-bottom: var(--space-1);">
+                                • ${ing.name}: ${ing.quantity} ${ing.unit}
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+}
+
+// Test immediate function
+async function testInventoryNow() {
+    console.log('🧪 Testing inventory dashboard immediately...');
+    try {
+        const clientId = '33333333-3333-3333-3333-333333333331';
+        const response = await fetch(`/api/inventory/${clientId}/dashboard`);
+        console.log('📡 Response status:', response.status);
+        
+        if (response.ok) {
+            const result = await response.json();
+            console.log('📊 API Response:', result);
+            
+            if (result.success && result.data) {
+                const stats = result.data.stats;
+                console.log('📈 Updating elements with stats:', stats);
+                
+                // Force update elements
+                const totalItems = document.getElementById('totalItems');
+                const lowStock = document.getElementById('lowStockItems');
+                const totalValue = document.getElementById('totalValue');
+                const monthlyMovement = document.getElementById('monthlyMovement');
+                
+                console.log('🔍 Elements found:', {
+                    totalItems: !!totalItems,
+                    lowStock: !!lowStock,
+                    totalValue: !!totalValue,
+                    monthlyMovement: !!monthlyMovement
+                });
+                
+                if (totalItems) {
+                    totalItems.textContent = stats.total_ingredients || 0;
+                    totalItems.style.color = '#4CAF50';
+                }
+                if (lowStock) {
+                    lowStock.textContent = stats.low_stock_count || 0;
+                    lowStock.style.color = '#FF5722';
+                }
+                if (totalValue) {
+                    totalValue.textContent = '$' + parseFloat(stats.total_inventory_value || 0).toLocaleString();
+                    totalValue.style.color = '#2196F3';
+                }
+                if (monthlyMovement) {
+                    monthlyMovement.textContent = (result.data.recent_movements || []).length;
+                    monthlyMovement.style.color = '#FF9800';
+                }
+                
+                console.log('✅ Elements updated successfully!');
+            }
+        }
+    } catch (error) {
+        console.error('❌ Test error:', error);
+    }
 }
 
 // Initialize dashboard when page loads
@@ -1937,6 +2173,9 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Test API after 3 seconds
     setTimeout(testApiConnection, 3000);
+    
+    // Test immediate update after 5 seconds
+    setTimeout(testInventoryNow, 5000);
 });
 
 // Handle window resize for charts

@@ -88,7 +88,9 @@ class CashSystem {
             console.log('💰 Loading cash system data...');
             
             // Load cash status (includes session and sales data)
-            const statusResponse = await fetch(`/api/cash/${this.clientId}/status`);
+            const statusResponse = await fetch(`/api/cash/${this.clientId}/status`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             
             if (statusResponse.ok) {
                 const statusResult = await statusResponse.json();
@@ -125,7 +127,9 @@ class CashSystem {
             // Load today's movements if there's an active session
             if (this.currentSession.isOpen && this.currentSession.sessionId) {
                 const today = new Date().toISOString().split('T')[0];
-                const movementsResponse = await fetch(`/api/cash/${this.clientId}/movements?date=${today}`);
+                const movementsResponse = await fetch(`/api/cash/${this.clientId}/movements?date=${today}`, {
+                    headers: { 'X-Client-ID': 'pergola' }
+                });
                 
                 if (movementsResponse.ok) {
                     const movementsResult = await movementsResponse.json();
@@ -730,6 +734,7 @@ class CashSystem {
             const response = await fetch(`/api/cash/${this.clientId}/open`, {
                 method: 'POST',
                 headers: {
+                    'X-Client-ID': 'pergola',
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
@@ -786,6 +791,7 @@ class CashSystem {
             const response = await fetch(`/api/cash/${this.clientId}/close`, {
                 method: 'POST',
                 headers: {
+                    'X-Client-ID': 'pergola',
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
@@ -880,6 +886,7 @@ class CashSystem {
                 const movementResponse = await fetch(`/api/cash/${this.clientId}/movement`, {
                     method: 'POST',
                     headers: {
+                        'X-Client-ID': 'pergola',
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({

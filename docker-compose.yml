@@ -22,6 +22,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./backend:/app
+      - ./frontend:/app/frontend:ro
     environment:
       - DATABASE_URL=postgres://admin:admin@db:5432/restaurante_db
     expose:

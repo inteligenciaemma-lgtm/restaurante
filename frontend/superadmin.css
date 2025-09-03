@@ -1205,6 +1205,355 @@ input:checked + .toggle-slider:before {
 }
 
 /* =====================================================
+   CREATE CLIENT MODAL STYLES
+   ===================================================== */
+
+.large-modal .modal-container {
+  max-width: 90vw;
+  width: 1000px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.large-modal .modal-container.large {
+  width: 1200px;
+}
+
+.create-client-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.form-section {
+  border-bottom: 1px solid var(--color-card-border);
+  padding-bottom: var(--space-24);
+}
+
+.form-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.section-header h4 {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--space-8) 0;
+}
+
+.section-header p {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-16) 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-20);
+  align-items: start;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  display: block;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  margin-bottom: var(--space-8);
+}
+
+.form-control {
+  width: 100%;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.form-help {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  margin-top: var(--space-4);
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+}
+
+.input-group .form-control {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: none;
+}
+
+.input-suffix {
+  background-color: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-left: none;
+  border-top-right-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  padding: var(--space-12) var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* Plan Selection */
+.plan-selection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-20);
+  margin-top: var(--space-16);
+}
+
+.plan-option input[type="radio"] {
+  display: none;
+}
+
+.plan-card {
+  display: block;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-20);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.plan-card:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.plan-card.popular::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+}
+
+.plan-card.premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ffd700, #ffed4e);
+}
+
+.plan-option input[type="radio"]:checked + .plan-card {
+  border-color: var(--color-primary);
+  background-color: rgba(76, 175, 80, 0.05);
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.plan-badge {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  background: var(--color-primary);
+  color: white;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.plan-card.premium .plan-badge {
+  background: #ffd700;
+  color: #000;
+}
+
+.plan-header h5 {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--space-8) 0;
+}
+
+.plan-price {
+  color: var(--color-primary);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-16);
+}
+
+.plan-price span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+}
+
+.plan-features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.plan-features .feature {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* Module Selection */
+.modules-selection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+}
+
+.module-selection-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-16);
+  transition: all 0.2s ease;
+}
+
+.module-selection-item:hover {
+  border-color: var(--color-primary);
+  background-color: rgba(76, 175, 80, 0.02);
+}
+
+.module-selection-item .checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  cursor: pointer;
+  margin: 0;
+}
+
+.module-info {
+  flex: 1;
+}
+
+.module-name {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  margin-bottom: var(--space-4);
+}
+
+.module-description {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
+/* Color Picker */
+.color-picker-group {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.color-input {
+  width: 60px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.color-text {
+  flex: 1;
+  font-family: monospace;
+  text-transform: uppercase;
+}
+
+.file-input {
+  padding: var(--space-8);
+}
+
+.file-input::-webkit-file-upload-button {
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  margin-right: var(--space-8);
+}
+
+/* Checkbox Styles for Create Client */
+.create-client-form .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+.create-client-form .checkbox-label input[type="checkbox"] {
+  display: none;
+}
+
+.create-client-form .checkmark {
+  width: 18px;
+  height: 18px;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  position: relative;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.create-client-form .checkbox-label input[type="checkbox"]:checked + .checkmark {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.create-client-form .checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Manual Password Field */
+.manual-password.hidden {
+  display: none;
+}
+
+/* =====================================================
    RESPONSIVE DESIGN
    ===================================================== */
 
@@ -1289,5 +1638,29 @@ input:checked + .toggle-slider:before {
   
   .toast {
     min-width: auto;
+  }
+  
+  /* Create Client Modal Responsive */
+  .large-modal .modal-container {
+    max-width: 95vw;
+    width: 95vw;
+    margin: var(--space-16);
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .plan-selection {
+    grid-template-columns: 1fr;
+  }
+  
+  .modules-selection {
+    grid-template-columns: 1fr;
+  }
+  
+  .color-picker-group {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

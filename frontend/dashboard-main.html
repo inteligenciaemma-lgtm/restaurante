@@ -553,5 +553,259 @@
         // Hacer disponible globalmente para otros scripts
         window.dashboardNotifications = dashboardNotifications;
     </script>
+
+    <!-- Modal de Login -->
+    <div id="login-modal" class="login-modal" style="display: flex;">
+        <div class="login-modal-container">
+            <div class="login-header">
+                <h3>🔐 Acceso a GastroPyme</h3>
+                <p>Ingresa tus credenciales para continuar</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="login-email">📧 Email</label>
+                    <input type="email" id="login-email" name="email" required placeholder="tu@restaurante.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">🔑 Contraseña</label>
+                    <input type="password" id="login-password" name="password" required placeholder="••••••••">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-login">Iniciar Sesión</button>
+                </div>
+                <div id="login-error" class="login-error hidden"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de autenticación
+        class AuthSystem {
+            constructor() {
+                this.token = localStorage.getItem('auth_token');
+                this.user = this.token ? JSON.parse(localStorage.getItem('user_data') || '{}') : null;
+                this.init();
+            }
+
+            init() {
+                console.log('🔐 Iniciando sistema de autenticación...');
+                console.log('Token:', this.token ? 'Presente' : 'No encontrado');
+                console.log('Usuario:', this.user);
+                
+                if (!this.isAuthenticated()) {
+                    console.log('❌ No autenticado - Mostrando login');
+                    this.showLoginModal();
+                    this.blockDashboard();
+                } else {
+                    console.log('✅ Autenticado - Ocultando login');
+                    this.updateUserInfo();
+                    this.hideLoginModal();
+                    this.unblockDashboard();
+                }
+                this.setupLoginForm();
+            }
+
+            isAuthenticated() {
+                return this.token && this.user && this.user.email;
+            }
+
+            showLoginModal() {
+                document.getElementById('login-modal').style.display = 'flex';
+            }
+
+            hideLoginModal() {
+                document.getElementById('login-modal').style.display = 'none';
+            }
+
+            blockDashboard() {
+                document.querySelector('.dashboard-container').style.filter = 'blur(5px)';
+                document.querySelector('.dashboard-container').style.pointerEvents = 'none';
+            }
+
+            unblockDashboard() {
+                document.querySelector('.dashboard-container').style.filter = 'none';
+                document.querySelector('.dashboard-container').style.pointerEvents = 'auto';
+            }
+
+            setupLoginForm() {
+                const form = document.getElementById('login-form');
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await this.handleLogin(e);
+                });
+            }
+
+            async handleLogin(event) {
+                const formData = new FormData(event.target);
+                const email = formData.get('email');
+                const password = formData.get('password');
+
+                try {
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.token = data.data.token;
+                        this.user = data.data.user;
+                        
+                        localStorage.setItem('auth_token', this.token);
+                        localStorage.setItem('user_data', JSON.stringify(this.user));
+                        
+                        this.updateUserInfo();
+                        this.hideLoginModal();
+                        this.unblockDashboard();
+                        this.hideError();
+                        
+                        console.log('✅ Login exitoso para:', this.user.email);
+                        
+                        // Recargar datos del dashboard
+                        if (window.dashboard) {
+                            await window.dashboard.loadInitialData();
+                        }
+                    } else {
+                        this.showError(data.message || 'Error de autenticación');
+                    }
+                } catch (error) {
+                    console.error('Error en login:', error);
+                    this.showError('Error de conexión. Intenta nuevamente.');
+                }
+            }
+
+            updateUserInfo() {
+                if (this.user) {
+                    document.querySelector('.user-name').textContent = this.user.business_name || this.user.email;
+                    document.querySelector('.user-role').textContent = this.user.role === 'client_admin' ? 'Administrador' : 'Usuario';
+                    document.getElementById('restaurant-name').textContent = this.user.business_name || 'Restaurante';
+                }
+            }
+
+            showError(message) {
+                const errorDiv = document.getElementById('login-error');
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('hidden');
+            }
+
+            hideError() {
+                const errorDiv = document.getElementById('login-error');
+                errorDiv.classList.add('hidden');
+            }
+
+            logout() {
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('user_data');
+                location.reload();
+            }
+        }
+
+        // Inicializar sistema de autenticación cuando la página esté cargada
+        document.addEventListener('DOMContentLoaded', function() {
+            const auth = new AuthSystem();
+            window.auth = auth;
+        });
+    </script>
+
+    <style>
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .login-modal-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 400px;
+            max-width: 90vw;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h3 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .login-header p {
+            margin: 0;
+            color: #666;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #3730a3;
+        }
+
+        .login-error {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            color: #dc2626;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
 </body>
 </html>

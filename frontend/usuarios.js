@@ -48,7 +48,9 @@ class UsersManager {
             
             // Force load users
             try {
-                const response = await fetch('/api/users/' + self.clientId);
+                const response = await fetch('/api/users/' + self.clientId, {
+                    headers: { 'X-Client-ID': 'pergola' }
+                });
                 if (response.ok) {
                     const result = await response.json();
                     if (result.success && result.data) {
@@ -97,7 +99,9 @@ class UsersManager {
     
     async forceUpdateStats() {
         try {
-            const response = await fetch(`/api/users/${this.clientId}/stats`);
+            const response = await fetch(`/api/users/${this.clientId}/stats`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             if (response.ok) {
                 const result = await response.json();
                 if (result.success && result.data) {
@@ -116,7 +120,9 @@ class UsersManager {
     
     async forceLoadUsers() {
         try {
-            const response = await fetch(`/api/users/${this.clientId}`);
+            const response = await fetch(`/api/users/${this.clientId}`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             if (response.ok) {
                 const result = await response.json();
                 if (result.success && result.data) {
@@ -206,7 +212,9 @@ class UsersManager {
     async loadUsers() {
         try {
             console.log('🌐 Fetching users from:', `/api/users/${this.clientId}`);
-            const response = await fetch(`/api/users/${this.clientId}`);
+            const response = await fetch(`/api/users/${this.clientId}`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             console.log('📡 Response status:', response.status, response.statusText);
             
             if (response.ok) {
@@ -231,7 +239,9 @@ class UsersManager {
     async loadUserStats() {
         try {
             console.log('📊 Fetching stats from:', `/api/users/${this.clientId}/stats`);
-            const response = await fetch(`/api/users/${this.clientId}/stats`);
+            const response = await fetch(`/api/users/${this.clientId}/stats`, {
+                headers: { 'X-Client-ID': 'pergola' }
+            });
             console.log('📡 Stats response:', response.status, response.statusText);
             
             if (response.ok) {
@@ -695,14 +705,20 @@ class UsersManager {
                 // Update user
                 response = await fetch(`/api/users/${this.clientId}/${this.currentEditingUser.id}`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Client-ID': 'pergola'
+                    },
                     body: JSON.stringify(userData)
                 });
             } else {
                 // Create user
                 response = await fetch(`/api/users/${this.clientId}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Client-ID': 'pergola'
+                    },
                     body: JSON.stringify(userData)
                 });
             }
@@ -757,7 +773,10 @@ class UsersManager {
             
             const response = await fetch(`/api/users/${this.clientId}/${this.currentEditingUser.id}/password`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-Client-ID': 'pergola'
+                },
                 body: JSON.stringify({ newPassword })
             });
             
@@ -789,7 +808,8 @@ class UsersManager {
         
         try {
             const response = await fetch(`/api/users/${this.clientId}/${userId}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: { 'X-Client-ID': 'pergola' }
             });
             
             if (response.ok) {
@@ -866,7 +886,9 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('🚀 DOM loaded, initializing Users Manager...');
     
     // Simple direct approach - update stats immediately
-    fetch('/api/users/33333333-3333-3333-3333-333333333331/stats')
+    fetch('/api/users/33333333-3333-3333-3333-333333333331/stats', {
+        headers: { 'X-Client-ID': 'pergola' }
+    })
         .then(response => response.json())
         .then(result => {
             if (result.success) {
@@ -878,7 +900,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     
     // Load users in table immediately  
-    fetch('/api/users/33333333-3333-3333-3333-333333333331')
+    fetch('/api/users/33333333-3333-3333-3333-333333333331', {
+        headers: { 'X-Client-ID': 'pergola' }
+    })
         .then(response => response.json())
         .then(result => {
             if (result.success && result.data) {

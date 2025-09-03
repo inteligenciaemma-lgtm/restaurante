@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: #4CAF50;
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .module-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .module-card:hover {
+            background: #e8f5e8;
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+        }
+        .content-area {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            min-height: 200px;
+        }
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Test Dashboard - Restaurante Emma Final</h1>
+            <p>Sistema multitenant funcionando</p>
+        </div>
+
+        <div class="modules">
+            <div class="module-card" onclick="loadModule('pos')">
+                <h3>💳 Punto de Venta</h3>
+                <p>Gestión de ventas</p>
+            </div>
+            <div class="module-card" onclick="loadModule('inventory')">
+                <h3>📦 Inventario</h3>
+                <p>Control de stock</p>
+            </div>
+            <div class="module-card" onclick="loadModule('crm')">
+                <h3>❤️ CRM</h3>
+                <p>Gestión de clientes</p>
+            </div>
+        </div>
+
+        <div class="content-area" id="content-area">
+            <h3>Selecciona un módulo para ver el contenido</h3>
+            <button class="btn" onclick="testAPI()">Probar APIs</button>
+        </div>
+
+        <div class="content-area" id="api-results">
+            <h4>Resultados de API:</h4>
+            <pre id="api-output">Haz clic en "Probar APIs" para ver los resultados</pre>
+        </div>
+    </div>
+
+    <script>
+        function loadModule(module) {
+            const contentArea = document.getElementById('content-area');
+            
+            switch(module) {
+                case 'pos':
+                    contentArea.innerHTML = `
+                        <h3>💳 Módulo Punto de Venta</h3>
+                        <p>Este es el módulo de POS funcional.</p>
+                        <button class="btn" onclick="loadPOSData()">Cargar Datos POS</button>
+                        <div id="pos-data"></div>
+                    `;
+                    break;
+                case 'inventory':
+                    contentArea.innerHTML = `
+                        <h3>📦 Módulo Inventario</h3>
+                        <p>Este es el módulo de inventario funcional.</p>
+                        <button class="btn" onclick="loadInventoryData()">Cargar Stock</button>
+                        <div id="inventory-data"></div>
+                    `;
+                    break;
+                case 'crm':
+                    contentArea.innerHTML = `
+                        <h3>❤️ Módulo CRM</h3>
+                        <p>Este es el módulo CRM funcional.</p>
+                        <button class="btn" onclick="loadCRMData()">Cargar Clientes</button>
+                        <div id="crm-data"></div>
+                    `;
+                    break;
+            }
+        }
+
+        async function testAPI() {
+            const output = document.getElementById('api-output');
+            output.textContent = 'Cargando APIs...';
+            
+            try {
+                // Test todas las APIs
+                const [clientInfo, modules, products, customers] = await Promise.all([
+                    fetch('api/client/info').then(r => r.json()),
+                    fetch('api/client/modules').then(r => r.json()),
+                    fetch('api/pos/products').then(r => r.json()),
+                    fetch('api/crm/customers').then(r => r.json())
+                ]);
+                
+                const results = {
+                    clientInfo,
+                    modules,
+                    products,
+                    customers
+                };
+                
+                output.textContent = JSON.stringify(results, null, 2);
+            } catch (error) {
+                output.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function loadPOSData() {
+            try {
+                const response = await fetch('api/pos/products');
+                const result = await response.json();
+                
+                const posData = document.getElementById('pos-data');
+                if (result.success) {
+                    posData.innerHTML = `
+                        <h4>Productos (${result.data.length})</h4>
+                        ${result.data.map(product => `
+                            <div style="border: 1px solid #ddd; padding: 10px; margin: 5px; border-radius: 5px;">
+                                <strong>${product.name}</strong><br>
+                                Precio: $${product.price}
+                            </div>
+                        `).join('') || '<p>No hay productos</p>'}
+                    `;
+                } else {
+                    posData.innerHTML = `<p>Error: ${result.message}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('pos-data').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        async function loadInventoryData() {
+            try {
+                const response = await fetch('api/inventory/stock');
+                const result = await response.json();
+                
+                const invData = document.getElementById('inventory-data');
+                if (result.success) {
+                    invData.innerHTML = `
+                        <h4>Alertas de Stock: ${result.alert_count}</h4>
+                        ${result.data.map(item => `
+                            <div style="border: 1px solid #orange; padding: 10px; margin: 5px; border-radius: 5px; background: #fff3cd;">
+                                <strong>${item.product_name}</strong><br>
+                                Cantidad: ${item.current_quantity} (Mínimo: ${item.min_stock})
+                            </div>
+                        `).join('') || '<div style="border: 1px solid #green; padding: 10px; background: #d4edda;">✅ Stock en niveles óptimos</div>'}
+                    `;
+                } else {
+                    invData.innerHTML = `<p>Error: ${result.message}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('inventory-data').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        async function loadCRMData() {
+            try {
+                const response = await fetch('api/crm/customers');
+                const result = await response.json();
+                
+                const crmData = document.getElementById('crm-data');
+                if (result.success) {
+                    crmData.innerHTML = `
+                        <h4>Clientes (${result.data.length})</h4>
+                        ${result.data.map(customer => `
+                            <div style="border: 1px solid #ddd; padding: 10px; margin: 5px; border-radius: 5px;">
+                                <strong>${customer.first_name} ${customer.last_name}</strong><br>
+                                Email: ${customer.email}<br>
+                                Puntos: ${customer.loyalty_points} | Gastado: $${customer.total_spent}
+                            </div>
+                        `).join('') || '<p>No hay clientes</p>'}
+                    `;
+                } else {
+                    crmData.innerHTML = `<p>Error: ${result.message}</p>`;
+                }
+            } catch (error) {
+                document.getElementById('crm-data').innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
