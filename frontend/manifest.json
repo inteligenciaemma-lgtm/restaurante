@@ -2,7 +2,7 @@
   "name": "GastroPyme - Sistema de Gestión Integral",
   "short_name": "GastroPyme",
   "description": "Plataforma completa de gestión para restaurantes con IA integrada",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

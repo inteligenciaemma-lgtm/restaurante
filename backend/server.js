@@ -12,8 +12,9 @@ const { testConnection, query } = require('./config/database');
 const { startNightlyJobs } = require('./scheduler/nightlyJobs');
 const rateLimiter = require('./middleware/rateLimiter');
 const notificationService = require('./services/enhanced/notificationService');
+const enhancedWebSocketService = require('./websocket');
 
-// 🔐 SECURITY MIDDLEWARE - 100% SECURE
+// 🔐 SECURITY MIDDLEWARE - 100% SECURE + ENHANCED
 const {
     healthCheck,
     validateClientId,
@@ -25,9 +26,20 @@ const {
     emergencyMode
 } = require('./middleware/security');
 
+// 🚀 ENHANCED SECURITY MIDDLEWARE - Plan QA
+const {
+    enhancedSecurityHeaders,
+    advancedInputSanitization,
+    auditLogger,
+    bruteForceProtection,
+    applyGranularRateLimit
+} = require('./middleware/security-enhanced');
+
+const { handleValidationErrors } = require('./middleware/security-enhanced');
+
 const app = express();
 const server = http.createServer(app);
-const wss = new WebSocket.Server({ server });
+// const wss = new WebSocket.Server({ server }); // Reemplazado por enhanced WebSocket
 const port = process.env.PORT || 3001;
 
 // Configurar integración con servicios enterprise
@@ -40,12 +52,12 @@ backupService.setNotificationService(notificationService);
 // Note: dashboardService and inventoryServiceEnhanced are now classes, not instances
 // Notification service configuration will be handled differently if needed
 
-// 🔐 SECURITY FIRST MIDDLEWARE (ORDEN CRÍTICO)
+// 🔐 SECURITY FIRST MIDDLEWARE (ORDEN CRÍTICO) - SIMPLIFIED
 app.use(emergencyMode);           // Kill switch de emergencia
-app.use(securityHeaders);         // Headers de seguridad críticos
-app.use(securityLogger);          // Logging de seguridad
-app.use(inputSanitization);       // Sanitización de inputs
-app.use(generalLimiter);          // Rate limiting general
+app.use(enhancedSecurityHeaders); // Headers de seguridad mejorados
+app.use(auditLogger);            // Logging de auditoría avanzado
+app.use(advancedInputSanitization); // Sanitización avanzada
+app.use(generalLimiter);          // Rate limiting general (fallback al original)
 
 // Standard Middleware
 app.use(compression({ threshold: 1024 })); // Comprimir responses > 1KB
@@ -124,6 +136,21 @@ startNightlyJobs();
 const cache = require('./utils/cache');
 cache.startAutoCleanup(10); // Cleanup cada 10 minutos
 console.log('🗄️ Sistema de cache avanzado inicializado');
+
+// Inicializar Redis cache para optimización de performance
+const redisCache = require('./config/redis');
+setTimeout(async () => {
+  try {
+    const stats = await redisCache.getCacheStats();
+    if (stats.connected) {
+      console.log('🟥 Redis cache inicializado correctamente');
+    } else {
+      console.log('⚠️ Redis no disponible, funcionando sin cache externo');
+    }
+  } catch (error) {
+    console.log('⚠️ Redis no disponible:', error.message);
+  }
+}, 2000);
 
 // Inicializar optimizador de consultas
 const QueryOptimizer = require('./utils/queryOptimizer');
@@ -666,6 +693,10 @@ app.use('/api/cash', strictLimiter);
 // 🔐 AUTHENTICATION ROUTES (antes de otras rutas)
 const authRoutes = require('./routes/auth');
 app.use('/api/auth', authRoutes);
+
+// 🤝 PARTNERS ROUTES (Socios comerciales)
+const partnersRoutes = require('./routes/partners');
+app.use('/api/partners', partnersRoutes);
 
 app.use('/api/superadmin', superadminRoutes);
 
@@ -1576,7 +1607,10 @@ app.get('/api/pos/:clientId/sales/today', async (req, res) => {
 
 // Importar rutas de inventario
 const inventoryRoutes = require('./routes/inventory');
-app.use('/api/inventory', inventoryRoutes);
+const { cacheMiddleware } = require('./config/redis');
+
+// Aplicar cache middleware a endpoints que lo necesiten
+app.use('/api/inventory', cacheMiddleware('inventory'), inventoryRoutes);
 
 // =====================================================
 // USER MANAGEMENT ENDPOINTS
@@ -1743,58 +1777,20 @@ app.get('/api/restaurant/:clientId/inventory', async (req, res) => {
 // WEBSOCKET CONFIGURATION
 // =====================================================
 
-// Configurar conexiones WebSocket
-wss.on('connection', (ws, req) => {
-  console.log('🔌 Nueva conexión WebSocket establecida');
-  
-  // Extraer clientId de los headers o query params
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  const clientId = url.searchParams.get('clientId') || 'anonymous';
-  
-  // Suscribir cliente a notificaciones
-  notificationService.subscribe(clientId, ws);
-  
-  // Enviar mensaje de bienvenida
-  ws.send(JSON.stringify({
-    type: 'connection',
-    message: 'Conectado al sistema de notificaciones GastroPyme',
-    clientId,
-    timestamp: new Date().toISOString()
-  }));
-  
-  // Manejar mensajes del cliente
-  ws.on('message', (message) => {
-    try {
-      const data = JSON.parse(message);
-      console.log(`📨 Mensaje recibido de ${clientId}:`, data);
-      
-      // Aquí podrías manejar diferentes tipos de mensajes
-      if (data.type === 'ping') {
-        ws.send(JSON.stringify({
-          type: 'pong',
-          timestamp: new Date().toISOString()
-        }));
-      }
-    } catch (error) {
-      console.error('❌ Error procesando mensaje WebSocket:', error);
-    }
-  });
-  
-  // Manejar desconexión
-  ws.on('close', () => {
-    console.log(`🔌 Conexión WebSocket cerrada para cliente ${clientId}`);
-  });
-  
-  ws.on('error', (error) => {
-    console.error(`❌ Error en WebSocket para cliente ${clientId}:`, error);
-  });
-});
+// WebSocket configuration is now handled by enhancedWebSocketService
+// All WebSocket functionality moved to ./websocket.js
 
 // Hacer el servicio de notificaciones disponible globalmente
 app.locals.notificationService = notificationService;
 
+// Inicializar Enhanced WebSocket Service
+enhancedWebSocketService.initialize(server);
+
 // Start the server
 server.listen(port, () => {
   console.log(`🚀 GastroPyme Server listening on port ${port}`);
-  console.log(`📡 WebSocket server activo para notificaciones en tiempo real`);
+  console.log(`📡 Enhanced WebSocket server activo para notificaciones en tiempo real`);
+  console.log(`🔒 Security enhancements aplicados`);
+  console.log(`⚡ Performance optimizations activas`);
+  console.log(`📱 PWA support habilitado`);
 });

@@ -584,6 +584,141 @@
                 </div>
             </div>
 
+            <!-- Partners Section -->
+            <div id="section-partners" class="content-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2>Socios Comerciales</h2>
+                        <p>Gestiona la red de socios y sistema de comisiones multinivel</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn--outline" id="refresh-partners">🔄 Actualizar</button>
+                        <button class="btn btn--secondary" id="commission-config">⚙️ Configurar Comisiones</button>
+                        <button class="btn btn--primary" id="add-partner">+ Nuevo Socio</button>
+                    </div>
+                </div>
+
+                <!-- Partners Stats Cards -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">🤝</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="total-partners">-</div>
+                            <div class="stat-label">Total Socios</div>
+                        </div>
+                        <div class="stat-trend positive" id="partners-trend">+12%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="active-partners">-</div>
+                            <div class="stat-label">Activos</div>
+                        </div>
+                        <div class="stat-trend positive" id="active-partners-trend">+8%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="total-commissions">$-</div>
+                            <div class="stat-label">Comisiones Pagadas</div>
+                        </div>
+                        <div class="stat-trend positive" id="commissions-trend">+25%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="avg-commission">$-</div>
+                            <div class="stat-label">Promedio Mensual</div>
+                        </div>
+                        <div class="stat-trend positive" id="avg-commission-trend">+15%</div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <input type="search" placeholder="Buscar socio..." class="search-input" id="partner-search">
+                    </div>
+                    <div class="filter-group">
+                        <select class="form-control" id="partner-status-filter">
+                            <option value="">Todos los estados</option>
+                            <option value="active">Activos</option>
+                            <option value="inactive">Inactivos</option>
+                            <option value="pending">Pendientes</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select class="form-control" id="partner-tier-filter">
+                            <option value="">Todos los niveles</option>
+                            <option value="BASIC">Básico</option>
+                            <option value="SILVER">Silver</option>
+                            <option value="GOLD">Gold</option>
+                            <option value="PLATINUM">Platinum</option>
+                            <option value="DIAMOND">Diamond</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select class="form-control" id="commission-period">
+                            <option value="current">Mes Actual</option>
+                            <option value="last">Mes Anterior</option>
+                            <option value="quarter">Trimestre</option>
+                            <option value="year">Año</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Partners Table -->
+                <div class="table-container">
+                    <table class="data-table" id="partners-table">
+                        <thead>
+                            <tr>
+                                <th>Socio</th>
+                                <th>Código</th>
+                                <th>Nivel</th>
+                                <th>Clientes</th>
+                                <th>Comisiones</th>
+                                <th>Tier</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="partners-tbody">
+                            <tr class="loading-row">
+                                <td colspan="8">
+                                    <div class="loading">Cargando socios...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Commission Analytics -->
+                <div class="dashboard-grid mt-4">
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>📊 Comisiones por Nivel</h3>
+                            <div class="card-actions">
+                                <button class="btn btn--small btn--outline" id="export-commissions">📥 Exportar</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="commissionsChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3>🏆 Top Socios del Mes</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="top-partners-list" id="top-partners-list">
+                                <div class="loading">Cargando ranking...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Settings Section -->
             <div id="section-settings" class="content-section">
                 <div class="section-header">
@@ -1044,6 +1179,474 @@
                 <button type="submit" form="create-client-form" class="btn btn--primary" id="submit-create-client">
                     <span class="btn-text">🚀 Crear Cliente y Configurar Dashboard</span>
                     <span class="btn-spinner hidden">🔄</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Partner Modal -->
+    <div id="create-partner-modal" class="modal large-modal">
+        <div class="modal-overlay" id="create-partner-modal-overlay"></div>
+        <div class="modal-container large">
+            <div class="modal-header">
+                <h3>🤝 Crear Nuevo Socio Comercial</h3>
+                <button class="modal-close" id="close-create-partner-modal">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="create-partner-form" class="create-partner-form">
+                    <!-- Personal Information -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>👤 Información Personal</h4>
+                            <p>Datos básicos del socio comercial</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="partner_full_name" class="form-label">Nombre Completo *</label>
+                                <input 
+                                    type="text" 
+                                    id="partner_full_name" 
+                                    name="full_name" 
+                                    class="form-control"
+                                    placeholder="Ej: Juan Carlos Pérez"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="partner_email" class="form-label">Email *</label>
+                                <input 
+                                    type="email" 
+                                    id="partner_email" 
+                                    name="email" 
+                                    class="form-control"
+                                    placeholder="socio@email.com"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="partner_phone" class="form-label">Teléfono *</label>
+                                <input 
+                                    type="tel" 
+                                    id="partner_phone" 
+                                    name="phone" 
+                                    class="form-control"
+                                    placeholder="+57 300 123 4567"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="document_type" class="form-label">Tipo de Documento</label>
+                                <select id="document_type" name="document_type" class="form-control">
+                                    <option value="CC">Cédula de Ciudadanía</option>
+                                    <option value="NIT">NIT</option>
+                                    <option value="CE">Cédula de Extranjería</option>
+                                    <option value="PASSPORT">Pasaporte</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="document_number" class="form-label">Número de Documento *</label>
+                                <input 
+                                    type="text" 
+                                    id="document_number" 
+                                    name="document_number" 
+                                    class="form-control"
+                                    placeholder="123456789"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Information -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>📍 Ubicación</h4>
+                            <p>Dirección del socio</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="partner_address" class="form-label">Dirección</label>
+                                <input 
+                                    type="text" 
+                                    id="partner_address" 
+                                    name="address" 
+                                    class="form-control"
+                                    placeholder="Calle 123 # 45-67"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="partner_city" class="form-label">Ciudad</label>
+                                <input 
+                                    type="text" 
+                                    id="partner_city" 
+                                    name="city" 
+                                    class="form-control"
+                                    placeholder="Bogotá"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="partner_department" class="form-label">Departamento</label>
+                                <select id="partner_department" name="department" class="form-control">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="Cundinamarca">Cundinamarca</option>
+                                    <option value="Antioquia">Antioquia</option>
+                                    <option value="Valle del Cauca">Valle del Cauca</option>
+                                    <option value="Atlántico">Atlántico</option>
+                                    <option value="Santander">Santander</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Commission Configuration -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>💰 Configuración de Comisiones</h4>
+                            <p>Porcentajes de comisión por nivel (fácilmente modificables)</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group commission-rate">
+                                <label for="commission_rate_direct" class="form-label">
+                                    Nivel 1 - Comisión Directa (%)
+                                    <span class="help-text">Clientes que trae directamente</span>
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="commission_rate_direct" 
+                                    name="commission_rate_direct" 
+                                    class="form-control commission-input"
+                                    value="15"
+                                    min="0"
+                                    max="50"
+                                    step="0.5"
+                                >
+                                <div class="commission-preview">
+                                    Ejemplo: Cliente paga $100.000 → Comisión: <strong>$15.000</strong>
+                                </div>
+                            </div>
+                            <div class="form-group commission-rate">
+                                <label for="commission_rate_level2" class="form-label">
+                                    Nivel 2 - Segunda Generación (%)
+                                    <span class="help-text">Clientes traídos por sus referidos</span>
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="commission_rate_level2" 
+                                    name="commission_rate_level2" 
+                                    class="form-control commission-input"
+                                    value="5"
+                                    min="0"
+                                    max="25"
+                                    step="0.5"
+                                >
+                                <div class="commission-preview">
+                                    Ejemplo: Cliente paga $100.000 → Comisión: <strong>$5.000</strong>
+                                </div>
+                            </div>
+                            <div class="form-group commission-rate">
+                                <label for="commission_rate_level3" class="form-label">
+                                    Nivel 3 - Tercera Generación (%)
+                                    <span class="help-text">Clientes traídos por la segunda generación</span>
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="commission_rate_level3" 
+                                    name="commission_rate_level3" 
+                                    class="form-control commission-input"
+                                    value="2"
+                                    min="0"
+                                    max="15"
+                                    step="0.5"
+                                >
+                                <div class="commission-preview">
+                                    Ejemplo: Cliente paga $100.000 → Comisión: <strong>$2.000</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Referral Information -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>🔗 Información de Referido</h4>
+                            <p>¿Quién trajo a este socio?</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="parent_partner_code" class="form-label">Código del Socio Referidor</label>
+                                <input 
+                                    type="text" 
+                                    id="parent_partner_code" 
+                                    name="parent_partner_code" 
+                                    class="form-control"
+                                    placeholder="Ej: GP000123"
+                                >
+                                <div class="help-text">Opcional: Código del socio que lo trajo. Dejar vacío si es nivel 1.</div>
+                            </div>
+                            <div class="form-group">
+                                <div id="referral-chain-preview" class="referral-chain">
+                                    <!-- Se llena dinámicamente -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banking Information -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <h4>🏦 Información Bancaria</h4>
+                            <p>Para el pago de comisiones</p>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="bank_name" class="form-label">Banco</label>
+                                <select id="bank_name" name="bank_name" class="form-control">
+                                    <option value="">Seleccionar banco...</option>
+                                    <option value="Bancolombia">Bancolombia</option>
+                                    <option value="Banco de Bogotá">Banco de Bogotá</option>
+                                    <option value="Davivienda">Davivienda</option>
+                                    <option value="BBVA">BBVA</option>
+                                    <option value="Banco Popular">Banco Popular</option>
+                                    <option value="Nequi">Nequi</option>
+                                    <option value="Daviplata">Daviplata</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="bank_account_type" class="form-label">Tipo de Cuenta</label>
+                                <select id="bank_account_type" name="bank_account_type" class="form-control">
+                                    <option value="savings">Ahorros</option>
+                                    <option value="checking">Corriente</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="bank_account_number" class="form-label">Número de Cuenta</label>
+                                <input 
+                                    type="text" 
+                                    id="bank_account_number" 
+                                    name="bank_account_number" 
+                                    class="form-control"
+                                    placeholder="123456789"
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="bank_account_holder" class="form-label">Titular de la Cuenta</label>
+                                <input 
+                                    type="text" 
+                                    id="bank_account_holder" 
+                                    name="bank_account_holder" 
+                                    class="form-control"
+                                    placeholder="Nombre completo del titular"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="cancel-create-partner">Cancelar</button>
+                <button type="submit" form="create-partner-form" class="btn btn--primary" id="submit-create-partner">
+                    <span class="btn-text">🤝 Crear Socio Comercial</span>
+                    <span class="btn-spinner hidden">🔄</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commission Configuration Modal -->
+    <div id="commission-config-modal" class="modal large-modal">
+        <div class="modal-overlay" id="commission-config-modal-overlay"></div>
+        <div class="modal-container large">
+            <div class="modal-header">
+                <h3>⚙️ Configuración Global de Comisiones</h3>
+                <button class="modal-close" id="close-commission-config-modal">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="commission-config-container">
+                    <!-- Current Rates Display -->
+                    <div class="current-rates-section">
+                        <h4>📊 Porcentajes Actuales por Tier de Socio</h4>
+                        <p class="section-description">
+                            Estos son los porcentajes que se aplicarán automáticamente a los nuevos socios según su nivel.
+                            <strong>Solo cambiar los números según la estructura de comisiones deseada.</strong>
+                        </p>
+
+                        <!-- Tier Configuration Cards -->
+                        <div class="tier-cards">
+                            <div class="tier-card basic">
+                                <div class="tier-header">
+                                    <h5>🥉 Básico</h5>
+                                    <span class="tier-requirement">0+ clientes</span>
+                                </div>
+                                <div class="tier-rates">
+                                    <div class="rate-item">
+                                        <label>Nivel 1:</label>
+                                        <input type="number" id="basic-level1" value="10" min="0" max="50" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 2:</label>
+                                        <input type="number" id="basic-level2" value="3" min="0" max="25" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 3:</label>
+                                        <input type="number" id="basic-level3" value="1" min="0" max="15" step="0.5">%
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tier-card silver">
+                                <div class="tier-header">
+                                    <h5>🥈 Silver</h5>
+                                    <span class="tier-requirement">5+ clientes</span>
+                                </div>
+                                <div class="tier-rates">
+                                    <div class="rate-item">
+                                        <label>Nivel 1:</label>
+                                        <input type="number" id="silver-level1" value="15" min="0" max="50" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 2:</label>
+                                        <input type="number" id="silver-level2" value="5" min="0" max="25" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 3:</label>
+                                        <input type="number" id="silver-level3" value="2" min="0" max="15" step="0.5">%
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tier-card gold">
+                                <div class="tier-header">
+                                    <h5>🥇 Gold</h5>
+                                    <span class="tier-requirement">15+ clientes</span>
+                                </div>
+                                <div class="tier-rates">
+                                    <div class="rate-item">
+                                        <label>Nivel 1:</label>
+                                        <input type="number" id="gold-level1" value="20" min="0" max="50" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 2:</label>
+                                        <input type="number" id="gold-level2" value="7" min="0" max="25" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 3:</label>
+                                        <input type="number" id="gold-level3" value="3" min="0" max="15" step="0.5">%
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tier-card platinum">
+                                <div class="tier-header">
+                                    <h5>💎 Platinum</h5>
+                                    <span class="tier-requirement">30+ clientes</span>
+                                </div>
+                                <div class="tier-rates">
+                                    <div class="rate-item">
+                                        <label>Nivel 1:</label>
+                                        <input type="number" id="platinum-level1" value="25" min="0" max="50" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 2:</label>
+                                        <input type="number" id="platinum-level2" value="10" min="0" max="25" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 3:</label>
+                                        <input type="number" id="platinum-level3" value="5" min="0" max="15" step="0.5">%
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tier-card diamond">
+                                <div class="tier-header">
+                                    <h5>💎💎 Diamond</h5>
+                                    <span class="tier-requirement">50+ clientes</span>
+                                </div>
+                                <div class="tier-rates">
+                                    <div class="rate-item">
+                                        <label>Nivel 1:</label>
+                                        <input type="number" id="diamond-level1" value="30" min="0" max="50" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 2:</label>
+                                        <input type="number" id="diamond-level2" value="12" min="0" max="25" step="0.5">%
+                                    </div>
+                                    <div class="rate-item">
+                                        <label>Nivel 3:</label>
+                                        <input type="number" id="diamond-level3" value="6" min="0" max="15" step="0.5">%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Calculator -->
+                    <div class="simulation-section">
+                        <h4>🧮 Calculadora de Comisiones</h4>
+                        <p>Simula las comisiones para diferentes escenarios</p>
+                        
+                        <div class="simulation-controls">
+                            <div class="form-group">
+                                <label for="sim-monthly-revenue">Ingreso Mensual del Cliente</label>
+                                <input type="number" id="sim-monthly-revenue" value="100000" min="1000" step="1000">
+                            </div>
+                            <div class="form-group">
+                                <label for="sim-tier">Tier del Socio</label>
+                                <select id="sim-tier">
+                                    <option value="BASIC">Básico</option>
+                                    <option value="SILVER" selected>Silver</option>
+                                    <option value="GOLD">Gold</option>
+                                    <option value="PLATINUM">Platinum</option>
+                                    <option value="DIAMOND">Diamond</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="simulation-results" id="simulation-results">
+                            <div class="commission-breakdown">
+                                <div class="commission-item">
+                                    <span class="level">Nivel 1 (Directo):</span>
+                                    <span class="amount" id="sim-level1">$15.000</span>
+                                </div>
+                                <div class="commission-item">
+                                    <span class="level">Nivel 2 (Segunda Gen):</span>
+                                    <span class="amount" id="sim-level2">$5.000</span>
+                                </div>
+                                <div class="commission-item">
+                                    <span class="level">Nivel 3 (Tercera Gen):</span>
+                                    <span class="amount" id="sim-level3">$2.000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Configuration -->
+                    <div class="payment-config-section">
+                        <h4>💳 Configuración de Pagos</h4>
+                        <div class="payment-settings">
+                            <div class="form-group">
+                                <label for="min-payout">Monto Mínimo para Pago</label>
+                                <input type="number" id="min-payout" value="50000" min="10000" step="5000">
+                            </div>
+                            <div class="form-group">
+                                <label for="payment-day">Día de Pago Mensual</label>
+                                <input type="number" id="payment-day" value="15" min="1" max="28">
+                            </div>
+                            <div class="form-group">
+                                <label for="tax-withholding">Retención de Fuente (%)</label>
+                                <input type="number" id="tax-withholding" value="4" min="0" max="20" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="cancel-commission-config">Cancelar</button>
+                <button type="button" class="btn btn--success" id="save-commission-config">
+                    💾 Guardar Configuración
                 </button>
             </div>
         </div>

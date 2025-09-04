@@ -29,7 +29,8 @@ router.post('/clients', async (req, res) => {
       primary_color,
       auto_generate_password,
       admin_password,
-      trial_days
+      trial_days,
+      referred_by_partner_code
     } = req.body;
 
     // Validar datos requeridos
@@ -95,6 +96,22 @@ router.post('/clients', async (req, res) => {
       finalPassword = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-2).toUpperCase() + '!';
     }
 
+    // Buscar socio referidor si se proporciona código
+    let referred_by_partner_id = null;
+    if (referred_by_partner_code) {
+      const partnerResult = await query(
+        'SELECT id FROM platform.partners WHERE partner_code = $1 AND status = $2',
+        [referred_by_partner_code, 'active']
+      );
+      
+      if (partnerResult.rows.length > 0) {
+        referred_by_partner_id = partnerResult.rows[0].id;
+        console.log(`✅ Socio referidor encontrado: ${referred_by_partner_code} -> ${referred_by_partner_id}`);
+      } else {
+        console.warn(`⚠️ Código de socio no encontrado o inactivo: ${referred_by_partner_code}`);
+      }
+    }
+
     // Iniciar transacción
     const client = await require('../config/database').getClient();
     await client.query('BEGIN');
@@ -107,13 +124,17 @@ router.post('/clients', async (req, res) => {
         INSERT INTO platform.clients (
           business_name, subdomain, contact_name, contact_email, 
           contact_phone, address, city, plan_type, status,
-          primary_color, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())
+          primary_color, referred_by_partner_id, referral_code,
+          referral_date, commission_eligible, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW(), NOW())
         RETURNING id
       `, [
         business_name, subdomain, contact_name, contact_email,
         contact_phone, address, city, plan_type, 'active',
-        primary_color || '#4ECDC4'
+        primary_color || '#4ECDC4', referred_by_partner_id,
+        referred_by_partner_code || null,
+        referred_by_partner_id ? new Date() : null,
+        referred_by_partner_id ? true : false
       ]);
 
       const clientId = clientResult.rows[0].id;

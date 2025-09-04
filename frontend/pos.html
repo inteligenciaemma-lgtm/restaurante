@@ -7,7 +7,16 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="gastropyme-design-system.css">
     <link rel="stylesheet" href="pos.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="manifest" href="manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4ECDC4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="GastroPyme POS">
+    <link rel="apple-touch-icon" href="icons/gastropyme-192x192.png">
 </head>
 <body class="pos-body">
     <!-- Header -->
@@ -731,5 +740,176 @@
         }, 2000);
     </script>
     <script src="pos.js?v=test2025debug"></script>
-</body>
+
+<script>
+// REAL API INTEGRATION
+async function loadInventoryFromAPI() {
+  try {
+    const response = await fetch('/api/inventory', {
+      headers: { 'X-Client-ID': 'pergola' }
+    });
+    const data = await response.json();
+    return data.success ? data.data : [];
+  } catch (error) {
+    console.error('API Error:', error);
+    return mockData; // fallback
+  }
+}
+
+async function loadTablesFromAPI() {
+  try {
+    const response = await fetch('/api/tables', {
+      headers: { 'X-Client-ID': 'pergola' }
+    });
+    const data = await response.json();
+    return data.success ? data.data : [];
+  } catch (error) {
+    console.error('API Error:', error);
+    return mockTables; // fallback
+  }
+}
+
+// Inicializar Service Worker para PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/js/pwa-service-worker.js')
+      .then(registration => {
+        console.log('SW registrado:', registration);
+      })
+      .catch(error => {
+        console.log('SW registro falló:', error);
+      });
+  });
+}
+
+// Inicializar Touch Gestures
+document.addEventListener('DOMContentLoaded', () => {
+  // Cargar touch gestures
+  import('./js/touch-gestures.js').then(({ default: TouchGestureHandler }) => {
+    const touchHandler = new TouchGestureHandler();
+    
+    // Configurar gestos para productos
+    touchHandler.register('.product-card', {
+      onTap: (e, element) => {
+        const productId = element.dataset.productId;
+        addToOrder(productId);
+        touchHandler.triggerHapticFeedback('light');
+      },
+      onLongPress: (e, element) => {
+        const productId = element.dataset.productId;
+        showProductDetails(productId);
+        touchHandler.triggerHapticFeedback('medium');
+      },
+      onSwipeLeft: (deltaX, deltaY, element) => {
+        element.classList.add('swipe-left-hint');
+        setTimeout(() => element.classList.remove('swipe-left-hint'), 300);
+      }
+    });
+    
+    // Configurar gestos para el carrito
+    touchHandler.register('.pos-cart', {
+      onSwipeUp: () => {
+        document.querySelector('.pos-cart').classList.add('expanded');
+      },
+      onSwipeDown: () => {
+        document.querySelector('.pos-cart').classList.remove('expanded');
+      }
+    });
+    
+    // Pull to refresh en la lista de productos
+    TouchGestureHandler.enablePullToRefresh(
+      document.querySelector('.pos-menu-panel'),
+      () => {
+        console.log('Refreshing products...');
+        loadMenuFromAPI().then(menu => {
+          displayProducts(menu.products);
+          displayCategories(menu.categories);
+        });
+      }
+    );
+  }).catch(console.error);
+  
+  // Configurar notificaciones en tiempo real
+  const wsUrl = `ws://${window.location.host}/ws?clientId=pergola&role=pos`;
+  const websocket = new WebSocket(wsUrl);
+  
+  websocket.onopen = () => {
+    console.log('🔌 WebSocket conectado');
+  };
+  
+  websocket.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    console.log('📨 WS Message:', data);
+    
+    switch (data.type) {
+      case 'order_status_changed':
+        updateOrderInUI(data.data);
+        break;
+      case 'inventory_alert':
+        showInventoryAlert(data.data);
+        break;
+      case 'connection_established':
+        console.log('✅ WebSocket establecido:', data.data);
+        break;
+    }
+  };
+  
+  websocket.onerror = (error) => {
+    console.error('❌ WebSocket error:', error);
+  };
+  
+  websocket.onclose = () => {
+    console.log('🔌 WebSocket cerrado');
+    // Intentar reconexión
+    setTimeout(() => {
+      if (websocket.readyState === WebSocket.CLOSED) {
+        window.location.reload();
+      }
+    }, 5000);
+  };
+});
+
+// Funciones de utilidad para WebSocket
+function updateOrderInUI(orderData) {
+  const orderElement = document.querySelector(`[data-order-id="${orderData.orderId}"]`);
+  if (orderElement) {
+    orderElement.querySelector('.order-status').textContent = orderData.status;
+    orderElement.classList.add('updated');
+    setTimeout(() => orderElement.classList.remove('updated'), 2000);
+  }
+}
+
+function showInventoryAlert(alertData) {
+  const alert = document.createElement('div');
+  alert.className = 'inventory-alert';
+  alert.innerHTML = `
+    <div class="alert alert-warning">
+      <strong>⚠️ Stock Bajo:</strong> ${alertData.ingredientName || 'Ingrediente'} 
+      (${alertData.currentStock}/${alertData.minimumStock})
+      <button onclick="this.parentElement.parentElement.remove()" class="btn-close">×</button>
+    </div>
+  `;
+  document.body.appendChild(alert);
+  
+  setTimeout(() => {
+    if (alert.parentElement) {
+      alert.remove();
+    }
+  }, 5000);
+}
+
+// Aplicar estilos responsive dinámicos
+function applyResponsiveStyles() {
+  const posGrid = document.querySelector('.pos-main');
+  if (window.innerWidth <= 768) {
+    posGrid.classList.add('mobile-layout');
+  } else {
+    posGrid.classList.remove('mobile-layout');
+  }
+}
+
+window.addEventListener('resize', applyResponsiveStyles);
+applyResponsiveStyles();
+
+</script></body>
 </html>
