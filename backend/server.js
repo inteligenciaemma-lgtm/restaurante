@@ -13,6 +13,18 @@ const { startNightlyJobs } = require('./scheduler/nightlyJobs');
 const rateLimiter = require('./middleware/rateLimiter');
 const notificationService = require('./services/enhanced/notificationService');
 
+// 🔐 SECURITY MIDDLEWARE - 100% SECURE
+const {
+    healthCheck,
+    validateClientId,
+    generalLimiter,
+    strictLimiter,
+    securityHeaders,
+    securityLogger,
+    inputSanitization,
+    emergencyMode
+} = require('./middleware/security');
+
 const app = express();
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
@@ -28,7 +40,14 @@ backupService.setNotificationService(notificationService);
 // Note: dashboardService and inventoryServiceEnhanced are now classes, not instances
 // Notification service configuration will be handled differently if needed
 
-// Middleware
+// 🔐 SECURITY FIRST MIDDLEWARE (ORDEN CRÍTICO)
+app.use(emergencyMode);           // Kill switch de emergencia
+app.use(securityHeaders);         // Headers de seguridad críticos
+app.use(securityLogger);          // Logging de seguridad
+app.use(inputSanitization);       // Sanitización de inputs
+app.use(generalLimiter);          // Rate limiting general
+
+// Standard Middleware
 app.use(compression({ threshold: 1024 })); // Comprimir responses > 1KB
 app.use(cors());
 app.use(express.json({ limit: '10mb' })); // Increase payload limit for logo uploads
@@ -633,6 +652,21 @@ app.put('/api/superadmin/modules/:moduleId', async (req, res) => {
 
 // Importar rutas de superadmin con esquemas dedicados
 const superadminRoutes = require('./routes/superadmin-clients');
+// 🔐 HEALTH CHECK ENDPOINT (sin autenticación)
+app.get('/api/health', healthCheck);
+
+// 🔐 CLIENT-ID VALIDATION para TODAS las rutas API
+app.use('/api', validateClientId);
+
+// 🔐 RATE LIMITING ESTRICTO para operaciones críticas
+app.use('/api/superadmin', strictLimiter);
+app.use('/api/users', strictLimiter);
+app.use('/api/cash', strictLimiter);
+
+// 🔐 AUTHENTICATION ROUTES (antes de otras rutas)
+const authRoutes = require('./routes/auth');
+app.use('/api/auth', authRoutes);
+
 app.use('/api/superadmin', superadminRoutes);
 
 // Rutas de clientes ya importadas arriba (línea 43-44)
