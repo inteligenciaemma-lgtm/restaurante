@@ -1049,22 +1049,13 @@ app.get('/api/superadmin/analytics/revenue-history', async (req, res) => {
       throw new Error('No data returned');
     }
   } catch (error) {
-    console.warn('Revenue history query failed, using fallback data:', error.message);
+    console.warn('Revenue history query failed:', error.message);
     
-    // FALLBACK: Datos mock siempre disponibles
-    const mockRevenueData = [
-      { month: 'marzo 2024', revenue: 1200000, newClients: 8 },
-      { month: 'abril 2024', revenue: 1580000, newClients: 12 },
-      { month: 'mayo 2024', revenue: 1950000, newClients: 15 },
-      { month: 'junio 2024', revenue: 2180000, newClients: 18 },
-      { month: 'julio 2024', revenue: 2350000, newClients: 21 },
-      { month: 'agosto 2024', revenue: 2450000, newClients: 24 }
-    ];
-    
+    // Si no hay datos o hay error, devolver array vacío  
     res.json({
       success: true,
-      data: mockRevenueData,
-      fallback: true
+      data: [],
+      message: 'No hay datos de ingresos disponibles en este momento'
     });
   }
 });
@@ -1103,28 +1094,13 @@ app.get('/api/superadmin/analytics/client-growth', async (req, res) => {
       throw new Error('No data returned');
     }
   } catch (error) {
-    console.warn('Client growth query failed, using fallback data:', error.message);
+    console.warn('Client growth query failed:', error.message);
     
-    // FALLBACK: Datos mock siempre disponibles
-    const mockClientGrowthData = [
-      { month: 'sep 2023', clientsAdded: 2, totalClients: 2 },
-      { month: 'oct 2023', clientsAdded: 1, totalClients: 3 },
-      { month: 'nov 2023', clientsAdded: 3, totalClients: 6 },
-      { month: 'dic 2023', clientsAdded: 2, totalClients: 8 },
-      { month: 'ene 2024', clientsAdded: 4, totalClients: 12 },
-      { month: 'feb 2024', clientsAdded: 3, totalClients: 15 },
-      { month: 'mar 2024', clientsAdded: 3, totalClients: 18 },
-      { month: 'abr 2024', clientsAdded: 4, totalClients: 22 },
-      { month: 'may 2024', clientsAdded: 5, totalClients: 27 },
-      { month: 'jun 2024', clientsAdded: 3, totalClients: 30 },
-      { month: 'jul 2024', clientsAdded: 2, totalClients: 32 },
-      { month: 'ago 2024', clientsAdded: 3, totalClients: 35 }
-    ];
-    
+    // Si no hay datos o hay error, devolver array vacío
     res.json({
       success: true,
-      data: mockClientGrowthData,
-      fallback: true
+      data: [],
+      message: 'No hay datos de crecimiento disponibles en este momento'
     });
   }
 });
@@ -1166,22 +1142,13 @@ app.get('/api/superadmin/analytics/module-usage', async (req, res) => {
       throw new Error('No data returned');
     }
   } catch (error) {
-    console.warn('Module usage query failed, using fallback data:', error.message);
+    console.warn('Module usage query failed:', error.message);
     
-    // FALLBACK: Datos mock siempre disponibles
-    const mockModuleUsageData = [
-      { name: 'Punto de Venta (POS)', code: 'pos', activeClients: 25, usagePercentage: 71.4 },
-      { name: 'Inventario Inteligente', code: 'inventory', activeClients: 22, usagePercentage: 62.8 },
-      { name: 'Informes y Analytics', code: 'reports', activeClients: 18, usagePercentage: 51.4 },
-      { name: 'Gestión de Usuarios y Caja', code: 'users_cash', activeClients: 15, usagePercentage: 42.8 },
-      { name: 'CRM y Fidelización', code: 'crm_loyalty', activeClients: 12, usagePercentage: 34.3 },
-      { name: 'Asesor IA', code: 'ai_advisor', activeClients: 8, usagePercentage: 22.8 }
-    ];
-    
+    // Si no hay datos o hay error, devolver array vacío
     res.json({
       success: true,
-      data: mockModuleUsageData,
-      fallback: true
+      data: [],
+      message: 'No hay datos de uso de módulos disponibles en este momento'
     });
   }
 });
