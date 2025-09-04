@@ -104,11 +104,18 @@ function showLoading(element, show = true) {
 // API request wrapper
 async function apiRequest(endpoint, options = {}) {
   try {
+    // Add auth token if user is logged in
+    const headers = {
+      'Content-Type': 'application/json',
+      ...options.headers
+    };
+    
+    if (currentUser && currentUser.token) {
+      headers['Authorization'] = `Bearer ${currentUser.token}`;
+    }
+    
     const response = await fetch(`${API_BASE}${endpoint}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-      },
+      headers,
       ...options
     });
     
@@ -1102,7 +1109,7 @@ async function loadAnalyticsData() {
   try {
     const [dashboardData, clientsData] = await Promise.all([
       apiRequest('/superadmin/dashboard'),
-      apiRequest('/api/superadmin/clients')
+      apiRequest('/superadmin/clients')
     ]);
     
     // Update analytics stats
