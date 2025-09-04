@@ -35,8 +35,14 @@ function healthCheck(req, res) {
 function validateClientId(req, res, next) {
     const clientId = req.headers['x-client-id'];
     
-    // Permitir health check sin validación
-    if (req.path === '/api/health') {
+    // Permitir rutas específicas sin validación de Client-ID
+    const bypassRoutes = [
+        '/api/health',
+        '/api/superadmin',
+        '/api/auth/login'
+    ];
+    
+    if (bypassRoutes.some(route => req.path.startsWith(route) || req.originalUrl.startsWith(route))) {
         return next();
     }
     
