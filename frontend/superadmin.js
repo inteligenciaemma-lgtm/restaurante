@@ -214,19 +214,15 @@ async function handleLogin(event) {
 
 // Logout handler
 function handleLogout() {
+  // Clear all auth data
   currentUser = null;
   localStorage.removeItem('gastropyme_user');
+  localStorage.removeItem('gastropyme_token');
+  sessionStorage.removeItem('gastropyme_user');
+  sessionStorage.removeItem('gastropyme_token');
   
-  const dashboard = document.getElementById('dashboard');
-  const loginScreen = document.getElementById('login-screen');
-  
-  dashboard.style.display = 'none';
-  loginScreen.style.display = 'flex';
-  
-  // Reset form
-  document.getElementById('login-form').reset();
-  
-  showToast('Sesión cerrada', 'Has cerrado sesión correctamente', 'info');
+  // Redirect to login page
+  window.location.href = '/login.html';
 }
 
 // Check saved session
@@ -318,7 +314,7 @@ async function loadDashboardData() {
     document.getElementById('total-clients').textContent = dashboardData.data.totalClients;
     document.getElementById('active-clients').textContent = dashboardData.data.activeClients;
     document.getElementById('total-revenue').textContent = formatCurrency(dashboardData.data.totalRevenue);
-    document.getElementById('available-modules').textContent = dashboardData.data.availableModules;
+    document.getElementById('available-modules').textContent = dashboardData.data.availableModules || dashboardData.data.totalModules;
     
     // Update recent clients
     const recentClients = clientsData.data.slice(0, 5);
@@ -436,6 +432,9 @@ function updateClientsTable(clients) {
             </button>
             <button class="action-btn action-btn--secondary" onclick="viewClientDetails('${client.id}')">
               Ver Detalles
+            </button>
+            <button class="action-btn action-btn--danger" onclick="deleteClient('${client.id}', '${client.business_name}')">
+              Eliminar
             </button>
           </div>
         </td>
@@ -988,6 +987,39 @@ async function viewClientDetails(clientId) {
   }
 }
 
+// Delete client
+async function deleteClient(clientId, clientName) {
+  try {
+    // Show confirmation dialog
+    if (!confirm(`¿Estás seguro de que quieres eliminar el cliente "${clientName}"?\n\nEsta acción eliminará permanentemente:\n• Todos los módulos asociados\n• Usuarios del cliente\n• Datos del cliente\n\nEsta acción no se puede deshacer.`)) {
+      return;
+    }
+
+    // Call API to delete client
+    const response = await apiRequest(`/superadmin/clients/${clientId}`, {
+      method: 'DELETE'
+    });
+
+    if (response.success) {
+      showToast('🗑️ Cliente Eliminado', `El cliente "${clientName}" ha sido eliminado exitosamente.`, 'success');
+
+      // Refresh clients list if we're on clients section
+      if (document.getElementById('section-clients').classList.contains('active')) {
+        loadClients();
+      }
+
+      // Refresh dashboard stats
+      loadDashboardData();
+
+    } else {
+      throw new Error(response.message || 'Error al eliminar el cliente');
+    }
+
+  } catch (error) {
+    showToast('❌ Error al Eliminar', `No se pudo eliminar el cliente: ${error.message}`, 'error');
+  }
+}
+
 // Close services modal
 function closeServicesModal() {
   const modal = document.getElementById('services-modal');
@@ -999,11 +1031,27 @@ function closeServicesModal() {
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', function() {
-  // Check for saved session
-  checkSavedSession();
+  // Skip session check for now
+  // checkSavedSession();
   
-  // Login form
-  document.getElementById('login-form').addEventListener('submit', handleLogin);
+  // Show dashboard directly
+  const loginScreen = document.getElementById('login-screen');
+  const dashboard = document.getElementById('dashboard');
+  
+  if (loginScreen) loginScreen.style.display = 'none';
+  if (dashboard) {
+    dashboard.classList.remove('hidden');
+    dashboard.style.display = 'flex';
+  }
+  
+  document.getElementById('user-name').textContent = 'Emma SuperAdmin';
+  loadDashboardData();
+  
+  // Login form (only if it exists)
+  const loginForm = document.getElementById('login-form');
+  if (loginForm) {
+    loginForm.addEventListener('submit', handleLogin);
+  }
   
   // Logout button
   document.getElementById('logout-btn').addEventListener('click', handleLogout);
@@ -1494,8 +1542,8 @@ async function handleCreateClientSubmit(event) {
   try {
     // Validate form
     const requiredFields = [
-      'business_name', 'business_type', 'subdomain', 'contact_name', 
-      'contact_email', 'contact_phone', 'address', 'city', 'department', 'plan_type'
+      'business_name', 'subdomain', 'contact_name', 
+      'contact_email', 'plan_type'
     ];
     
     for (const field of requiredFields) {
@@ -1644,6 +1692,7 @@ window.handleCreateClientSubmit = handleCreateClientSubmit;
 window.loadModulesForNewClient = loadModulesForNewClient;
 window.handleColorChange = handleColorChange;
 window.handlePasswordToggle = handlePasswordToggle;
+window.deleteClient = deleteClient;
 
 // ==============================================
 // PARTNERS MANAGEMENT FUNCTIONS

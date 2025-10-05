@@ -549,5 +549,33 @@
             
         }, 3000);
     </script>
-</body>
+
+<script>
+// REAL API INTEGRATION
+async function loadInventoryFromAPI() {
+  try {
+    const response = await fetch('/api/inventory', {
+      headers: { 'X-Client-ID': 'pergola' }
+    });
+    const data = await response.json();
+    return data.success ? data.data : [];
+  } catch (error) {
+    console.error('API Error:', error);
+    return mockData; // fallback
+  }
+}
+
+async function loadTablesFromAPI() {
+  try {
+    const response = await fetch('/api/tables', {
+      headers: { 'X-Client-ID': 'pergola' }
+    });
+    const data = await response.json();
+    return data.success ? data.data : [];
+  } catch (error) {
+    console.error('API Error:', error);
+    return mockTables; // fallback
+  }
+}
+</script></body>
 </html>

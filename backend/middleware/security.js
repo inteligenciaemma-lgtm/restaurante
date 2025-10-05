@@ -92,6 +92,19 @@ const strictLimiter = rateLimit({
     }
 });
 
+// Rate limiting para superadmin (más permisivo por múltiples endpoints simultáneos)
+const superadminLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutos
+    max: 200, // máximo 200 requests para superadmin (dashboard carga múltiples endpoints)
+    message: {
+        success: false,
+        error: 'Too many superadmin operations from this IP.',
+        code: 'SUPERADMIN_RATE_LIMIT_EXCEEDED'
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
 // Headers de seguridad completos
 function securityHeaders(req, res, next) {
     // Prevenir clickjacking
@@ -192,6 +205,7 @@ module.exports = {
     validateClientId,
     generalLimiter,
     strictLimiter,
+    superadminLimiter,
     securityHeaders,
     securityLogger,
     inputSanitization,

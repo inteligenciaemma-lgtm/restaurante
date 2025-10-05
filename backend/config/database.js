@@ -1,6 +1,6 @@
 const { Pool } = require('pg');
 
-// Configuración simplificada
+// Configuración simple y directa
 const dbConfig = {
   host: 'restaurante-db',
   port: 5432,
@@ -8,9 +8,9 @@ const dbConfig = {
   password: 'admin',
   database: 'restaurante_db',
   ssl: false,
-  max: 10,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  max: 5,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 3000,
 };
 
 const pool = new Pool(dbConfig);

@@ -265,19 +265,23 @@ async function createUser(userData, createdByUserId) {
 // Función de login robusta
 async function loginUser(email, password, clientId) {
     try {
+        console.log('🔍 loginUser called with:', { email, clientId });
+        
         // Buscar usuario
         const result = await query(`
-            SELECT id, name, email, password, role, client_id, is_active,
-                   login_attempts, last_failed_login, locked_until
+            SELECT id, name, email, password_hash, role, client_id, is_active
             FROM users 
             WHERE email = $1
         `, [email]);
+        
+        console.log('📋 User query result:', { found: result.rows.length, email });
         
         if (result.rows.length === 0) {
             throw new Error('Invalid credentials');
         }
         
         const user = result.rows[0];
+        console.log('👤 User found:', { id: user.id, email: user.email, role: user.role, client_id: user.client_id, is_active: user.is_active });
         
         // Verificar si está activo
         if (!user.is_active) {
@@ -295,7 +299,7 @@ async function loginUser(email, password, clientId) {
         }
         
         // Verificar contraseña
-        const isValidPassword = await verifyPassword(password, user.password);
+        const isValidPassword = await verifyPassword(password, user.password_hash);
         
         if (!isValidPassword) {
             // Incrementar intentos fallidos

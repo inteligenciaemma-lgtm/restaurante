@@ -24,7 +24,7 @@ services:
       - ./backend:/app
       - ./frontend:/app/frontend:ro
     environment:
-      - DATABASE_URL=postgres://admin:admin@db:5432/restaurante_db
+      - DATABASE_URL=postgres://admin:admin@restaurante-db:5432/restaurante_db
     expose:
       - "3001"
     networks:

@@ -10,57 +10,19 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <!-- Login Screen -->
+    <!-- Loading Screen (se muestra mientras verifica auth) -->
     <div id="login-screen" class="login-screen">
         <div class="login-container">
             <div class="login-card">
                 <div class="login-header">
                     <h1>GastroPyme</h1>
                     <h2>Panel Superadministrador</h2>
-                    <p>Accede al panel de control de la plataforma</p>
+                    <p>Verificando autenticación...</p>
                 </div>
                 
-                <form id="login-form" class="login-form">
-                    <div class="form-group">
-                        <label for="email" class="form-label">Email</label>
-                        <input 
-                            type="email" 
-                            id="email" 
-                            name="email" 
-                            class="form-control"
-                            placeholder="emma@gastropyme.com"
-                            required
-                        >
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="password" class="form-label">Contraseña</label>
-                        <input 
-                            type="password" 
-                            id="password" 
-                            name="password" 
-                            class="form-control"
-                            placeholder="••••••••"
-                            required
-                        >
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="checkbox-label">
-                            <input type="checkbox" id="remember" name="remember">
-                            <span class="checkmark"></span>
-                            Recordar sesión
-                        </label>
-                    </div>
-                    
-                    <button type="submit" class="btn btn--primary btn--full-width" id="login-btn">
-                        <span class="btn-text">Iniciar Sesión</span>
-                        <span class="btn-spinner hidden">🔄</span>
-                    </button>
-                </form>
-                
-                <div class="login-footer">
-                    <p>¿Problemas para acceder? <a href="#">Contacta soporte</a></p>
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p>Redirigiendo al login...</p>
                 </div>
             </div>
         </div>
@@ -723,15 +685,203 @@
             <div id="section-settings" class="content-section">
                 <div class="section-header">
                     <div class="section-title">
-                        <h2>Configuración</h2>
-                        <p>Configuraciones generales de la plataforma</p>
+                        <h2>Configuración del Sistema</h2>
+                        <p>Configuraciones generales de la plataforma GastroPyme</p>
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn--primary" id="save-all-settings">💾 Guardar Todo</button>
                     </div>
                 </div>
                 
-                <div class="coming-soon">
-                    <div class="coming-soon-icon">⚙️</div>
-                    <h3>Configuraciones</h3>
-                    <p>Esta funcionalidad estará disponible próximamente</p>
+                <!-- Settings Tabs -->
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="general">🏢 General</button>
+                    <button class="settings-tab" data-tab="security">🔒 Seguridad</button>
+                    <button class="settings-tab" data-tab="email">📧 Email</button>
+                    <button class="settings-tab" data-tab="billing">💳 Facturación</button>
+                    <button class="settings-tab" data-tab="maintenance">🔧 Mantenimiento</button>
+                </div>
+
+                <!-- General Settings -->
+                <div id="settings-general" class="settings-panel active">
+                    <div class="settings-group">
+                        <h3>🏢 Configuración General</h3>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label for="platform-name">Nombre de la Plataforma</label>
+                                <input type="text" id="platform-name" value="GastroPyme" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="platform-description">Descripción</label>
+                                <textarea id="platform-description" class="form-input">Sistema integral de gestión para restaurantes</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="support-email">Email de Soporte</label>
+                                <input type="email" id="support-email" value="soporte@gastropyme.com" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="max-clients">Límite de Clientes</label>
+                                <input type="number" id="max-clients" value="1000" class="form-input">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-group">
+                        <h3>🌐 Configuración Regional</h3>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label for="default-timezone">Zona Horaria</label>
+                                <select id="default-timezone" class="form-input">
+                                    <option value="America/Bogota">América/Bogotá (GMT-5)</option>
+                                    <option value="America/Mexico_City">América/Ciudad de México (GMT-6)</option>
+                                    <option value="America/Buenos_Aires">América/Buenos Aires (GMT-3)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="default-currency">Moneda</label>
+                                <select id="default-currency" class="form-input">
+                                    <option value="COP">Peso Colombiano (COP)</option>
+                                    <option value="USD">Dólar Americano (USD)</option>
+                                    <option value="MXN">Peso Mexicano (MXN)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="default-language">Idioma</label>
+                                <select id="default-language" class="form-input">
+                                    <option value="es">Español</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div id="settings-security" class="settings-panel">
+                    <div class="settings-group">
+                        <h3>🔒 Configuración de Seguridad</h3>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label for="session-timeout">Tiempo de Sesión (minutos)</label>
+                                <input type="number" id="session-timeout" value="120" min="15" max="480" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="max-login-attempts">Intentos de Login Máximos</label>
+                                <input type="number" id="max-login-attempts" value="5" min="3" max="10" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="password-min-length">Longitud Mínima de Contraseña</label>
+                                <input type="number" id="password-min-length" value="8" min="6" max="20" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="require-2fa" checked>
+                                <span>Requerir autenticación de dos factores para superadmins</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="force-https" checked>
+                                <span>Forzar conexiones HTTPS</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email Settings -->
+                <div id="settings-email" class="settings-panel">
+                    <div class="settings-group">
+                        <h3>📧 Configuración de Email</h3>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label for="smtp-host">Servidor SMTP</label>
+                                <input type="text" id="smtp-host" value="smtp.gmail.com" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-port">Puerto SMTP</label>
+                                <input type="number" id="smtp-port" value="587" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-user">Usuario SMTP</label>
+                                <input type="email" id="smtp-user" value="noreply@gastropyme.com" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="smtp-password">Contraseña SMTP</label>
+                                <input type="password" id="smtp-password" value="••••••••" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="smtp-ssl" checked>
+                                <span>Usar SSL/TLS</span>
+                            </label>
+                        </div>
+                        <button class="btn btn--outline" id="test-email">📧 Enviar Email de Prueba</button>
+                    </div>
+                </div>
+
+                <!-- Billing Settings -->
+                <div id="settings-billing" class="settings-panel">
+                    <div class="settings-group">
+                        <h3>💳 Configuración de Facturación</h3>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label for="trial-days">Días de Prueba Gratuita</label>
+                                <input type="number" id="trial-days" value="14" min="0" max="90" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="grace-period">Período de Gracia (días)</label>
+                                <input type="number" id="grace-period" value="7" min="0" max="30" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="tax-rate">Tasa de Impuesto (%)</label>
+                                <input type="number" id="tax-rate" value="19" min="0" max="50" step="0.1" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="auto-suspend" checked>
+                                <span>Suspender automáticamente cuentas morosas</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maintenance Settings -->
+                <div id="settings-maintenance" class="settings-panel">
+                    <div class="settings-group">
+                        <h3>🔧 Configuración de Mantenimiento</h3>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="maintenance-mode">
+                                <span>Activar modo de mantenimiento</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="maintenance-message">Mensaje de Mantenimiento</label>
+                            <textarea id="maintenance-message" class="form-input" rows="3">El sistema está en mantenimiento programado. Estaremos de vuelta pronto.</textarea>
+                        </div>
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label for="backup-frequency">Frecuencia de Respaldos</label>
+                                <select id="backup-frequency" class="form-input">
+                                    <option value="daily">Diario</option>
+                                    <option value="weekly">Semanal</option>
+                                    <option value="monthly">Mensual</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="log-retention">Retención de Logs (días)</label>
+                                <input type="number" id="log-retention" value="30" min="7" max="365" class="form-input">
+                            </div>
+                        </div>
+                        <div class="maintenance-actions">
+                            <button class="btn btn--outline" id="clear-cache">🗑️ Limpiar Caché</button>
+                            <button class="btn btn--outline" id="backup-now">💾 Respaldar Ahora</button>
+                            <button class="btn btn--outline" id="view-logs">📋 Ver Logs</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
